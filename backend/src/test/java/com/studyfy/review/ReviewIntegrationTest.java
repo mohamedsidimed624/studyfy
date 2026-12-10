@@ -146,6 +146,34 @@ class ReviewIntegrationTest extends StudentApiTestBase {
     }
 
     @Test
+    void noticedSetsWhatTheStudentSaidNextToWhatTheirLogsShow() throws Exception {
+        String token = demoStudent();
+        String n = mvc.perform(get("/api/review/noticed").header("Authorization", bearer(token)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat((String) JsonPath.read(n, "$.from")).isEqualTo("2026-11-16");
+        assertThat((String) JsonPath.read(n, "$.to")).isEqualTo("2026-12-13");
+        // done or partly done with time: 60+55+25+45+50+30+45 + 30+20+30 = 390 over 10 sessions
+        assertThat((Integer) JsonPath.read(n, "$.statedSessionMin")).isEqualTo(50);
+        assertThat((Integer) JsonPath.read(n, "$.avgSessionMin")).isEqualTo(39);
+        assertThat((Integer) JsonPath.read(n, "$.sessions")).isEqualTo(10);
+        assertThat((String) JsonPath.read(n, "$.statedTime")).isEqualTo("MORNING");
+        assertThat((String) JsonPath.read(n, "$.bestTime")).isEqualTo("MORNING");
+        assertThat((Integer) JsonPath.read(n, "$.bestTimeDone")).isEqualTo(7);
+        assertThat((Integer) JsonPath.read(n, "$.timesCompared")).as("morning and evening have 3+ logs").isEqualTo(2);
+        assertThat((Integer) JsonPath.read(n, "$.statedWeeklyHours")).isEqualTo(14);
+        assertThat((Integer) JsonPath.read(n, "$.daysCovered")).as("data since Mon 7 Dec").isEqualTo(7);
+        assertThat((Integer) JsonPath.read(n, "$.loggedMinPerWeek")).isEqualTo(390);
+        assertThat((String) JsonPath.read(n, "$.estimates[0].type")).isEqualTo("READING");
+
+        String fresh = mvc.perform(get("/api/review/noticed").header("Authorization", bearer(student())))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat((Boolean) JsonPath.read(fresh, "$.hasData")).isFalse();
+        assertThat((Object) JsonPath.read(fresh, "$.avgSessionMin")).isNull();
+        assertThat((Object) JsonPath.read(fresh, "$.bestTime")).isNull();
+        assertThat((Object) JsonPath.read(fresh, "$.loggedMinPerWeek")).isNull();
+    }
+
+    @Test
     void deletingTheAccountRemovesReviewAnswers() throws Exception {
         String token = demoStudent();
         decide(token, "SESSION_LENGTH", "35", "KEEP").andExpect(status().isOk());

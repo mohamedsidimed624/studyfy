@@ -92,10 +92,11 @@ public final class ObservedStats {
      * @param struggled logged blocks that were only partly done or that the student said felt too big
      * @param struggledPlannedMin planned minutes of those blocks (their average is the block length that struggled)
      * @param avgSessionMin average logged minutes of blocks that were done or partly done; null when there are none
+     * @param sessions how many blocks that average is over
      */
     public record Period(LocalDate from, LocalDate to, List<DayStat> days, List<TimeStat> byTime, Counts counts,
             int plannedMin, int loggedMin, int notLoggedMin, int restDays, int restDaysKept, int daysOverMax,
-            int struggled, int struggledPlannedMin, Integer avgSessionMin) {
+            int struggled, int struggledPlannedMin, Integer avgSessionMin, int sessions) {
 
         public boolean hasData() {
             return plannedMin > 0 || loggedMin > 0;
@@ -188,7 +189,7 @@ public final class ObservedStats {
         List<TimeStat> byTime = perTime.entrySet().stream().map(e -> new TimeStat(e.getKey(), e.getValue())).toList();
         Integer avg = sessionCount == 0 ? null : Math.round((float) sessionSum / sessionCount);
         return new Period(from, to, days, byTime, total, planned, logged, notLogged, restDays, restKept, overMax,
-                struggled, struggledPlanned, avg);
+                struggled, struggledPlanned, avg, sessionCount);
     }
 
     /** Per task type with finished work: estimated vs logged minutes, and the ratio the planner now uses. */

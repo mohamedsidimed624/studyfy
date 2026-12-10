@@ -258,3 +258,28 @@ export interface WeekReview {
   lastDecision: ReviewDecision | null;
 }
 export interface ReviewAnswer { kind: SuggestionKind; toValue: string; choice: 'ACCEPT' | 'KEEP' }
+
+// ---- What Studyfy has noticed (6.4) ------------------------------------------------------------------------------
+
+/**
+ * What the student said (self-reported) next to what their logs show (observed) over the last 28 days. An
+ * observed value is null until there is enough logging for it; nothing here changes a setting.
+ */
+export interface Noticed {
+  from: string;
+  to: string;
+  hasData: boolean;
+  statedSessionMin: number | null;
+  avgSessionMin: number | null;
+  sessions: number;
+  statedTime: TimeOfDay | null;
+  bestTime: TimeOfDay | null;
+  bestTimeDone: number;
+  bestTimeLogged: number;
+  /** Times of day with enough logs to compare (1 means nothing was compared). */
+  timesCompared: number;
+  statedWeeklyHours: number | null;
+  loggedMinPerWeek: number | null;
+  daysCovered: number;
+  estimates: EstimateAccuracy[];
+}

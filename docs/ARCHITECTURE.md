@@ -41,9 +41,10 @@ com.studyfy
   demo/      ✅ labelled demo week (incl. a logged past week as plan version 1) + simulated time
              (only when studyfy.demo.enabled)
   review/    ✅ weekly review (P1): ReviewService (loads plans and logs, applies an accepted suggestion to the
-             profile), ReviewController, ReviewDecision, ReviewExport
+             profile; read-only "noticed" view for the profile), ReviewController, ReviewDecision, ReviewExport
   insight/   ✅ PURE JAVA — ObservedStats (planned vs logged by the version in force, not-logged kept apart,
-             time of day, rest kept, daily-limit breaches, estimate accuracy) and Suggestions (≤ 1, never more work)
+             time of day, rest kept, daily-limit breaches, estimate accuracy) and Suggestions (≤ 1, never more work),
+             Noticed (stated vs observed for the profile, shown only with enough logging)
   engine/    ✅ PURE JAVA — no Spring imports. Deterministic. One flat package:
              PlanModel, Calibration, CapacityModel, Priority, FeasibilityAnalyzer, Scheduler, Explainer, FirstSteps,
              Adaptation (reason → action rules + explained diff)
@@ -93,4 +94,4 @@ BCrypt hashing · validation on every input (Bean Validation) · uniform error s
 - Docker Desktop must be running for Compose and integration tests.
 - No global Maven: use `./mvnw` from the generated wrapper.
 - On a memory-constrained machine, run one JVM at a time with capped heaps, e.g. `MAVEN_OPTS="-Xmx256m" ./mvnw test -DargLine="-Xmx400m"` and `java -Xmx320m -jar target/studyfy-0.0.1-SNAPSHOT.jar`.
-- Browser checks: `node frontend/scripts/smoke-phase3.mjs <dir>`, `smoke-plan.mjs <dir>`, `smoke-today.mjs <dir>` (Phase 5 loop on a demo account) and `smoke-review.mjs <dir>` (weekly review, keep and accept) against running servers; `BASE_URL=http://localhost:8081` targets the production container.
+- Browser checks: `node frontend/scripts/smoke-phase3.mjs <dir>`, `smoke-plan.mjs <dir>`, `smoke-today.mjs <dir>` (Phase 5 loop on a demo account) and `smoke-review.mjs <dir>` (weekly review, keep and accept) and `smoke-profile.mjs <dir>` ("What Studyfy has noticed") against running servers; `BASE_URL=http://localhost:8081` targets the production container.

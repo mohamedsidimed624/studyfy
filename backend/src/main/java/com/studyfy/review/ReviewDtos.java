@@ -42,6 +42,15 @@ public final class ReviewDtos {
             LocalDate decidedOn, LocalDate nextSuggestionOn) {}
 
     /**
+     * "What Studyfy has noticed": stated (self-reported) next to observed (from logs) over the last 28 days.
+     * An observed value is null when there is not enough logging for it yet.
+     */
+    public record NoticedView(LocalDate from, LocalDate to, boolean hasData, Integer statedSessionMin,
+            Integer avgSessionMin, int sessions, TimeOfDay statedTime, TimeOfDay bestTime, int bestTimeDone,
+            int bestTimeLogged, int timesCompared, Integer statedWeeklyHours, Integer loggedMinPerWeek, int daysCovered,
+            List<EstimateView> estimates) {}
+
+    /**
      * The last 7 complete days. Counts come from the student's logs; "not logged" blocks are unknown, never missed.
      *
      * @param suggestion null when the logs show no clear pattern or the student answered one in the last 7 days

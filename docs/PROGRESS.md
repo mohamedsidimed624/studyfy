@@ -1,23 +1,24 @@
 # Studyfy — Progress
 
-_Last updated: 2026-12-10 ~18:05 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
+_Last updated: 2026-12-10 ~19:45 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
 
 ## Current state
 - **Completed phases:** 0, 1, 3, 5 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**; Phase 5 likewise except **5.9 explain-back #2 (needs the owner)**.
 - **Working now (milestone M4, the full loop):** onboarding → What matters → Plan → **Today** (check-in, ≤ 5 steps, first steps, breaks, log done/partly/didn't happen with a reason, "enough for today") → **replan preview** (lighter day, moved, shorter blocks, starts small, not planned — each with reasons) → accept or keep → Profile (edit, export incl. check-ins/logs/decisions, delete). **Demo mode:** a labelled demo week and simulated time for the video and the judge sandbox.
 - **Done since Phase 5:** 6.1 copy audit ([COPY_AUDIT.md](COPY_AUDIT.md)), 7.2 security hygiene, 7.3 Playwright main journey (green against the production image on a fresh database).
-- **P1 delivered (checkpoint #3, ahead of schedule):** 6.2 observed stats, 6.3 weekly review (`/review`: planned vs logged, not logged kept apart, rest days kept, daily limit, estimate accuracy, one suggestion the student accepts or keeps), 6.5 two accessible HTML charts with table views. Report: [phase-6.md](phase-reports/phase-6.md). Found and fixed on the way: replan previews blamed old, already-handled misses (now exact, V7).
-- **Next:** 6.4 "What Studyfy has noticed" on the profile, then 7.4 accessibility and 7.5 responsive passes and 7.6 pilot prep; 6.6 (session screen) only if time allows.
+- **P1 delivered (checkpoint #3, ahead of schedule):** 6.2 observed stats, 6.3 weekly review (`/review`: planned vs logged, not logged kept apart, rest days kept, daily limit, estimate accuracy, one suggestion the student accepts or keeps), 6.5 two accessible HTML charts with table views, **6.4 "What Studyfy has noticed" on the profile** (what you said next to what your logs show, with source tags; shown only with enough logging). Report: [phase-6.md](phase-reports/phase-6.md). Found and fixed on the way: replan previews blamed old, already-handled misses (now exact, V7).
+- **Next:** 7.4 accessibility and 7.5 responsive passes, then 7.6 pilot prep; 6.6 (session screen) only if time allows.
 
 ## Test status
 | Suite | Result |
 |---|---|
-| Backend (`./mvnw test`) | **1018/1018** (engine 746 incl. adaptation 207, insight 22, integration 49, split distribution 201) |
+| Backend (`./mvnw test`) | **1024/1024** (engine 746 incl. adaptation 207, insight 27, integration 50, split distribution 201) |
 | Frontend unit (`npm test`) + `npm run build` | 7/7, build OK (Vitest now limited to `src/`) |
 | Browser: `smoke-phase3.mjs` | 18/18 (dev; container verified in Phase 3) |
 | Browser: `smoke-plan.mjs` | 14/14 (now through the replan preview) |
 | Browser: `smoke-today.mjs` (Phase 5 loop on a demo account) | 20/20 |
 | Browser: `smoke-review.mjs` (weekly review, keep/accept → preview) | 28/28 |
+| Browser: `smoke-profile.mjs` ("What Studyfy has noticed") | 20/20 |
 | **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied) |
 
 ## Time to deadline

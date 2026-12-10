@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banner, Button, Card, Chip, Dialog, Skeleton, TextField, useToast } from '../components/ui';
+import { NoticedSection } from '../features/NoticedSection';
 import { ProfileEditor } from '../features/ProfileEditor';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -66,16 +67,7 @@ export function ProfilePage() {
         </section>
       )}
 
-      <section aria-labelledby="obs-h" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 id="obs-h" className="text-2xl">What Studyfy has noticed</h2>
-          <Chip tone="sage">Observed</Chip>
-        </div>
-        <Card className="text-muted">
-          Nothing yet. After you log a few study sessions, this shows how long your tasks really take compared with your estimates and when you
-          tend to get things done. Studyfy only suggests changes from it — it never changes your settings on its own.
-        </Card>
-      </section>
+      <NoticedSection />
 
       <DataSection />
 

@@ -5,13 +5,13 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T18:01:09.584Z
+Generated: 2026-12-10T18:29:49.854Z
 
 | Metric | Value |
 |---|---|
 | P0 build tasks done | 40 / 54 |
 | P0 estimated hours done / total | 56.1 / 75.7 |
-| Actual hours logged | 27.8 |
+| Actual hours logged | 28.4 |
 | Work in progress | 0 |
 
 ## Backlog (5)
@@ -24,7 +24,7 @@ Generated: 2026-12-10T18:01:09.584Z
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (14)
+## Ready (13)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,6 @@ Generated: 2026-12-10T18:01:09.584Z
 | PRE-3 | Open abstracts for any warning-tagged evidence row before citing it (user) | P1 | 1.5 |  | - | |
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 | 1.2 | 2.4 | Dockerfile + SPA routing verified in container (18/18 journey, dev secret rejected); hosted URL still needs a hosting account |
-| 6.4 | Stated-vs-observed insight on profile | P1 | 0.8 |  | 6.2, 3.7 | |
 | 6.6 | Study session screen + break prompt (conditional on P0 green) | P1 | 2 |  | 5.8, 1.3 | |
 | 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 |  | 5.8 | |
 | 7.4 | Accessibility pass | P0 | 1.5 |  | 5.5, 5.6 | |
@@ -58,7 +57,7 @@ _empty_
 | 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 | 0.2 | 4.7 | ENGINE_WALKTHROUGH.md written; owner explain-back pending |
 | 5.9 | Explain-back #2 (adaptation walkthrough for the user) | P0 | 0.5 | 0.2 | 5.3 | docs/ADAPTATION_WALKTHROUGH.md written; owner to read and restate reason->action |
 
-## Done (44)
+## Done (45)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -103,6 +102,7 @@ _empty_
 | 6.1 | Copy & wording audit: no diagnosis, no guilt, no streaks | P0 | 0.5 | 0.2 | 5.5, 5.6 | docs/COPY_AUDIT.md: word scan + screen review, pass; rerun before 8.4 |
 | 6.2 | Observed-stats service | P1 | 1.5 | 0.7 | 5.2 | insight/ObservedStats (pure): planned vs logged by the plan version in force (V6 planned_from), not logged apart, time of day, rest kept, daily limit, estimates. ObservedStatsTest 12 hand-computed. |
 | 6.3 | Weekly review API + UI (suggestion accept/reject) | P1 | 3 | 1.6 | 6.2 | GET /api/review/week + POST /api/review/decision; /review page; one suggestion (Suggestions, never more work), keep/accept -> previewed replan; demo past week; trigger honesty fix (V7). SuggestionsTest 10, ReviewIntegrationTest 6, smoke-review 28/28. |
+| 6.4 | Stated-vs-observed insight on profile | P1 | 0.8 | 0.6 | 6.2, 3.7 | NoticedTest 5, ReviewIntegration +1, smoke-profile 20/20; timesCompared keeps the best-time copy exact |
 | 6.5 | Two Recharts charts with accessible fallback | P1 | 1.5 | 0.6 | 6.2 | Built as HTML/CSS (no Recharts): bullet bars planned vs logged, meters by time of day; table views, hover/focus/tap details; palette validated. |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 | 0.3 | 2.3 | History scan clean (no keys, no Submission ID, no personal emails in tracked files). CORS origins come from CORS_ORIGINS (empty = same-origin only in prod). 401/403/404 covered by Auth, Ownership and loop integration tests. Commit author email is an owner decision (PROGRESS). |
 | 7.3 | Playwright main journey | P0 | 2 | 0.6 | 5.8 | frontend/e2e/journey.spec.ts, 22 assertions; passed twice against the prod image on a fresh DB. |

@@ -24,6 +24,12 @@ public class ReviewController {
         return reviews.week(currentUser.id());
     }
 
+    /** Stated next to observed (last 28 days) for the profile's "What Studyfy has noticed". */
+    @GetMapping("/api/review/noticed")
+    public ReviewDtos.NoticedView noticed() {
+        return reviews.noticed(currentUser.id());
+    }
+
     /** Accept or keep the current suggestion. Accepting changes one profile setting, never the plan directly. */
     @PostMapping("/api/review/decision")
     public ReviewView decide(@Valid @RequestBody DecisionRequest req) {

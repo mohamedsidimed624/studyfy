@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import type {
-  CheckIn, CheckInInput, DemoAdvance, DemoStatus, Goal, LogInput, Plan, PlanEnvelope, Profile, ProfileUpdate, ReplanPreview, ReviewAnswer,
+  CheckIn, CheckInInput, DemoAdvance, DemoStatus, Goal, LogInput, Noticed, Plan, PlanEnvelope, Profile, ProfileUpdate, ReplanPreview, ReviewAnswer,
   SessionResult, Task, TodayView, WeekReview,
 } from './types';
 
@@ -13,6 +13,7 @@ export const keys = {
   today: ['today'] as const,
   demo: ['demo'] as const,
   review: ['review'] as const,
+  noticed: ['noticed'] as const,
 };
 
 export function useProfile() {
@@ -27,6 +28,7 @@ export function useUpdateProfile() {
       qc.setQueryData(keys.profile, p);
       qc.invalidateQueries({ queryKey: keys.plan });
       qc.invalidateQueries({ queryKey: keys.today });
+      qc.invalidateQueries({ queryKey: keys.noticed });
     },
   });
 }
@@ -174,8 +176,15 @@ export function useAnswerSuggestion() {
           qc.invalidateQueries({ queryKey: keys.profile }),
           qc.invalidateQueries({ queryKey: keys.plan }),
           qc.invalidateQueries({ queryKey: keys.today }),
+          qc.invalidateQueries({ queryKey: keys.noticed }),
         ]);
       }
     },
   });
+}
+
+// ---- What Studyfy has noticed (6.4) ----------------------------------------------------------------------------
+
+export function useNoticed() {
+  return useQuery({ queryKey: keys.noticed, queryFn: () => api<Noticed>('/api/review/noticed') });
 }

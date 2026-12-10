@@ -41,6 +41,7 @@ Base path `/api`. JSON. Auth: `Authorization: Bearer <jwt>` (HS256, 24 h) unless
 | Demo | GET `/api/demo` · POST `/api/demo/seed` · POST `/api/demo/clock` | Demo mode (`studyfy.demo.enabled`, off in prod unless `DEMO_ENABLED=true`; 404 when off). Seed fills an **empty** account with a labelled demo week (409 `DEMO_NEEDS_EMPTY_ACCOUNT` otherwise; on a demo account it starts over). Clock `{advance: NEXT_MORNING / PLUS_3_HOURS / RESET}` moves a demo account's simulated time (≤ 14 days; 409 `NOT_A_DEMO_ACCOUNT` for real accounts) | 5 | ✅ `DemoIntegrationTest` |
 | Review (P1) | GET `/api/review/week` | The 7 days before today from the student's own plans and logs: planned vs logged per day (planned = the plan version that applied at that moment), not-logged time kept separate, outcomes by time of day, rest days kept free, days above the daily limit, estimate accuracy per task type, and **at most one suggestion** (`suggestion` null when the logs show no clear pattern or one was answered in the last 7 days) | 6 | ✅ `ReviewIntegrationTest`, `ObservedStatsTest`, `SuggestionsTest` |
 | Review (P1) | POST `/api/review/decision` | `{kind, toValue, choice: ACCEPT/KEEP}` for the suggestion currently shown → the refreshed review. ACCEPT changes that one profile setting (the plan then changes only through a previewed replan); KEEP changes nothing. 409 `SUGGESTION_CHANGED` if it no longer matches, 409 `SUGGESTION_ALREADY_ANSWERED` within 7 days of an answer | 6 | ✅ `ReviewIntegrationTest` |
+| Review (P1) | GET `/api/review/noticed` | "What Studyfy has noticed" for the profile: what the student said (session length, time of day, weekly hours) next to what their logs show over the 28 days before today, plus estimate accuracy per task type. Each observed value is `null` until there is enough logging for it. Read-only: it never changes a setting | 6 | ✅ `ReviewIntegrationTest`, `NoticedTest` |
 
 Changes from the original contract: apply/reject take the proposal id in the path (`/api/adapt/{id}/apply`) so a stale preview can be detected; "simulate-day" became `/api/demo/clock`; "not logged" is never sent by the client — it is derived for blocks that ended without a log; the profile uses PATCH (partial saves) instead of PUT; export lives at `/api/account/export`; feasibility is part of the plan response instead of a separate `GET /api/plan/feasibility`; `GET /api/plan` returns the current 7-day plan rather than taking `from`/`to`.
 
@@ -98,6 +99,19 @@ Triggers say why, as the student would: `MISS_REPORTED` only when a "didn't happ
 }
 ```
 Suggestion rules (first that applies; thresholds in `Suggestions.java`, all tested): **shorter blocks** when ≥ 4 blocks were logged and ≥ 3 of them, and at least a third, were partly done or felt too big (suggested = 80 % of their planned length, rounded down to 5, never below 25); **another time of day** when a time with ≥ 3 logged blocks finished at least 25 points more of them than the preferred time (also ≥ 3 logged); **fewer weekly hours** when ≥ 5 blocks were logged, under 60 % of planned minutes were logged and under 30 % are unknown. Suggestions never add work. Counts are behavioural (what the student logged), not measures of health or wellbeing.
+
+## What Studyfy has noticed (`GET /api/review/noticed`)
+```json
+{
+  "from": "2026-11-16", "to": "2026-12-13", "hasData": true,
+  "statedSessionMin": 50, "avgSessionMin": 39, "sessions": 10,
+  "statedTime": "MORNING", "bestTime": "MORNING", "bestTimeDone": 7, "bestTimeLogged": 7, "timesCompared": 2,
+  "statedWeeklyHours": 14, "loggedMinPerWeek": 390, "daysCovered": 7,
+  "estimates": [{ "type": "READING", "tasks": 2, "estimateMin": 120, "actualMin": 165,
+                 "observedRatio": 1.38, "plannerRatio": 1.15 }]
+}
+```
+`stated*` values are the student's own answers (self-reported). The observed values need a minimum amount of logging, otherwise they are `null` and the UI says what is still needed: `avgSessionMin` needs 3 sessions with logged time; `bestTime` is the time of day with the largest share of logged blocks done, among times with ≥ 3 logged blocks (`timesCompared` says how many qualified: with 1, nothing was compared and the UI says so; ties go to the time with more logs); `loggedMinPerWeek` is logged minutes × 7 ÷ days since the first day with a plan or a log in the window, and needs 7 such days. Blocks nobody logged are not counted. `estimates` covers every finished task (observed ratio next to the ratio the planner now uses). Thresholds are in `Noticed.java`.
 
 ## Today (`GET /api/today`)
 ```json

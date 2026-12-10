@@ -125,6 +125,7 @@ class ObservedStatsTest {
         assertThat(p.struggledPlannedMin()).isEqualTo(90);
         // done or partly done with time: 50, 70, 20, 45, 30, 40 → 255 / 6 = 42.5 → 43
         assertThat(p.avgSessionMin()).isEqualTo(43);
+        assertThat(p.sessions()).isEqualTo(6);
     }
 
     @Test

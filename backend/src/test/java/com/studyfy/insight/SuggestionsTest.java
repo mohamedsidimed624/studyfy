@@ -24,7 +24,7 @@ class SuggestionsTest {
         return new Period(d, d.plusDays(6), List.of(),
                 List.of(new TimeStat(TimeOfDay.MORNING, morning), new TimeStat(TimeOfDay.AFTERNOON, afternoon),
                         new TimeStat(TimeOfDay.EVENING, evening)),
-                counts, planned, logged, notLogged, 1, 1, 0, struggled, struggledPlanned, null);
+                counts, planned, logged, notLogged, 1, 1, 0, struggled, struggledPlanned, null, 0);
     }
 
     static Period struggling(int logged, int struggled, int blockMin) {

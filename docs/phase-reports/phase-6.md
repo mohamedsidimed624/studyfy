@@ -4,7 +4,7 @@
 
 **Gate (plan §8, Phase 6):** M4 met and 5.8 green on 2026-12-10, and the P0 Phase 7 essentials are scheduled (7.2 and 7.3 are done). P1 work therefore did not touch the protected buffer. Order followed the plan's value order: 6.3 needs 6.2, then 6.5.
 
-**Git commit:** see the commit "Phase 6 P1: weekly review, observed stats, two charts" (hash in PROGRESS).
+**Git commits:** `a787c43` (6.2, 6.3, 6.5: weekly review, observed stats, two charts); 6.4 in the following commit "Phase 6 P1: What Studyfy has noticed on the profile".
 
 ## Features implemented
 ### 6.1 Copy audit (P0), done earlier
@@ -37,6 +37,19 @@
   - After accepting, "See the update" opens the replan preview directly.
 - **Export and delete.** The export includes `reviewDecisions`. Deleting the account removes them (FK cascade, tested).
 
+### 6.4 "What Studyfy has noticed" on the profile
+- **API.** `GET /api/review/noticed` covers the 28 days before today. It is read-only and never changes a setting.
+- **Rules (`insight/Noticed`, pure Java).** Each observed value appears only with enough logging, otherwise it is `null`:
+  - session length needs 3 sessions with logged time;
+  - best time of day needs 3 logged blocks at that time; the response says how many times of day were compared;
+  - time each week needs 7 days since the first day with a plan or a log.
+- **UI (Profile).** The placeholder card is replaced by three rows: what the student said (Self-reported) next to what their logs show (Observed).
+  - With too little logging, a row says what is still needed (for example "3 study sessions … 1 so far").
+  - If only one time of day has enough logs, it says "Nothing to compare them with yet" instead of calling it the best.
+  - A "How long your tasks take" list tags each type's logged-vs-estimated ratio as Observed and the ratio the planner uses as System-estimated.
+  - The section links to the weekly review, the only place a change is suggested.
+- **Found by reviewing the design before shipping:** the first version would have called a time of day "the highest share" even when it was the only one with enough logs. `timesCompared` was added so the copy can be exact.
+
 ### 6.5 Two charts (HTML/CSS, no chart library)
 Built following the dataviz procedure: form first, then colour, then validation.
 - **Planned and logged time, day by day.** A bullet bar per day: a light planned bar with a marked end, and a thin logged bar on top with a 2px surface ring. Values are printed. Hovering, focusing or tapping a row shows that day's outcome breakdown. Rest days say "Rest day · kept free".
@@ -67,18 +80,18 @@ The review therefore shows real numbers in the demo and offers "Try 35-minute st
 
 ## Files
 - **Backend:**
-  - `insight/ObservedStats.java`, `insight/Suggestions.java`;
+  - `insight/ObservedStats.java`, `insight/Suggestions.java`, `insight/Noticed.java` (6.4);
   - `review/ReviewService.java`, `ReviewController.java`, `ReviewDtos.java`, `ReviewDecision.java`, `ReviewDecisionRepository.java`, `ReviewExport.java`;
   - changes in `plan/PlanRun`, `PlanInputs` (`plannedFrom()`, `reportedMisses`, shared `calibrationHistory`), `PlanService`, `PlanBlockRepository`, `adapt/AdaptService`, `AdaptDtos`, `engine/Adaptation` (diff), `demo/DemoService` (past week), `tracking/SessionLogRepository`.
 - **Migrations:** `V6__weekly_review.sql`, `V7__plan_run_reported_misses.sql`.
-- **Backend tests:** `insight/ObservedStatsTest` (12), `insight/SuggestionsTest` (10), `review/ReviewIntegrationTest` (6), a new `AdaptationTest` case, and an updated `DemoIntegrationTest`.
+- **Backend tests:** `insight/ObservedStatsTest` (12), `insight/SuggestionsTest` (10), `insight/NoticedTest` (5), `review/ReviewIntegrationTest` (7), a new `AdaptationTest` case, and an updated `DemoIntegrationTest`.
 - **Frontend:**
-  - `pages/ReviewPage.tsx`, `features/ReviewCharts.tsx`;
+  - `pages/ReviewPage.tsx`, `features/ReviewCharts.tsx`, `features/NoticedSection.tsx` (on `pages/ProfilePage.tsx`);
   - review types and queries;
   - the `SETTINGS_CHANGED` label;
   - chart tokens in `index.css`;
   - the route and nav item.
-- **Browser check:** `frontend/scripts/smoke-review.mjs` (28 checks).
+- **Browser checks:** `frontend/scripts/smoke-review.mjs` (28 checks), `frontend/scripts/smoke-profile.mjs` (20 checks).
 - **Docs:** API_SPEC, DATABASE_SCHEMA, ARCHITECTURE (D14–D16), TEST_PLAN (I16–I18), DESIGN_SYSTEM (chart tokens), COPY_AUDIT, PROGRESS, board.
 
 ## Database changes
@@ -90,14 +103,15 @@ The review therefore shows real numbers in the demo and offers "Try 35-minute st
 Both were applied to the dev database. The production image applies them to a fresh database (checked in Phase 7 for V1–V5, and rechecked below).
 
 ## APIs
-`GET /api/review/week` and `POST /api/review/decision`; see API_SPEC.md for the JSON and the suggestion thresholds. The replan preview's trigger list gains `SETTINGS_CHANGED`.
+`GET /api/review/week`, `POST /api/review/decision` and `GET /api/review/noticed`; see API_SPEC.md for the JSON and the suggestion thresholds. The replan preview's trigger list gains `SETTINGS_CHANGED`.
 
 ## Tests and results
 | Suite | Command | Result |
 |---|---|---|
-| Backend, all | `./mvnw test` | **1018/1018** (was 989): ObservedStats 12, Suggestions 10, ReviewIntegration 6, AdaptationTest +1 (207) |
-| Frontend unit + build | `npm test`, `npm run build` | 7/7, build OK. Vitest had been picking up the Playwright spec (one failing *file*, all tests passing); it is now limited to `src/` |
-| Browser: `smoke-review.mjs` | dev servers | **28/28** (numbers, suggestion, hover/focus/table, keep, accept → preview → apply, mobile, empty state, no console errors) |
+| Backend, all | `./mvnw test` | **1018/1018** at `a787c43` (was 989): ObservedStats 12, Suggestions 10, ReviewIntegration 6, AdaptationTest +1 (207). **1024/1024** after 6.4 (Noticed 5, ReviewIntegration 7) |
+| Frontend unit + build | `npm test`, `npm run build`, `tsc -b` | 7/7, build OK (rerun after 6.4). Vitest had been picking up the Playwright spec (one failing *file*, all tests passing); it is now limited to `src/` |
+| Browser: `smoke-review.mjs` | dev servers | **28/28** (numbers, suggestion, hover/focus/table, keep, accept → preview → apply, mobile, empty state, no console errors); rerun after 6.4: 28/28 |
+| Browser: `smoke-profile.mjs` | dev servers | **20/20** (stated vs observed numbers and tags, estimates, editing a setting updates the comparison, empty state for a new account, 360 px with no sideways scroll, no console errors) |
 | Browser regression | `smoke-today` / `smoke-plan` / `smoke-phase3` | 20/20, 14/14, 18/18 (the demo now starts at plan version 2) |
 | E2E | `npm run e2e` | 1/1 |
 | Copy scan | COPY_AUDIT.md word list | pass |
@@ -106,6 +120,7 @@ Both were applied to the dev database. The production image applies them to a fr
 `design/screenshots/phase6/`:
 - `review-desktop.png`, `review-table.png`, `review-mobile.png`;
 - `review-accept-preview.png` (the preview after accepting a suggestion: "You changed a setting…", Moved 3 · Shorter blocks 2);
+- `profile-noticed-desktop.png`, `profile-noticed-mobile.png` (6.4);
 - `regression/` (Today, Plan and Phase 3 screens).
 
 ## Acceptance criteria
@@ -114,7 +129,7 @@ Both were applied to the dev database. The production image applies them to a fr
 | 6.2 matches hand-computed fixtures | ✅ `ObservedStatsTest`: every expected number is worked out in comments (a mid-day replan, a log on a replaced block, a log without a block, future blocks, rest day, daily limit) |
 | 6.3 planned vs actual, estimate accuracy, rest honoured, one suggestion accept/reject; never auto-applied | ✅ `ReviewIntegrationTest` (keep changes nothing; accept changes one setting and the plan only via preview) and browser |
 | 6.5 two charts with accessible labels and a table fallback | ✅ browser: table views, focusable rows with labels, `role="meter"` with value text |
-| 6.4 stated vs observed on the profile | ⏳ next (planned after this commit) |
+| 6.4 stated vs observed on the profile, shown with source tags | ✅ `NoticedTest` (thresholds, ties, nothing compared), `ReviewIntegrationTest` (demo numbers, empty account) and `smoke-profile.mjs` (tags: Self-reported, Observed, System-estimated) |
 | 6.6 study session screen + break prompt (conditional) | ⏳ not started |
 
 ## Known issues / limits
@@ -123,7 +138,7 @@ Both were applied to the dev database. The production image applies them to a fr
 - The thresholds are design choices, not validated research values. They are documented and tested, and they only ever propose a lighter or better-placed week.
 
 ## Remaining tasks
-- 6.4 "What Studyfy has noticed" on the profile, then decide on 6.6.
+- 6.6 (session screen) only if time allows after the P0 Phase 7 passes.
 - Phase 7: 7.4 accessibility pass, 7.5 responsive pass, 7.6 pilot prep. Owner items: 7.7 pilot, explain-backs.
 - Phase 8.
 

@@ -4,6 +4,7 @@ import com.studyfy.common.ApiException;
 import com.studyfy.engine.Adaptation.MissReason;
 import com.studyfy.engine.PlanModel.BlockKind;
 import com.studyfy.engine.PlanModel.Limits;
+import com.studyfy.insight.Noticed;
 import com.studyfy.insight.ObservedStats;
 import com.studyfy.insight.ObservedStats.BlockFact;
 import com.studyfy.insight.ObservedStats.LogFact;
@@ -30,6 +31,7 @@ import com.studyfy.review.ReviewDtos.DayView;
 import com.studyfy.review.ReviewDtos.DecisionRequest;
 import com.studyfy.review.ReviewDtos.DecisionView;
 import com.studyfy.review.ReviewDtos.EstimateView;
+import com.studyfy.review.ReviewDtos.NoticedView;
 import com.studyfy.review.ReviewDtos.ReviewView;
 import com.studyfy.review.ReviewDtos.SuggestionView;
 import com.studyfy.review.ReviewDtos.TimeView;
@@ -54,6 +56,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReviewService {
     static final int DAYS = 7;
+    static final int NOTICED_DAYS = 28;
     static final int QUIET_DAYS_AFTER_ANSWER = 7;
 
     private final UserClock userClock;
@@ -80,7 +83,7 @@ public class ReviewService {
         LocalDateTime now = userClock.now(userId).toLocalDateTime();
         StudentProfile profile = profiles.entity(userId);
         Limits limits = PlanInputs.limits(profile);
-        Period p = period(userId, now, limits);
+        Period p = period(userId, now, limits, DAYS);
         Optional<ReviewDecision> last = decisions.findFirstByUserIdOrderByIdDesc(userId);
         boolean answeredRecently = last.isPresent() && quiet(last.get(), now.toLocalDate());
         Optional<Suggestion> suggestion = answeredRecently ? Optional.empty() : Suggestions.pick(p, current(profile, limits));
@@ -97,7 +100,7 @@ public class ReviewService {
         }
         StudentProfile profile = profiles.entity(userId);
         Limits limits = PlanInputs.limits(profile);
-        Suggestion s = Suggestions.pick(period(userId, now, limits), current(profile, limits))
+        Suggestion s = Suggestions.pick(period(userId, now, limits, DAYS), current(profile, limits))
                 .filter(x -> x.kind() == req.kind() && x.toValue().equals(req.toValue()))
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "SUGGESTION_CHANGED",
                         "This suggestion has changed since it was shown. Here is the current review."));
@@ -108,10 +111,23 @@ public class ReviewService {
         return week(userId);
     }
 
-    /** The 7 days before today, from the student's plans and logs. */
-    Period period(long userId, LocalDateTime now, Limits limits) {
+    /** Stated next to observed over the last 28 days, for the profile. Read-only: it never changes a setting. */
+    @Transactional(readOnly = true)
+    public NoticedView noticed(long userId) {
+        LocalDateTime now = userClock.now(userId).toLocalDateTime();
+        StudentProfile profile = profiles.entity(userId);
+        Period p = period(userId, now, PlanInputs.limits(profile), NOTICED_DAYS);
+        TimeOfDay stated = profile.getPreferredTime() == null ? null : TimeOfDay.valueOf(profile.getPreferredTime());
+        Noticed.Summary n = Noticed.of(p, profile.getSessionLengthMin(), stated, profile.getWeeklyHours());
+        return new NoticedView(p.from(), p.to(), p.hasData(), n.session().statedMin(), n.session().averageMin(),
+                n.session().sessions(), n.time().stated(), n.time().best(), n.time().done(), n.time().logged(), n.time().compared(),
+                n.week().statedHours(), n.week().loggedMinPerWeek(), n.week().daysCovered(), estimates(userId));
+    }
+
+    /** The {@code days} days before today, from the student's plans and logs. */
+    Period period(long userId, LocalDateTime now, Limits limits, int days) {
         LocalDate to = now.toLocalDate().minusDays(1);
-        LocalDate from = to.minusDays(DAYS - 1L);
+        LocalDate from = to.minusDays(days - 1L);
         List<RunFact> runFacts = runs.findByUserIdAndStateOrderByVersionAsc(userId, PlanRun.ACTIVE).stream()
                 .map(r -> new RunFact(r.getId(), r.getVersion(), r.getPlannedFrom()))
                 .toList();
@@ -127,16 +143,21 @@ public class ReviewService {
         return ObservedStats.period(from, to, now, settings, runFacts, blockFacts, logFacts);
     }
 
-    private ReviewView view(long userId, Period p, Limits limits, Suggestion s, ReviewDecision last) {
+    /** Estimate accuracy over all finished tasks with logged time. */
+    private List<EstimateView> estimates(long userId) {
         Map<Long, Integer> loggedByTask = new HashMap<>();
         for (SessionLog l : sessions.findByUserIdOrderByDayAscIdAsc(userId)) {
             if (l.getTaskId() != null) loggedByTask.merge(l.getTaskId(), l.getActualMin(), Integer::sum);
         }
-        List<EstimateView> estimates = ObservedStats.estimates(
+        return ObservedStats.estimates(
                         PlanInputs.calibrationHistory(tasks.findByUserIdOrderByIdAsc(userId), loggedByTask)).stream()
                 .map(e -> new EstimateView(e.type(), e.tasks(), e.estimateMin(), e.actualMin(), e.observedRatio(),
                         e.plannerRatio()))
                 .toList();
+    }
+
+    private ReviewView view(long userId, Period p, Limits limits, Suggestion s, ReviewDecision last) {
+        List<EstimateView> estimates = estimates(userId);
         List<DayView> days = p.days().stream()
                 .map(d -> new DayView(d.date(), d.kind(), d.plannedMin(), d.loggedMin(), d.notLoggedMin(),
                         CountsView.of(d.counts()), d.overMax()))
