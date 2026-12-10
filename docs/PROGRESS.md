@@ -1,11 +1,12 @@
 # Studyfy — Progress
 
-_Last updated: 2026-12-10 ~17:15 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
+_Last updated: 2026-12-10 ~17:25 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
 
 ## Current state
 - **Completed phases:** 0, 1, 3, 5 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**; Phase 5 likewise except **5.9 explain-back #2 (needs the owner)**.
 - **Working now (milestone M4, the full loop):** onboarding → What matters → Plan → **Today** (check-in, ≤ 5 steps, first steps, breaks, log done/partly/didn't happen with a reason, "enough for today") → **replan preview** (lighter day, moved, shorter blocks, starts small, not planned — each with reasons) → accept or keep → Profile (edit, export incl. check-ins/logs/decisions, delete). **Demo mode:** a labelled demo week and simulated time for the video and the judge sandbox.
-- **Next:** Phase 6.1 copy audit (P0), then decide P1 (6.2–6.6) against the remaining time; Phase 7 QA (Playwright journey, a11y, responsive, pilot prep).
+- **Done since Phase 5:** 6.1 copy audit ([COPY_AUDIT.md](COPY_AUDIT.md)), 7.2 security hygiene, 7.3 Playwright main journey (green against the production image on a fresh database).
+- **Next:** P1 at checkpoint #3 — 6.2 observed stats → 6.3 weekly review → 6.5 two charts (value order), then 7.4 accessibility and 7.5 responsive passes and 7.6 pilot prep.
 
 ## Test status
 | Suite | Result |
@@ -15,6 +16,7 @@ _Last updated: 2026-12-10 ~17:15 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
 | Browser: `smoke-phase3.mjs` | 18/18 (dev; container verified in Phase 3) |
 | Browser: `smoke-plan.mjs` | 14/14 (now through the replan preview) |
 | Browser: `smoke-today.mjs` (Phase 5 loop on a demo account) | 20/20 |
+| **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied) |
 
 ## Time to deadline
 Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milestones (IMPLEMENTATION_PLAN §4): M1 (Dec 11 12:00) — met except the hosted URL; M2 (Dec 12 12:00) — met; M3 first plan in UI (Dec 13 18:00) — met on Dec 10; **M4 working adaptive loop (Dec 15) — met on Dec 10**. Well ahead of plan: P1 items (weekly review, charts, session screen) can be considered at checkpoint #3 without touching the protected buffer.
@@ -26,7 +28,6 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | **Explain-back #1** — read [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md) and restate the planner | Before the demo script (8.4) | Task 4.10; Ryze rules expect you to be able to explain AI-assisted work |
 | **Explain-back #2** — read [ADAPTATION_WALKTHROUGH.md](ADAPTATION_WALKTHROUGH.md) and restate reason → action and preview → apply | Before the demo script (8.4) | Task 5.9 |
 | Demo mode on the hosted sandbox (`DEMO_ENABLED=true`) — yes/no | At deploy (8.1/8.3) | Lets judges use "next morning" on a labelled demo account; real accounts are never affected |
-| Free memory on the dev machine (the VirtualBox VM is running again, ~6 GB) | Helpful now | Builds and tests work with capped heaps but slowly (one test run took 12 min while paging) |
 | PRE-1 registration + Submission ID (kept outside the repo) | 8.6 | Submission validity |
 | Open the Devpost rules once in a browser | Before 8.6 | Agent cannot fetch Devpost (HTTP 403) |
 | Pilot participants (3–5 classmates, consented) | 7.7 | Qualitative evidence |

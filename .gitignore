@@ -32,3 +32,6 @@ Thumbs.db
 # local data
 pgdata/
 *.local
+
+# Playwright
+playwright-report/

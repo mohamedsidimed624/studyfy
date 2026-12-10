@@ -26,7 +26,7 @@ services:
       DB_USER: studyfy
       DB_PASSWORD: studyfy
       JWT_SECRET: local-compose-secret-change-me-0123456789abcdef  # local fallback only; hosted deploys set their own secret
-      STUDYFY_DEMO_ENABLED: "true"
+      DEMO_ENABLED: "true"  # labelled demo accounts + simulated time (see docs/API_SPEC.md)
     ports:
       - "8081:8080"
     depends_on:

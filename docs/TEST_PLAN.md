@@ -8,7 +8,8 @@ Principle: tests prove the **wellbeing invariants and the core loop**, not cover
 | Engine unit + property tests | JUnit 5 (pure Java, no Spring, no DB) | Calibration, capacity, priority, feasibility, scheduler, explanations, adaptation | `cd backend && ./mvnw test` |
 | API integration tests | Spring Boot Test + real Postgres (Compose, port 5433) | Auth, validation, ownership, CRUD, split invariant, delete cascade, plan persistence, replan preview/apply | `cd backend && ./mvnw verify` |
 | Frontend checks | `tsc` + Vite build + a few unit tests for pure helpers | Type safety, build success, first-step / enough-for-today helpers | `cd frontend && npm run build && npm test` |
-| End-to-end | Playwright (headless Chromium) | Main journey: register → onboard → goal → tasks → plan → check-in → Today → miss → replan diff → accept | `cd frontend && npx playwright test` |
+| End-to-end | Playwright (headless Chromium), `frontend/e2e/journey.spec.ts` | Main journey through the real UI: register → onboard (goal, limits, task) → first plan (verdict, "Why here?") → Today (≤ 5 steps, first step) → block didn't happen ("too big") → replan preview (active plan unchanged, no guilt words) → accept → shorter blocks. Date-independent (fixed-offset time zone where it is mid-morning) | start API + Vite (or the container with `BASE_URL`), then `cd frontend && npm run e2e`. Last run 2026-12-10: **1/1 passed twice** (27–30 s) against the production image (`prod` profile, fresh database, V1–V5 applied) |
+| Browser smoke scripts | Playwright scripts with screenshots, `frontend/scripts/smoke-*.mjs` | Phase 3 screens (18 checks), Plan (14), Today + replan on a demo account with simulated time (20) | `node scripts/smoke-today.mjs <screenshotDir>` |
 | Manual | Checklists | Accessibility (keyboard, contrast, labels, reduced motion), responsive >= 360 px, copy audit, pilot observations | per task |
 
 ## 2. Invariants (engine, must hold under randomised inputs)
@@ -24,7 +25,9 @@ Principle: tests prove the **wellbeing invariants and the core loop**, not cover
 | I8 | **No-cram:** after any replan, load per day <= cap; overflow appears as `DEFERRED` with a reason | 5.3 |
 | I9 | Low energy never *increases* a day's capacity | 5.1, 5.3 |
 | I10 | "Not logged" blocks are never labelled "missed" in the data or UI copy | 5.3, 6.1 |
-| I11 | Replan preview does not change stored state; apply is idempotent | 5.4 |
+| I11 | Replan preview does not change the active plan; apply is idempotent; an outdated preview is refused | 5.4 (`AdaptLoopIntegrationTest`) |
+| I14 | Logs are accepted only for blocks of the current plan version; progress alone never marks the plan stale | 5.2, 5.4 (`AdaptLoopIntegrationTest`, `TrackingIntegrationTest`) |
+| I15 | Simulated time applies only to demo accounts; seeding never overwrites a real account with data | 5.7 (`DemoIntegrationTest`) |
 | I12 | User A cannot read or modify user B's data | 3.6 |
 | I13 | Deleting an account removes all rows for that user | 3.8 |
 
@@ -32,7 +35,7 @@ Principle: tests prove the **wellbeing invariants and the core loop**, not cover
 Capped list size · first-step template per task type · split keeps estimate · enough-for-today flips at >= 90% of planned minutes · nothing shown inside protected time · copy contains none of the banned terms (see copy checklist).
 
 ## 4. Copy checklist (6.1)
-No diagnosis, no clinical terms (stress level, anxiety, burnout, depression), no streaks/points/leaderboards, no guilt wording ("you failed", "you missed"), neutral "not logged", no "optimal" break claims, no efficacy claims.
+Full checklist and the latest scan: [COPY_AUDIT.md](COPY_AUDIT.md). In short: no diagnosis, no clinical terms (stress level, anxiety, burnout, depression), no streaks/points/leaderboards, no guilt wording ("you failed", "you missed"), neutral "not logged", no "optimal" break claims, no efficacy claims.
 
 ## 5. Evidence rules for the pilot and demo
 Only real observations; report actual n; no statistics; demo account is labelled demo data.

@@ -5,13 +5,13 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T17:03:12.276Z
+Generated: 2026-12-10T17:12:29.151Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 38 / 54 |
-| P0 estimated hours done / total | 53.3 / 75.7 |
-| Actual hours logged | 24.0 |
+| P0 build tasks done | 40 / 54 |
+| P0 estimated hours done / total | 56.1 / 75.7 |
+| Actual hours logged | 24.9 |
 | Work in progress | 0 |
 
 ## Backlog (8)
@@ -27,7 +27,7 @@ Generated: 2026-12-10T17:03:12.276Z
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (16)
+## Ready (14)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -39,8 +39,6 @@ Generated: 2026-12-10T17:03:12.276Z
 | 6.2 | Observed-stats service | P1 | 1.5 |  | 5.2 | |
 | 6.6 | Study session screen + break prompt (conditional on P0 green) | P1 | 2 |  | 5.8, 1.3 | |
 | 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 |  | 5.8 | |
-| 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 |  | 2.3 | |
-| 7.3 | Playwright main journey | P0 | 2 |  | 5.8 | |
 | 7.4 | Accessibility pass | P0 | 1.5 |  | 5.5, 5.6 | |
 | 7.5 | Responsive pass (desktop + mobile) | P0 | 1 |  | 5.5, 5.6 | |
 | 7.6 | Pilot prep: consent form, script, pseudonymous IDs | P0 | 0.8 |  | 5.8 | |
@@ -63,7 +61,7 @@ _empty_
 | 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 | 0.2 | 4.7 | ENGINE_WALKTHROUGH.md written; owner explain-back pending |
 | 5.9 | Explain-back #2 (adaptation walkthrough for the user) | P0 | 0.5 | 0.2 | 5.3 | docs/ADAPTATION_WALKTHROUGH.md written; owner to read and restate reason->action |
 
-## Done (39)
+## Done (41)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -106,4 +104,6 @@ _empty_
 | 5.7 | Demo seed + simulate-day (labelled demo data) | P0 | 1.5 | 0.6 | 5.4 | /api/demo seed + clock; DemoBar; DEMO_ENABLED off in prod by default |
 | 5.8 | Loop integration tests (plan -> miss -> replan -> accept) | P0 | 1.2 | 0.4 | 5.4 | AdaptLoopIntegrationTest (5) + TrackingIntegrationTest (7) + DemoIntegrationTest (3) |
 | 6.1 | Copy & wording audit: no diagnosis, no guilt, no streaks | P0 | 0.5 | 0.2 | 5.5, 5.6 | docs/COPY_AUDIT.md: word scan + screen review, pass; rerun before 8.4 |
+| 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 | 0.3 | 2.3 | History scan clean (no keys, no Submission ID, no personal emails in tracked files). CORS origins come from CORS_ORIGINS (empty = same-origin only in prod). 401/403/404 covered by Auth, Ownership and loop integration tests. Commit author email is an owner decision (PROGRESS). |
+| 7.3 | Playwright main journey | P0 | 2 | 0.6 | 5.8 | frontend/e2e/journey.spec.ts, 22 assertions; passed twice against the prod image on a fresh DB. |
 

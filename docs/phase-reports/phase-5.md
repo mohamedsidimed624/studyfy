@@ -2,6 +2,8 @@
 
 **Objective:** close the loop. Check-in → Today → log → replan preview → the student accepts or rejects. Wellbeing rules stay in force throughout (no cramming, a lighter day on low energy, a neutral fresh start after days away).
 
+**Git commit:** `0d207de` (Phase 5 adaptive loop: check-in, session log, replan preview, Today, demo mode).
+
 ## Features implemented
 ### Daily check-in (5.1)
 - Three optional taps: time for study today, energy, focus.
