@@ -13,4 +13,6 @@ public interface SessionLogRepository extends JpaRepository<SessionLog, Long> {
     List<SessionLog> findByUserIdAndDay(Long userId, LocalDate day);
 
     Optional<SessionLog> findByPlanBlockIdAndUserId(Long planBlockId, Long userId);
+
+    boolean existsByTaskIdAndActualMinGreaterThan(Long taskId, Integer minutes);
 }

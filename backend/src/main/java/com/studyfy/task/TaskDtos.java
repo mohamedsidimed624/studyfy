@@ -33,11 +33,12 @@ public final class TaskDtos {
             @NotNull @Size(min = 2, max = 6, message = "Split into 2 to 6 steps") List<@Valid SplitStep> steps) {}
 
     public record TaskDto(long id, String title, Type type, LocalDate dueDate, int importance, int estimateMin,
-            Status status, Long goalId, Long parentTaskId, String firstStep, String ifThenCue, int position) {
+            Status status, Long goalId, Long parentTaskId, String firstStep, String ifThenCue, int position,
+            Integer firstEstimateMin) {
         static TaskDto from(Task t) {
             return new TaskDto(t.getId(), t.getTitle(), t.getType(), t.getDueDate(), t.getImportance(),
                     t.getEstimateMin(), t.getStatus(), t.getGoalId(), t.getParentTaskId(), t.getFirstStep(),
-                    t.getIfThenCue(), t.getPosition());
+                    t.getIfThenCue(), t.getPosition(), t.getFirstEstimateMin());
         }
     }
 

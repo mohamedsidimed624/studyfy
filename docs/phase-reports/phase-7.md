@@ -117,9 +117,19 @@ Not started; it needs 3–5 consenting classmates. The kit above is ready. Findi
 - **No screen-reader session.**
 - **Pilot not run yet** (owner).
 
+## Addendum: 7.8 synthetic loop simulation (2026-12-10, P2)
+Built after P0 and P1 were done and every agent-side Phase 8 task was drafted; the reserve and owner items were not affected. It is test code only, so the app doesn't change.
+
+- **What:** `SyntheticLoopSimulationTest`. 200 made-up students run for 21 days through the same composition the app uses (logs + unlogged blocks → `Adaptation.adjust` → `Scheduler.plan` → `Adaptation.diff`), under an assumed behaviour model. It also runs a control with exact estimates. Write-up: [SIMULATION.md](../SIMULATION.md), labelled synthetic throughout.
+- **Rules over 4,200 plans:** 0 violations of the daily cap, rest and cut-off, reasons on blocks and changes, open tasks listed (I20), and "never called finished". The run is deterministic; the test reruns it and compares.
+- **Found and fixed while building it:**
+  1. An open task whose estimate was used up vanished from the plan, and the next update called it finished. It is now *Estimate used up* (phase-8 report).
+  2. Calibration compared logged time with the *current* estimate, so a raised estimate erased the underestimate. Calibration ended closer to the truth in 0 of 7 pairs. Tasks now keep their first estimate (V8); calibration and the review use it, and a re-estimated task is planned as given. Afterwards it was 4 of 6 pairs.
+- **Tests:** backend **1040/1040** (new: the simulation, `aTaskReestimatedAfterStartingIsPlannedAtItsNewEstimate`, `calibrationComparesLoggedTimeWithTheFirstEstimateNotARaisedOne`). Against the V8 backend: smoke today 20, plan 14, judge 13 (the evening-only check doesn't apply after midnight in the demo), review 28, profile 20, phase3 18, session 18; e2e 1/1.
+- **Design option it suggests (not built):** a margin before due dates, or a halfway re-estimate prompt. Even with exact estimates, evenly paced work slips past its due date under the model.
+
 ## Remaining tasks
 - 7.7 pilot (owner).
-- 7.8 (P2) only if everything else is done.
 - Phase 8: deploy (needs a hosting account), README, sandbox, script, video, Devpost.
 
 **Ready for next step: yes** (Phase 8 preparation can start; the hosted deploy waits for the owner's account).

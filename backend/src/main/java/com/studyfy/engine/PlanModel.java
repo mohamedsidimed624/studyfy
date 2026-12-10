@@ -48,13 +48,20 @@ public final class PlanModel {
      * @param maxBlockMin per-task block limit set by adaptation (the student said it felt too big); null = none
      * @param starter start with a short first-step block (the student found it hard to start)
      * @param rescheduled an earlier block for it didn't happen and its work is being placed again
+     * @param reestimated the student changed the estimate after starting the work: the new estimate already reflects
+     *                    what they learned, so it is planned as given (no calibration ratio on top)
      */
     public record EngineTask(long id, String title, TaskType type, LocalDate due, int importance, int estimateMin,
-            int doneMin, Integer maxBlockMin, boolean starter, boolean rescheduled) {
+            int doneMin, Integer maxBlockMin, boolean starter, boolean rescheduled, boolean reestimated) {
 
         public EngineTask(long id, String title, TaskType type, LocalDate due, int importance, int estimateMin,
                 int doneMin) {
-            this(id, title, type, due, importance, estimateMin, doneMin, null, false, false);
+            this(id, title, type, due, importance, estimateMin, doneMin, null, false, false, false);
+        }
+
+        public EngineTask(long id, String title, TaskType type, LocalDate due, int importance, int estimateMin,
+                int doneMin, boolean reestimated) {
+            this(id, title, type, due, importance, estimateMin, doneMin, null, false, false, reestimated);
         }
     }
 

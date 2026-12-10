@@ -31,6 +31,8 @@ public class Task {
     @Column(name = "due_date") private LocalDate dueDate;
     @Column(nullable = false) private Integer importance;
     @Column(name = "estimate_min", nullable = false) private Integer estimateMin;
+    /** The estimate before any time was logged: the student's forecast, used for calibration (V8). */
+    @Column(name = "first_estimate_min", nullable = false) private Integer firstEstimateMin;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private Status status = Status.TODO;
     @Column(name = "first_step") private String firstStep;
     @Column(name = "if_then_cue") private String ifThenCue;
@@ -60,6 +62,13 @@ public class Task {
     public void setImportance(Integer v) { importance = v; }
     public Integer getEstimateMin() { return estimateMin; }
     public void setEstimateMin(Integer v) { estimateMin = v; }
+    public Integer getFirstEstimateMin() { return firstEstimateMin; }
+    public void setFirstEstimateMin(Integer v) { firstEstimateMin = v; }
+
+    @jakarta.persistence.PrePersist
+    void firstEstimateFromEstimate() {
+        if (firstEstimateMin == null) firstEstimateMin = estimateMin;
+    }
     public Status getStatus() { return status; }
     public void setStatus(Status v) {
         status = v;

@@ -151,11 +151,14 @@ public class PlanInputs {
                 reportedMisses);
     }
 
-    /** Finished tasks with logged time: the student's own estimate history (estimate vs time actually logged). */
+    /**
+     * Finished tasks with logged time: the student's own estimate history. Logged time is compared with the estimate
+     * the task had before any work was logged (the forecast), not one raised after running over.
+     */
     public static List<CalibrationSample> calibrationHistory(List<Task> all, Map<Long, Integer> loggedByTask) {
         return all.stream()
                 .filter(t -> t.getStatus() == Task.Status.DONE && loggedByTask.getOrDefault(t.getId(), 0) > 0)
-                .map(t -> new CalibrationSample(TaskType.valueOf(t.getType().name()), t.getEstimateMin(),
+                .map(t -> new CalibrationSample(TaskType.valueOf(t.getType().name()), forecast(t),
                         loggedByTask.get(t.getId())))
                 .toList();
     }
@@ -178,13 +181,17 @@ public class PlanInputs {
      * Steps carry their parent's title for context. A task linked to a goal counts as at least as important as
      * that goal (archived goals are ignored).
      */
+    static int forecast(Task t) {
+        return t.getFirstEstimateMin() != null ? t.getFirstEstimateMin() : t.getEstimateMin();
+    }
+
     static EngineTask toEngine(Task t, Map<Long, Task> taskById, Map<Long, Goal> goalById, int doneMin) {
         Task parent = t.getParentTaskId() == null ? null : taskById.get(t.getParentTaskId());
         String title = parent == null ? t.getTitle() : parent.getTitle() + " — " + t.getTitle();
         Goal goal = t.getGoalId() == null ? null : goalById.get(t.getGoalId());
         int importance = goal == null || goal.isArchived() ? t.getImportance() : Math.max(t.getImportance(), goal.getImportance());
         return new EngineTask(t.getId(), title, TaskType.valueOf(t.getType().name()), t.getDueDate(), importance,
-                t.getEstimateMin(), doneMin);
+                t.getEstimateMin(), doneMin, forecast(t) != t.getEstimateMin());
     }
 
     private static EnumSet<DayOfWeek> days(String csv) {

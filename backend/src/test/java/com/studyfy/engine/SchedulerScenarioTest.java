@@ -62,6 +62,20 @@ class SchedulerScenarioTest {
     }
 
     @Test
+    void aTaskReestimatedAfterStartingIsPlannedAtItsNewEstimate() {
+        // history says problem sets take 1.5x; the student already raised this one's estimate after running over
+        List<CalibrationSample> slow = List.of(new CalibrationSample(TaskType.PROBLEM_SET, 60, 90),
+                new CalibrationSample(TaskType.PROBLEM_SET, 60, 90), new CalibrationSample(TaskType.PROBLEM_SET, 60, 90));
+        var fresh = new PlanModel.EngineTask(1, "Fresh set", TaskType.PROBLEM_SET, MON.plusDays(4), 3, 60, 0);
+        var raised = new PlanModel.EngineTask(2, "Raised set", TaskType.PROBLEM_SET, MON.plusDays(4), 3, 90, 60, true);
+        PlanResult r = Scheduler.plan(request(limits(), List.of(fresh, raised), slow, Map.of(), null));
+        int freshMin = r.blocks().stream().filter(b -> Long.valueOf(1).equals(b.taskId())).mapToInt(PlannedBlock::minutes).sum();
+        int raisedMin = r.blocks().stream().filter(b -> Long.valueOf(2).equals(b.taskId())).mapToInt(PlannedBlock::minutes).sum();
+        assertThat(freshMin).as("a new forecast is calibrated: 60 x 1.25").isEqualTo(75);
+        assertThat(raisedMin).as("a raised estimate is taken as given: 90 - 60 logged").isEqualTo(30);
+    }
+
+    @Test
     void feasibleWeekSchedulesEverythingOnTrack() {
         var r = Scheduler.plan(request(limits(), List.of(
                 task(1, TaskType.PROBLEM_SET, MON.plusDays(4), 4, 120),

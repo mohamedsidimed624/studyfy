@@ -59,7 +59,7 @@ Word scan over the new UI lines: no hits. Screens reviewed: `design/screenshots/
 
 Word scan over `SessionPage.tsx`, `session.ts` and the Today and log-dialog changes, with the list above plus optimal, pomodoro, productive, best: the only hits are the `MISSED` enum (never shown) and "no single right length" (a disclaimer). Screens reviewed: `design/screenshots/phase6/session-setup.png`, `session-focus.png`, `session-paused.png`, `session-break.png`, `session-focus-mobile.png`, `today-start-session-mobile.png`.
 
-### Estimate used up (7.1 fix, 2026-12-11)
+### Estimate used up (7.1 fix, 2026-12-10)
 - **Replan preview**, under "Not planned this week": "No more time planned: its estimate is used up", then "You've logged the time it was expected to take, so no more is planned. Finished? Tick it off in What matters. Not yet? Give it a bigger estimate there."
 - **Plan**, section "Estimate used up": "You've logged the time these were expected to take, so no more is planned for them. Tick them off if they're finished, or give them a bigger estimate, in What matters."
 - It replaces a false "Finished or removed" / "You finished a task." Running over an estimate is framed as ordinary (the planning fallacy is common), with no "over budget", "late" or "behind".

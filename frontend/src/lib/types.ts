@@ -63,6 +63,8 @@ export interface Task {
   firstStep: string | null;
   ifThenCue: string | null;
   position: number;
+  /** The estimate before any time was logged (the forecast calibration compares with). */
+  firstEstimateMin?: number;
 }
 
 export const TASK_TYPE_LABEL: Record<TaskType, string> = {

@@ -87,7 +87,7 @@ public final class Adaptation {
             }
             Integer maxBlock = big ? Integer.valueOf(TOO_BIG_BLOCK) : t.maxBlockMin();
             out.add(new EngineTask(t.id(), t.title(), t.type(), t.due(), t.importance(), t.estimateMin(), t.doneMin(),
-                    maxBlock, starter, missed || t.rescheduled()));
+                    maxBlock, starter, missed || t.rescheduled(), t.reestimated()));
         }
         return List.copyOf(out);
     }

@@ -11,6 +11,9 @@ Built by `plan/PlanInputs.java` from what the student stored:
 
 ## Step 1 — Calibrate estimates (`Calibration`)
 Students underestimate their own task time (Buehler et al. 1994, RESEARCH.md row 13). For each task type, the ratio "actual ÷ estimated" from past sessions is shrunk towards 1 when there are few samples: `(n · r + 3) / (n + 3)`, clamped to 0.8–2.0. With no history the ratio is exactly 1, so estimates are used as given. The plan says so ("Estimates are used as you gave them…").
+- "Estimated" means the task's **first estimate**: the one it had before any time was logged (`task.first_estimate_min`, V8). Raising an estimate after running over doesn't erase the underestimate from the history.
+- A task whose estimate was changed after work started is planned at the new estimate **as given** (`EngineTask.reestimated`). The student's new number already reflects what they learned, so the ratio isn't applied on top.
+- When the logged time reaches a task's calibrated estimate and it isn't marked finished, it gets no more time. It is listed as *Estimate used up* (`ESTIMATE_USED_UP`), never dropped (I20).
 
 ## Step 2 — Capacity per day (`CapacityModel`)
 For each of the 7 days:

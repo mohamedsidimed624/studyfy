@@ -27,7 +27,7 @@ Base path `/api`. JSON. Auth: `Authorization: Bearer <jwt>` (HS256, 24 h) unless
 | Profile | GET · PATCH `/api/profile` | Self-reported answers, limits, consent. PATCH is partial: `null` = unchanged; `clearNoStudyAfter` clears the evening limit; days stored Mon→Sun | 3 | ✅ `ProfileIntegrationTest` |
 | Account | GET `/api/account/export` · DELETE `/api/account` | JSON export of everything (incl. plans, check-ins, logs, replan decisions, review answers) · delete account and all rows (204) | 3 | ✅ `OwnershipAndAccountIntegrationTest`, `PlanIntegrationTest` |
 | Goals | GET · POST `/api/goals` · PUT · DELETE `/api/goals/{id}` | "What matters this term" (TERM/MONTH/WEEK, importance 1–5) | 3 | ✅ `GoalTaskIntegrationTest` |
-| Tasks | GET · POST `/api/tasks` · PUT · DELETE `/api/tasks/{id}` | Tasks and steps (status TODO/DONE/SPLIT/ARCHIVED) | 3 | ✅ `GoalTaskIntegrationTest` |
+| Tasks | GET · POST `/api/tasks` · PUT · DELETE `/api/tasks/{id}` | Tasks and steps (status TODO/DONE/SPLIT/ARCHIVED). Responses include `firstEstimateMin` (read-only: the estimate before any time was logged) | 3 | ✅ `GoalTaskIntegrationTest`, `AdaptLoopIntegrationTest` |
 | Tasks | POST `/api/tasks/{id}/split` | 2–6 steps; total estimate preserved exactly | 3 | ✅ `GoalTaskIntegrationTest`, `SplitDistributionTest` |
 | Plan | GET `/api/plan` | `{plan, stale}` — latest stored plan (or `null`) and whether tasks/limits/date changed since | 4 | ✅ `PlanIntegrationTest` |
 | Plan | POST `/api/plan/generate` | Build a plan version from current inputs. **Idempotent:** unchanged inputs return the same version. A concurrent duplicate returns the saved plan | 4 | ✅ `PlanIntegrationTest` |

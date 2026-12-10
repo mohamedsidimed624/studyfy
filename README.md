@@ -59,11 +59,13 @@ Development defaults match `docker-compose.yml`, so no `.env` is needed locally.
 ## Tests
 | What | Command | Result at last run |
 |---|---|---|
-| Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1037 / 1037 |
+| Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1040 / 1040 |
 | Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 17 / 17 |
 | End-to-end: register → onboard → plan → a block that didn't happen → preview → accept | `cd frontend && npm run e2e` (both servers running) | 1 / 1 |
 | Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge,session}.mjs <dir>` | 132 checks pass |
 | Accessibility (axe-core, WCAG 2.2 A/AA) and responsive audit at 1280 / 768 / 360 px, plus 320 px reflow | `node frontend/scripts/a11y-audit.mjs <dir>`, `node frontend/scripts/reflow-320.mjs` | 0 violations on 105 screen scans |
+
+The backend suite also runs a **synthetic** three-week simulation: 200 made-up students under an assumed behaviour model. It checks that the rules hold on every one of 4,200 plans (0 violations). It is not evidence about real students: [docs/SIMULATION.md](docs/SIMULATION.md).
 
 More detail: [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
@@ -96,6 +98,7 @@ React 18 + TypeScript + Vite + Tailwind, React Router and TanStack Query. Spring
 - Energy and focus are self-reported planning inputs, not health measurements.
 - Studyfy does not diagnose anything and makes no claims that it reduces stress or improves grades.
 - The weekly review's suggestion rules are documented design choices, not validated research thresholds.
+- The synthetic simulation uses made-up students and an assumed model. It checks the engine's rules, not student outcomes.
 - Any pilot findings are qualitative, from a small consented group, with the actual number of participants stated.
 
 ## Credits and licences

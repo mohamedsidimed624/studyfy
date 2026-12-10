@@ -101,7 +101,9 @@ Designing the 7.8 harness meant spelling out how the loop treats a task whose re
 
 Verified in the browser on a demo account (a block logged with the task's whole estimate, then Next morning): the preview line and the Plan section appear, nothing says "finished", axe finds 0 violations (preview, Plan at 1280 and 360 px), and there is no sideways scroll. Regressions: smoke today 20, plan 14, judge 13 (the evening-only "tomorrow" check doesn't apply after midnight), review 28, profile 20, phase3 18, session 18; e2e 1/1.
 
-Reserve used in Phase 8: about 1.5 h.
+A second defect surfaced in the same work: **calibration forgot underestimates** once an estimate was raised. Tasks now keep their first estimate (V8); details in [SIMULATION.md](../SIMULATION.md) and the phase-7 addendum. Backend **1040/1040**.
+
+Reserve used in Phase 8: about 1.9 h.
 
 ## 8.4 Demo script
 [DEMO_SCRIPT.md](../DEMO_SCRIPT.md) is written from a walk of the exact recording sequence on the real app. It has:

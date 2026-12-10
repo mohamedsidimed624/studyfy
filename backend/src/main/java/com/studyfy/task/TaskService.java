@@ -8,6 +8,7 @@ import com.studyfy.task.TaskDtos.SplitResult;
 import com.studyfy.task.TaskDtos.SplitStep;
 import com.studyfy.task.TaskDtos.TaskDto;
 import com.studyfy.task.TaskDtos.TaskRequest;
+import com.studyfy.tracking.SessionLogRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -17,8 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class TaskService {
     private final TaskRepository tasks;
     private final GoalService goals;
+    private final SessionLogRepository logs;
 
-    public TaskService(TaskRepository tasks, GoalService goals) {
+    public TaskService(TaskRepository tasks, GoalService goals, SessionLogRepository logs) {
+        this.logs = logs;
         this.tasks = tasks;
         this.goals = goals;
     }
@@ -123,6 +126,10 @@ public class TaskService {
         t.setType(req.type());
         t.setDueDate(req.dueDate());
         t.setImportance(req.importance());
+        // until time is logged against it, a changed estimate is still the forecast; after that, the first one stays
+        if (t.getId() != null && !logs.existsByTaskIdAndActualMinGreaterThan(t.getId(), 0)) {
+            t.setFirstEstimateMin(req.estimateMin());
+        }
         t.setEstimateMin(req.estimateMin());
         t.setGoalId(req.goalId());
         t.setFirstStep(blankToNull(req.firstStep()));

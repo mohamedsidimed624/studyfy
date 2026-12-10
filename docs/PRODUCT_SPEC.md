@@ -49,7 +49,7 @@ Edge journeys: overcommitment after a new deadline · low-energy day · returnin
 | "Rest honoured" and "cap breaches" are visible behavioural metrics, not health measures | 6.2–6.3 (P1) |
 
 ## 4. Planning engine (pure Java, no Spring imports, deterministic)
-1. **Calibrate:** `est' = est x ratio(type)`; ratio shrunk toward 1 with `(n*r + k) / (n + k)`, `k = 3`, clamped to [0.8, 2.0].
+1. **Calibrate:** `est' = est x ratio(type)`; ratio shrunk toward 1 with `(n*r + k) / (n + k)`, `k = 3`, clamped to [0.8, 2.0]. The ratio compares logged time with each finished task's **first** estimate (before any work was logged). A task re-estimated after starting is planned at its new estimate as given.
 2. **Priority:** critical ratio (remaining work / time to due) x goal importance.
 3. **Capacity per day:** declared hours x energy factor x observed reliability (bounded) − protected rest, **hard-capped by max hours/day**.
 4. **Slotting:** sessions <= preferred length, preferred windows, breaks between blocks, spaced "review" tasks.

@@ -166,6 +166,52 @@ class AdaptLoopIntegrationTest extends StudentApiTestBase {
     }
 
     @Test
+    void calibrationComparesLoggedTimeWithTheFirstEstimateNotARaisedOne() throws Exception {
+        String token = student();
+        long set = addTask(token, "Statistics problem set", "PROBLEM_SET", "2026-12-18", 60, 3);
+        long reading = addTask(token, "Biology chapter", "READING", "2026-12-18", 50, 3);
+        String v1 = generate(token);
+        Map<String, Object> first = workBlocks(v1, "$.blocks", null).stream()
+                .filter(b -> ((Number) b.get("taskId")).longValue() == set).findFirst().orElseThrow();
+        LocalDate day = LocalDate.parse((String) first.get("date"));
+        setParisTime(day.toString(), 22, 0);
+        mvc.perform(post("/api/sessions").header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"blockId\":%d,\"outcome\":\"DONE\",\"actualMin\":60}".formatted(id(first))))
+                .andExpect(status().isOk());
+        putEstimate(token, set, "Statistics problem set", "PROBLEM_SET", 90);
+        putEstimate(token, reading, "Biology chapter", "READING", 70);
+        String tasks = mvc.perform(get("/api/tasks").header("Authorization", bearer(token)))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(JsonPath.<List<Integer>>read(tasks, "$[?(@.id == %d)].firstEstimateMin".formatted(set)))
+                .as("raised after work was logged: the forecast stays").containsExactly(60);
+        assertThat(JsonPath.<List<Integer>>read(tasks, "$[?(@.id == %d)].firstEstimateMin".formatted(reading)))
+                .as("changed before any work: still the forecast").containsExactly(70);
+
+        setParisTime(day.plusDays(1).toString(), 9, 0);
+        String preview = preview(token);
+        apply(token, proposalId(preview));
+        Map<String, Object> rest = workBlocks(plan(token), "$.plan.blocks", null).stream()
+                .filter(b -> ((Number) b.get("taskId")).longValue() == set).findFirst().orElseThrow();
+        assertThat((Integer) rest.get("minutes")).as("the raised estimate is planned as given").isEqualTo(30);
+        setParisTime((String) rest.get("date"), 22, 0);
+        mvc.perform(post("/api/sessions").header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"blockId\":%d,\"outcome\":\"DONE\",\"actualMin\":30,\"finishesTask\":true}"
+                                .formatted(id(rest))))
+                .andExpect(status().isOk());
+
+        // 90 min logged against a first estimate of 60: one sample of 1.5, shrunk towards 1 -> 1.13 (not 1.0)
+        assertThat(((Number) JsonPath.read(preview(token), "$.proposal.ratios.PROBLEM_SET")).doubleValue()).isEqualTo(1.13);
+    }
+
+    private void putEstimate(String token, long id, String title, String type, int minutes) throws Exception {
+        mvc.perform(put("/api/tasks/" + id).header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"%s","type":"%s","dueDate":"2026-12-18","importance":3,"estimateMin":%d,"status":"TODO"}"""
+                                .formatted(title, type, minutes)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void anOutdatedPreviewCannotBeApplied() throws Exception {
         String token = student();
         long task = addTask(token, "Statistics problem set 5", "PROBLEM_SET", "2026-12-18", 200, 4);

@@ -80,7 +80,7 @@ public final class Scheduler {
         List<EngineTask> tasks = new ArrayList<>(req.tasks());
         tasks.sort(Comparator.comparingLong(EngineTask::id));
         for (EngineTask t : tasks) {
-            double ratio = ratios.getOrDefault(t.type(), 1.0);
+            double ratio = t.reestimated() ? 1.0 : ratios.getOrDefault(t.type(), 1.0);
             int remainingAll = Calibration.roundUp(Math.max(0, Calibration.apply(t.estimateMin(), ratio) - t.doneMin()));
             if (remainingAll <= 0) {
                 // Still open, but the time logged has reached its estimate. Planning more would invent work; dropping
