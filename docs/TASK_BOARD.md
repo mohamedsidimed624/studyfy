@@ -5,35 +5,27 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T11:06:22.637Z
+Generated: 2026-12-10T11:18:20.945Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 8 / 54 |
-| P0 estimated hours done / total | 7.4 / 75.7 |
-| Actual hours logged | 4.6 |
+| P0 build tasks done | 16 / 54 |
+| P0 estimated hours done / total | 18.8 / 75.7 |
+| Actual hours logged | 10.0 |
 | Work in progress | 3 (**over WIP limit**) |
 
-## Backlog (44)
+## Backlog (36)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
-| 1.2 | Choose direction; design tokens; contrast check | P0 | 0.8 |  | 1.1 | |
 | 1.3 | Component kit (Button, Input, Select, Card, Dialog, Tabs, Toast, Skeleton, EmptyState, LoadMeter, ProtectedBlock) | P0 | 1.5 |  | 1.2, 2.1 | |
 | 1.4 | Wireframes: Onboarding, Feasibility, Plan, Today, Replan diff, Profile, Review | P0 | 1.2 |  | 1.2 | |
 | 1.5 | DESIGN_SYSTEM.md | P0 | 0.2 |  | 1.3 | |
 | 2.4 | Auth frontend: screens, token handling, route guard, API client | P0 | 1.5 |  | 2.3, 1.3 | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 |  | 2.4 | Needs a hosting account; fallback R10 (compose + video). |
 | 3.3 | Onboarding wizard (<=12 items, skippable, consent, fake-data notice) | P0 | 2.5 |  | 3.2, 1.3 | |
-| 4.2 | Estimate calibration (shrinkage, clamp) (+tests) | P0 | 1 |  | 4.1 | |
-| 4.3 | Capacity model: hours, energy, rest, hard caps (+property tests) | P0 | 1.2 |  | 4.1 | |
-| 4.4 | Priority: critical ratio x importance (+tests) | P0 | 0.8 |  | 4.1 | |
-| 4.5 | Feasibility analysis + >=2 options (+scenarios) | P0 | 2 |  | 4.2, 4.3, 4.4 | |
-| 4.6 | Scheduler: sessions, windows, breaks, spaced reviews (>=25 tests) | P0 | 3 |  | 4.5 | |
-| 4.7 | Explanation generator (reason codes -> text) | P0 | 1.2 |  | 4.6 | |
 | 4.8 | Plan API + persistence (plan_block versions) | P0 | 1.5 |  | 4.6, 3.5 | |
 | 4.9 | Plan UI: week/day, load-vs-capacity, feasibility banner, protected time, Why here? | P0 | 3.5 |  | 4.8, 1.3 | |
-| 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 |  | 4.7 | |
 | 5.1 | Daily check-in API + UI (time, energy, focus) | P0 | 1.5 |  | 4.8 | |
 | 5.2 | Session log: done / actual minutes / reason / not logged | P0 | 2 |  | 4.8 | |
 | 5.3 | Adaptation engine: reason->action, no-cram, lighter day, gap reset (+property tests) | P0 | 3 |  | 5.2, 4.6 | |
@@ -71,10 +63,10 @@ Generated: 2026-12-10T11:06:22.637Z
 | PRE-2 | Hands-on check of Shovel / My Study Life / Motion trial; correct RESEARCH.md competitor table (user) | P1 | 1.5 |  | - | Optional; competitor table is public-description-only until done. |
 | PRE-3 | Open abstracts for any warning-tagged evidence row before citing it (user) | P1 | 1.5 |  | - | |
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
-| 1.1 | Three distinct HTML mockups of Today + Plan | P0 | 1.5 |  | 0.2 | |
+| 1.2 | Choose direction; design tokens; contrast check | P0 | 0.8 |  | 1.1 | |
 | 2.6 | ARCHITECTURE / API_SPEC / DATABASE_SCHEMA kept in sync; AI_USAGE draft | P0 | 0.7 |  | 2.3 | |
 | 3.7 | Profile page (self-reported vs observed tags) | P0 | 1 |  | 3.2 | |
-| 4.1 | Domain model + engine interfaces (pure Java) | P0 | 0.7 |  | 3.1 | |
+| 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 |  | 4.7 | |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 |  | 2.3 | |
 
 ## In Progress (3)
@@ -93,17 +85,25 @@ _empty_
 
 _empty_
 
-## Done (9)
+## Done (17)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
 | PRE-4 | Toolchain check: JDK 21, Node, Git, Docker daemon, hello-world builds | P0 | 0.5 | 0.3 | - | JDK 21, Node 24, Git, Docker OK; local PostgreSQL 18 on 5432 -> project uses 5433. |
 | 0.1 | Re-read official sources for rules/topic deltas | P0 | 0.3 | 0.3 | - | ryzeapp.org verified (solo allowed). Devpost 403 to tools; flagged, rests on user paste. |
 | 0.2 | Write docs from the plan; initialise board; first commit | P0 | 1 | 0.6 | 0.1 | |
+| 1.1 | Three distinct HTML mockups of Today + Plan | P0 | 1.5 | 0.7 | 0.2 | 3 directions (Calm Paper, Night Desk, Clear Grid) from shared content; screenshots in design/screenshots. |
 | 2.1 | Scaffold: Spring Boot (Maven), Vite+TS+Tailwind, .env.example | P0 | 0.8 | 0.8 | 0.2 | Spring Boot 4.0.10 (wrapper) + Vite 7/React 18/TS 5.9/Tailwind 4 scaffold; both build. Memory blocker resolved by owner. |
 | 2.2 | Compose Postgres + Flyway V1 (app_user) | P0 | 0.8 | 0.4 | 2.1 | Compose Postgres 16 on 5433; Flyway V1 app_user applied (dev + test DBs). |
 | 2.3 | Auth backend: register/login/me, BCrypt, JWT, validation, error shape (+tests) | P0 | 1.5 | 1 | 2.2 | register/login/me, BCrypt, HS256 JWT, uniform errors, CORS; 7 integration tests + live smoke OK. |
 | 3.1 | Flyway V2: student_profile, goal, task (+parent_task_id); flat entities | P0 | 1 | 0.4 | 2.2 | V2: student_profile, goal, task (+parent_task_id), INTEGER cols for Hibernate validate. |
 | 3.2 | Profile/assessment API + validation + consent flags (+tests) | P0 | 1 | 0.5 | 3.1 | PATCH/GET /api/profile, partial saves, consent timestamp, rest/study day conflict, tz validation; 3 tests. |
 | 3.6 | Authorization/ownership + validation integration tests | P0 | 1 | 0.3 | 3.5 | Ownership: B cannot read/modify/split/link A's data (404). |
+| 4.1 | Domain model + engine interfaces (pure Java) | P0 | 0.7 | 0.3 | 3.1 | |
+| 4.2 | Estimate calibration (shrinkage, clamp) (+tests) | P0 | 1 | 0.3 | 4.1 | |
+| 4.3 | Capacity model: hours, energy, rest, hard caps (+property tests) | P0 | 1.2 | 0.5 | 4.1 | |
+| 4.4 | Priority: critical ratio x importance (+tests) | P0 | 0.8 | 0.2 | 4.1 | |
+| 4.5 | Feasibility analysis + >=2 options (+scenarios) | P0 | 2 | 1 | 4.2, 4.3, 4.4 | Prefix-sum feasibility per deadline; verdict + >=2 options (defer, reduce scope, spare non-rest day, extension, keep). |
+| 4.6 | Scheduler: sessions, windows, breaks, spaced reviews (>=25 tests) | P0 | 3 | 2 | 4.5 | EDF + least-loaded spreading, steady pace for later/undated work, breaks, spaced review; 21 scenarios + 300-seed property test. |
+| 4.7 | Explanation generator (reason codes -> text) | P0 | 1.2 | 0.4 | 4.6 | Explainer: neutral English per reason code; banned-word check in property test. |
 
