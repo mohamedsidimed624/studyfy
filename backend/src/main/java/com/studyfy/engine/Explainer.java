@@ -54,10 +54,12 @@ public final class Explainer {
                     + duration(Integer.parseInt(p.get("minutes"))) + ".";
             case STARTER_STEP -> "Starts with a " + p.get("minutes")
                     + "-minute first step, to make getting going easier.";
-            case RESCHEDULED_AFTER_MISS -> "Placed again because an earlier block didn't happen — within your limits, "
+            case RESCHEDULED_AFTER_MISS -> "Placed again because an earlier block didn't go as planned — within your limits, "
                     + "nothing doubled up.";
             case NOT_LOGGED_RETURNED -> "Earlier blocks weren't logged, so their work is back in the plan.";
             case TASK_FINISHED -> "Finished or removed, so it no longer needs time.";
+            case MOVED_OFF_LIGHTER_DAY -> "Moved off " + day(LocalDate.parse(p.get("day")))
+                    + ", which is planned lighter because you reported low energy.";
         };
     }
 

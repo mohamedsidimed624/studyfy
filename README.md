@@ -58,7 +58,7 @@ Development defaults match `docker-compose.yml`, so no `.env` is needed locally.
 ## Tests
 | What | Command | Result at last run |
 |---|---|---|
-| Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1028 / 1028 |
+| Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1033 / 1033 |
 | Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 7 / 7 |
 | End-to-end: register → onboard → plan → a block that didn't happen → preview → accept | `cd frontend && npm run e2e` (both servers running) | 1 / 1 |
 | Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge}.mjs <dir>` | 114 checks pass |

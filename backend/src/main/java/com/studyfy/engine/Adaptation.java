@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 /**
  * Reason-aware adaptation (pure, deterministic). What the student reports about past blocks changes how the
@@ -109,12 +110,32 @@ public final class Adaptation {
      */
     public static List<Change> diff(List<PlannedBlock> before, List<DayLoad> beforeDays, PlanResult after,
             Set<Long> openTaskIds, List<PastBlock> past) {
+        Set<Long> reported = new TreeSet<>();
+        past.stream().filter(p -> p.outcome() == Outcome.MISSED || p.outcome() == Outcome.PARTIAL)
+                .forEach(p -> reported.add(p.taskId()));
+        return diff(before, beforeDays, after, openTaskIds, past, reported);
+    }
+
+    /**
+     * As above, when {@code past} also holds older history.
+     *
+     * @param reportedNow tasks with a block reported as partly done or not done against the current plan: only for
+     *                    them is a miss reason news; for the rest it is carried over from an older plan
+     */
+    public static List<Change> diff(List<PlannedBlock> before, List<DayLoad> beforeDays, PlanResult after,
+            Set<Long> openTaskIds, List<PastBlock> past, Set<Long> reportedNow) {
         Map<Long, List<PlannedBlock>> b = byTask(before);
         Map<Long, List<PlannedBlock>> a = byTask(after.blocks());
         Map<Long, Unscheduled> unscheduled = new HashMap<>();
         after.unscheduled().forEach(u -> unscheduled.put(u.taskId(), u));
         Set<Long> notLogged = new TreeSet<>();
         past.stream().filter(p -> p.outcome() == Outcome.NOT_LOGGED).forEach(p -> notLogged.add(p.taskId()));
+        Map<LocalDate, Integer> beforePlanned = new HashMap<>();
+        beforeDays.forEach(d -> beforePlanned.put(d.date(), d.plannedMin()));
+        List<DayLoad> lighterDays = after.days().stream().filter(d -> d.lowEnergy() && beforePlanned.get(d.date()) != null
+                && d.plannedMin() < beforePlanned.get(d.date())).toList();
+        Set<LocalDate> lighter = new TreeSet<>();
+        lighterDays.forEach(d -> lighter.add(d.date()));
 
         Set<Long> ids = new TreeSet<>(b.keySet());
         ids.addAll(a.keySet());
@@ -130,7 +151,7 @@ public final class Adaptation {
             if (bl.isEmpty()) {
                 PlannedBlock first = al.get(0);
                 changes.add(new Change(ChangeKind.ADDED, id, title, null, null, first.date(), first.start(), null, aMin,
-                        reasons(al, notLogged.contains(id))));
+                        reasons(al, bl, notLogged.contains(id), true)));
                 continue;
             }
             if (al.isEmpty()) {
@@ -160,8 +181,12 @@ public final class Adaptation {
                         : moreTime ? ChangeKind.MORE_TIME
                         : sameStart ? ChangeKind.NEW_LENGTH : ChangeKind.MOVED;
                 PlannedBlock target = starterNow ? first(al, ReasonCode.STARTER_STEP) : to;
-                List<Reason> why = reasons(al, notLogged.contains(id));
+                List<Reason> why = reasons(al, bl, notLogged.contains(id), reportedNow.contains(id));
                 if (kind == ChangeKind.SHORTER_BLOCKS && !tooBig) why = sessionFirst(al, why);
+                if (lighter.contains(from.date()) && !target.date().equals(from.date())) {
+                    why = Stream.concat(Stream.of(Reason.of(ReasonCode.MOVED_OFF_LIGHTER_DAY, "day", from.date())),
+                            why.stream()).distinct().toList();
+                }
                 int minutes = switch (kind) {
                     case MOVED, NEW_LENGTH -> to.minutes();
                     case MORE_TIME -> aMin - bMin;
@@ -176,14 +201,9 @@ public final class Adaptation {
             }
         }
 
-        Map<LocalDate, Integer> beforePlanned = new HashMap<>();
-        beforeDays.forEach(d -> beforePlanned.put(d.date(), d.plannedMin()));
-        for (DayLoad d : after.days()) {
-            Integer was = beforePlanned.get(d.date());
-            if (d.lowEnergy() && was != null && d.plannedMin() < was) {
-                changes.add(new Change(ChangeKind.LIGHTER_DAY, null, "A lighter day", d.date(), null, d.date(), null, null,
-                        was - d.plannedMin(), List.of(Reason.of(ReasonCode.LOW_ENERGY_DAY))));
-            }
+        for (DayLoad d : lighterDays) {
+            changes.add(new Change(ChangeKind.LIGHTER_DAY, null, "A lighter day", d.date(), null, d.date(), null, null,
+                    beforePlanned.get(d.date()) - d.plannedMin(), List.of(Reason.of(ReasonCode.LOW_ENERGY_DAY))));
         }
         changes.sort(Comparator.comparingInt((Change c) -> c.kind().ordinal())
                 .thenComparing(c -> c.toDate() != null ? c.toDate() : c.fromDate() != null ? c.fromDate() : LocalDate.MAX)
@@ -213,17 +233,24 @@ public final class Adaptation {
         return List.copyOf(out);
     }
 
-    /** The most specific reasons first: what the student reported, then the planner's own main reason. */
-    private static List<Reason> reasons(List<PlannedBlock> blocks, boolean notLogged) {
+    /**
+     * The most specific reasons first: what the student reported, then the planner's own main reason. A reason the
+     * task's blocks already carried before (say, "felt too big" from last week) is not news, so it only explains this
+     * change if the task has a new report against the current plan.
+     */
+    private static List<Reason> reasons(List<PlannedBlock> blocks, List<PlannedBlock> before, boolean notLogged,
+            boolean reported) {
         Set<ReasonCode> adaptive = Set.of(ReasonCode.RESCHEDULED_AFTER_MISS, ReasonCode.STARTER_STEP,
                 ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, ReasonCode.LOW_ENERGY_DAY);
         LinkedHashSet<Reason> out = new LinkedHashSet<>();
         for (PlannedBlock pb : blocks) {
-            for (Reason r : pb.reasons()) if (adaptive.contains(r.code())) out.add(r);
+            for (Reason r : pb.reasons()) {
+                if (adaptive.contains(r.code()) && (reported || !has(before, r.code()))) out.add(r);
+            }
         }
         if (notLogged) out.add(Reason.of(ReasonCode.NOT_LOGGED_RETURNED));
         PlannedBlock first = blocks.get(0);
-        if (!first.reasons().isEmpty()) out.add(first.reasons().get(0));
+        first.reasons().stream().filter(r -> !adaptive.contains(r.code())).findFirst().ifPresent(out::add);
         if (out.isEmpty()) out.add(Reason.of(ReasonCode.WITHIN_DAILY_LIMIT, "planned", first.minutes(), "capacity", first.minutes()));
         return List.copyOf(out);
     }

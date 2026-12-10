@@ -23,7 +23,7 @@ _Last updated: 2026-12-10 ~22:10 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
 ## Test status
 | Suite | Result |
 |---|---|
-| Backend (`./mvnw test`) | **1028/1028** (engine 750 incl. adaptation 211, insight 27, integration 50, split distribution 201) |
+| Backend (`./mvnw test`) | **1033/1033** (engine 755 incl. adaptation 216, insight 27, integration 50, split distribution 201) |
 | Frontend unit (`npm test`) + `npm run build` + `tsc -b` | 7/7, build OK, types OK (Vitest now limited to `src/`) |
 | Accessibility audit: `a11y-audit.mjs` (axe-core, WCAG 2.2 A/AA) | **100/100**: 90 screen scans (30 × 1280/768/360 px), 0 violations, 0 best-practice notes; keyboard, focus return, reduced motion. Rerun on the final code (634c41f + log-dialog fallback): same |
 | Reflow: `reflow-320.mjs` | **10/10** at 320 px (after the goal-chip fix) |
@@ -88,6 +88,7 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | 2026-12-10 | Replan diff gains `NEW_LENGTH` (same start, different length) and `MORE_TIME` (existing blocks kept, more added); "Moved" now always means a different start | Agent (7.1 defect: "Moved 09:00 → 09:00" in the demo's next-morning preview) |
 | 2026-12-10 | Overcommitted banner names the first deadline that doesn't fit instead of week totals | Agent (7.1 defect: the banner contradicted its own headline) |
 | 2026-12-10 | Judge path: onboarding step 1 offers "Explore a demo week" when demo mode is on, enabled only after consent; it seeds the labelled demo and opens Today. An empty demo Today offers "Go to tomorrow morning". No new API | Agent (8.3; success criterion 1 "a judge sees the full loop in under three minutes". Demo on the hosted site is still the owner's DEMO_ENABLED decision) |
+| 2026-12-10 | Replan previews explain what changed, not the task's history: miss/"too big"/"starts small" reasons only for tasks reported against the current plan (or new to the task); moves off a lighter day say so (`MOVED_OFF_LIGHTER_DAY`); "didn't happen" → "didn't go as planned" (also covers *Partly*) | Agent (7.1 defect found while walking the demo for the script: the lighter-day preview blamed an old miss for moves caused by low energy) |
 | 2026-12-10 | Audit and reflow scripts no longer depend on the time of day: they reach the log dialog and "Why here?" from the next simulated morning when the real evening has no blocks | Agent (test reliability; found when a late run skipped a screen) |
 
 ## Technical debt

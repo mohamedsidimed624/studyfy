@@ -43,6 +43,10 @@ Word scan over the changed files: no hits.
 - **Today, nothing left today, demo accounts only.** "Go to tomorrow morning", with "Demo only: moves the simulated clock to 09:00 tomorrow."
 - **Devpost draft** ([SUBMISSION.md](SUBMISSION.md)). It uses the app's wording ("work that didn't happen", not "missed work"), and claims are checked against PROJECT_BRIEF §6.
 
+- **Replan reasons.**
+  - "Placed again because an earlier block didn't happen" is now "…didn't go as planned", because it also covers blocks that were partly done.
+  - A move caused by a lighter day now says so ("Moved off Fri 11 Dec, which is planned lighter because you reported low energy"), instead of repeating an old miss.
+
 Word scan over the new UI lines: no hits. Screens reviewed: `design/screenshots/phase8/judge-consent.png`, `judge-today.png`.
 
 **Result: pass.** The screens were reviewed in `design/screenshots/phase6/` (including `profile-noticed-desktop.png` and `profile-noticed-mobile.png`) (review desktop, table view, mobile, accept → preview), `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).

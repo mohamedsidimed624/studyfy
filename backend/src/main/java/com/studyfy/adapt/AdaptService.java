@@ -81,8 +81,14 @@ public class AdaptService {
                 .filter(b -> isAhead(b, built.today(), built.now()))
                 .map(plans::toPlanned)
                 .toList();
+        // blocks of the current plan logged as partly done or not done: what the student reported since it was made
+        Set<Long> reportedNow = new HashSet<>();
+        activeBlocks.stream().filter(b -> b.getTaskId() != null)
+                .filter(b -> PlanBlock.Status.MISSED.name().equals(b.getStatus())
+                        || PlanBlock.Status.PARTIAL.name().equals(b.getStatus()))
+                .forEach(b -> reportedNow.add(b.getTaskId()));
         List<Change> changes = Adaptation.diff(ahead, plans.summary(active).days(), result, built.openTaskIds(),
-                built.past());
+                built.past(), reportedNow);
         boolean welcomeBack = welcomeBack(built.past(), built.today());
         Summary activeSummary = plans.summary(active);
         Set<Long> knownTasks = new HashSet<>();

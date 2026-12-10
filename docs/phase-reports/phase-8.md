@@ -33,7 +33,7 @@ _Started 2026-12-10._ Plan: [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) 
 | `GET /api/health`, `/`, deep link `/plan` on :8081 | ok, 200 HTML, 200 (single-page routing works in the container) |
 | `npm run e2e` against the clone's container | 1/1 |
 | `smoke-today.mjs` against the clone's container (demo mode, simulated time) | 20/20 |
-| `./mvnw test` from the clone | 1028/1028, 0 skipped |
+| `./mvnw test` from the clone | 1028/1028, 0 skipped (before the reason fix below; 1033/1033 after it, on the working tree) |
 
 The clone's containers, volume and image were removed afterwards.
 
@@ -69,6 +69,24 @@ Before this step, a judge had to sign up, answer or skip six onboarding steps, t
 **Screenshots:** `design/screenshots/phase8/`:
 - `judge-consent.png`, `judge-today.png`;
 - `judge-morning-preview.png`, `judge-replan.png`, `judge-why-here.png`.
+
+## Defect found while walking the demo (7.1 reserve)
+I walked the demo week beat by beat at 1280×720 to write the script. The script records the text and a screenshot for each beat. The walk found one honesty problem in the replan preview:
+
+| Found | Fix |
+|---|---|
+| After a low-energy check-in, the preview listed "Moved: Chemistry lab report, Fri → Sat" with the reasons **"Placed again because an earlier block didn't happen"** and "felt too big". The block moved because Friday got lighter. Those reasons came from a report made against an older plan (the demo's past week, where that block was only *partly* done) | Changes now show only reasons that are news. Miss, "too big" and "starts small" reasons appear only if the task was reported against the **current** plan (`reportedNow`, from current-plan blocks logged *Partly* or *Didn't happen*) or if the reason is new to its blocks. A block moved off a lighter day leads with **"Moved off Fri 11 Dec, which is planned lighter because you reported low energy."** The main reason is the first non-adaptive one (for example the due date). "Didn't happen" became **"didn't go as planned"**, because the reason also covers *Partly* |
+
+**After the fix**, in the same demo:
+- The lighter-day preview explains each move by the lighter day.
+- The "too big" preview keeps "didn't go as planned" and "felt too big" on the block that was reported, while blocks that only shifted show their due date.
+
+Tests:
+- 5 new `AdaptationTest` cases: carried-over reason not shown; new report shown; report against an older plan not news; reason new to the task shown; move off a lighter day.
+- Backend **1033/1033**.
+- Smoke today 20/20, plan 14/14, review 28/28, judge 14/14, profile 20/20; e2e 1/1.
+
+Reserve used in Phase 8: about 0.7 h.
 
 ## 8.6 Devpost text (draft)
 [SUBMISSION.md](../SUBMISSION.md):

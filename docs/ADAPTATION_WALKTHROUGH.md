@@ -22,7 +22,7 @@ All of these are **self-reports**. Studyfy never infers mood, stress or motivati
 | It felt **too big** | Blocks for that task stay ≤ 25 min from then on, and Today offers "Split into steps" | "Shorter blocks: you said this felt too big." |
 | **Hard to get started** | The task starts with a **10-minute first step** on the earliest day with room | "A 10-minute first step to make starting easier." |
 | **Low energy** (in a log or a check-in) | Today becomes a **lighter day** (lower capacity), so less is planned | "A lighter day: you said your energy is low." |
-| Something came up / ran out of time | The work is placed again; actual minutes feed calibration | "Placed again: the earlier block didn't happen." |
+| Something came up / ran out of time | The work is placed again; actual minutes feed calibration | "Placed again because an earlier block didn't go as planned." |
 | Any *Partly* or *Didn't happen* | Its remaining work is **placed again**, marked "rescheduled" | as above |
 | **Not logged** | Nothing assumed; the work simply returns to the plan | "Back in the plan — the earlier block wasn't logged." |
 
@@ -48,6 +48,11 @@ Every plan stores a **fingerprint** of what shaped it: tasks (including the adap
    - *Added* — new work, or not-logged work returning.
    - *Not planned this week* — doesn't fit within the limits, with the planner's reason.
    - *Taken out* — the task was finished.
+
+   **Which reasons a change shows.** A change shows why it differs from the current plan, not the task's whole history:
+   - "Didn't go as planned", "felt too big" and "starts small" appear only if the task has a block reported against the current plan, or if the reason is new to the task's blocks. Otherwise they were carried over from an older report and explain nothing new. The service passes `reportedNow` (current-plan blocks logged *Partly* or *Didn't happen*) for this.
+   - A block moved off a day that a low-energy check-in made lighter leads with "Moved off Fri 11 Dec, which is planned lighter because you reported low energy."
+   - Then the planner's own main reason for the new placement (for example the due date).
 3. **Triggers** say why the update is offered:
    - a new day;
    - a reported miss;

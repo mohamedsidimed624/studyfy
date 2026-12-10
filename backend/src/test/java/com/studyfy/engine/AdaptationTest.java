@@ -159,6 +159,77 @@ class AdaptationTest {
         }
     }
 
+    private static PlannedBlock block(long taskId, LocalDate date, int hour, int minutes, ReasonCode... codes) {
+        java.time.LocalTime start = java.time.LocalTime.of(hour, 0);
+        List<PlanModel.Reason> reasons = new ArrayList<>();
+        for (ReasonCode c : codes) {
+            reasons.add(c == ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG ? PlanModel.Reason.of(c, "minutes", 25) : PlanModel.Reason.of(c));
+        }
+        return new PlannedBlock(taskId, "Task " + taskId, date, start, start.plusMinutes(minutes), minutes, BlockKind.WORK, reasons);
+    }
+
+    @Test
+    void aReasonTheTaskAlreadyHadDoesNotExplainANewChange() {
+        // the demo's lighter-day preview said "placed again because an earlier block didn't happen" for a block that
+        // only moved because the day got lighter: that reason came from a report made against an older plan
+        ReasonCode[] carried = {ReasonCode.RESCHEDULED_AFTER_MISS, ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, ReasonCode.DUE_DATE};
+        List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 25, carried)), List.of(),
+                only(List.of(block(1, MON.plusDays(1), 9, 25, carried))), Set.of(1L), List.of());
+        assertThat(changes).singleElement().satisfies(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.MOVED);
+            assertThat(c.reasons()).extracting(r -> r.code()).containsExactly(ReasonCode.DUE_DATE);
+        });
+    }
+
+    @Test
+    void aNewReportAgainstThisPlanStillExplainsTheChange() {
+        ReasonCode[] carried = {ReasonCode.RESCHEDULED_AFTER_MISS, ReasonCode.DUE_DATE};
+        List<PastBlock> past = List.of(new PastBlock(1, MON, 25, Outcome.MISSED, MissReason.UNEXPECTED));
+        List<Change> changes = Adaptation.diff(List.of(block(1, MON, 14, 25, carried)), List.of(),
+                only(List.of(block(1, MON.plusDays(1), 9, 25, carried))), Set.of(1L), past);
+        assertThat(changes).singleElement().satisfies(c -> assertThat(c.reasons()).extracting(r -> r.code())
+                .containsExactly(ReasonCode.RESCHEDULED_AFTER_MISS, ReasonCode.DUE_DATE));
+    }
+
+    @Test
+    void aReportAgainstAnOlderPlanIsNotNews() {
+        // the service passes every logged outcome as history; only reports against the current plan are news
+        ReasonCode[] carried = {ReasonCode.RESCHEDULED_AFTER_MISS, ReasonCode.DUE_DATE};
+        List<PastBlock> history = List.of(new PastBlock(1, MON.minusDays(6), 45, Outcome.PARTIAL, MissReason.TOO_BIG));
+        List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 25, carried)), List.of(),
+                only(List.of(block(1, MON.plusDays(1), 9, 25, carried))), Set.of(1L), history, Set.of());
+        assertThat(changes).singleElement().satisfies(c -> assertThat(c.reasons()).extracting(r -> r.code())
+                .containsExactly(ReasonCode.DUE_DATE));
+    }
+
+    @Test
+    void aReasonThatIsNewToTheTaskExplainsTheChange() {
+        List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 40, ReasonCode.DUE_DATE)), List.of(),
+                only(List.of(block(1, MON, 9, 25, ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, ReasonCode.DUE_DATE),
+                        block(1, MON.plusDays(1), 9, 15, ReasonCode.DUE_DATE))), Set.of(1L), List.of());
+        assertThat(changes).singleElement().satisfies(c -> assertThat(c.reasons()).extracting(r -> r.code())
+                .containsExactly(ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, ReasonCode.DUE_DATE));
+    }
+
+    @Test
+    void aBlockMovedOffALighterDaySaysSo() {
+        LocalDate tue = MON.plusDays(1);
+        List<DayLoad> beforeDays = List.of(new DayLoad(MON, 140, 40, PlanModel.DayStatus.STUDY, false),
+                new DayLoad(tue, 140, 0, PlanModel.DayStatus.STUDY, false));
+        PlanResult after = new PlanResult(List.of(block(1, tue, 9, 40, ReasonCode.DUE_DATE)),
+                List.of(new DayLoad(MON, 40, 0, PlanModel.DayStatus.STUDY, true), new DayLoad(tue, 140, 40, PlanModel.DayStatus.STUDY, false)),
+                null, List.of(), Map.of());
+        List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 40, ReasonCode.DUE_DATE)), beforeDays, after,
+                Set.of(1L), List.of());
+        assertThat(changes).extracting(Change::kind).containsExactly(ChangeKind.MOVED, ChangeKind.LIGHTER_DAY);
+        Change moved = changes.get(0);
+        assertThat(moved.reasons().get(0).code()).isEqualTo(ReasonCode.MOVED_OFF_LIGHTER_DAY);
+        assertThat(moved.reasons().get(0).params()).containsEntry("day", MON.toString());
+        assertThat(Explainer.text(moved.reasons().get(0))).isEqualTo(
+                "Moved off " + Explainer.day(MON) + ", which is planned lighter because you reported low energy.");
+        assertThat(changes.get(1).minutes()).isEqualTo(40);
+    }
+
     @Test
     void avoidedStartsWithATenMinuteFirstStepBeforeAnythingElse() {
         List<EngineTask> tasks = List.of(task(1, TaskType.WRITING, MON.plusDays(6), 3, 150),
