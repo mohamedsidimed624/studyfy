@@ -3,10 +3,14 @@
 _Last updated: 2026-12-10 (Phase 0)._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ## Current state
-- **Current phase:** 0 — Product & Research Validation (finishing).
-- **Completed phases:** none yet.
-- **Next up:** Phase 1 (1.1 three mockups → 1.2 tokens), then Phase 2 scaffold. Task 2.1 can start in parallel with design because it only depends on 0.2.
-- **Blocked tasks:** none on the critical path. Owner-dependent items: PRE-1 (registration + Submission ID, needed by 8.6), hosting account/token (2.5), pilot participants (7.7), demo recording (8.5).
+- **Current phase:** 2 — Architecture & Foundation (started together with Phase 1 design, because 2.1 depends only on 0.2).
+- **Completed phases:** 0 (commit `bf6d05a`).
+- **In progress / blocked (2026-12-10 ~10:20 UTC):**
+  - Compose Postgres 16 running on host port 5433 (healthy; databases `studyfy` and `studyfy_test`).
+  - Backend scaffold (Spring Boot 4.0.10, Maven wrapper), config, V1 migration, error handling and the user entity are **written but not compiled yet**.
+  - Frontend scaffold written; runtime dependencies installed; **dev dependencies (Vite, TypeScript, Tailwind, Vitest, Playwright) failed to install**.
+  - **Blocker:** Windows is out of commit memory (≈1.1 GB RAM free, ≈0.3 GB virtual memory free). `npm install` aborts with "JavaScript heap out of memory" at ~12 MB, and the JVM reports "Could not reserve enough space for object heap" even at 384 MB. Main consumers: two VirtualBox VMs (~5.3 GB), Docker/WSL (~1.6 GB), browsers (~1.2 GB). The agent does not stop the owner's VMs; **needs the owner to free memory**.
+- **Owner-dependent items (not yet blocking):** PRE-1 (registration + Submission ID, needed by 8.6), hosting account/token (2.5), pilot participants (7.7), demo recording (8.5).
 
 ## Time to deadline
 - Hard deadline: 2026-12-18 07:45 UTC. Internal target: 2026-12-18 01:45 UTC. Milestone tripwires in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) §4.
@@ -28,6 +32,7 @@ _Last updated: 2026-12-10 (Phase 0)._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pla
 | 2026-12-10 | Compose Postgres on host port 5433 (a local PostgreSQL 18 service uses 5432) | Agent |
 | 2026-12-10 | Task board generated from `docs/board/tasks.json` by `scripts/board.mjs` so columns never drift from dependencies | Agent |
 | 2026-12-10 | Time-based milestone tripwires replace the old day schedule (not daily quotas) | Agent, per owner's deadline-management rules |
+| 2026-12-10 | Spring Boot **4.0.10** instead of 3.x: Spring Initializr no longer offers 3.x and 3.5 is past open-source support. Same programming model (controller → service → repository, Spring Security, JPA, Flyway) | Agent (technical version choice, not a product change) |
 
 ## Technical debt
 None yet.

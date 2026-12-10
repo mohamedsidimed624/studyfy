@@ -6,7 +6,7 @@ Status: decisions fixed in Phase 0; updated as code lands. Guiding rule: **thin 
 | Layer | Choice | Notes |
 |---|---|---|
 | Frontend | React 18 + TypeScript + Vite + Tailwind | React Router, TanStack Query, React Hook Form + Zod, Recharts (P1 charts), a few Radix primitives for a11y-critical widgets |
-| Backend | Spring Boot 3 / Java 21, **single-module Maven monolith** | controller → service → repository; Maven wrapper (no global Maven needed) |
+| Backend | Spring Boot **4.0.10** / Java 21, **single-module Maven monolith** | controller → service → repository; Maven wrapper (no global Maven needed). Boot 4 instead of the planned 3.x because Initializr no longer offers 3.x and 3.5 is past OSS support; the programming model is the same |
 | Database | PostgreSQL 16 | Flyway SQL migrations; JPA **flat entities with plain-ID foreign keys**, `ddl-auto=validate`, `open-in-view=false`; `JdbcClient` fallback if JPA blocks progress |
 | Auth | BCrypt password hashes + HS256 JWT (secret from env), Spring Security | No OAuth, no refresh tokens. JWT encode/decode via Spring Security's built-in Nimbus support to avoid an extra dependency (decided at task 2.3) |
 | Tests | JUnit 5 (+ property-style tests on the engine), a few Spring integration tests, **one Playwright journey** | Integration tests run against a real Postgres (Compose) |

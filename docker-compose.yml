@@ -1,0 +1,21 @@
+# Local development / test database for Studyfy.
+# Host port 5433 (5432 is used by a local PostgreSQL service on the dev machine).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: studyfy
+      POSTGRES_USER: studyfy
+      POSTGRES_PASSWORD: studyfy  # local dev only; production uses env/secrets
+    ports:
+      - "5433:5432"
+    volumes:
+      - studyfy-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studyfy -d studyfy"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  studyfy-pgdata:
