@@ -3,6 +3,7 @@ package com.studyfy.adapt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -113,6 +114,55 @@ class AdaptLoopIntegrationTest extends StudentApiTestBase {
                         .content("{\"blockId\":%d,\"outcome\":\"DONE\"}".formatted(rescheduled)))
                 .andExpect(status().isOk());
         assertThat(stale(token)).as("doing the rescheduled work does not nag for another replan").isFalse();
+    }
+
+    @Test
+    void aTaskWhoseEstimateIsUsedUpIsListedNotCalledFinished() throws Exception {
+        String token = student();
+        long set = addTask(token, "Statistics problem set", "PROBLEM_SET", "2026-12-18", 60, 3);
+        String v1 = generate(token);
+        Map<String, Object> first = workBlocks(v1, "$.blocks", null).stream()
+                .filter(b -> ((Number) b.get("taskId")).longValue() == set).findFirst().orElseThrow();
+        // the student logs the whole estimate as done, but doesn't say the task is finished
+        mvc.perform(post("/api/sessions").header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"blockId\":%d,\"outcome\":\"DONE\",\"actualMin\":60}".formatted(id(first))))
+                .andExpect(status().isOk());
+        // logged minutes alone don't make the plan out of date; the next morning's update is where it shows
+        assertThat((Boolean) JsonPath.read(preview(token), "$.upToDate")).isTrue();
+        setParisTime("2026-12-15", 9, 0);
+
+        String preview = preview(token);
+        List<String> triggers = JsonPath.read(preview, "$.triggers");
+        assertThat(triggers).as("nothing was finished").doesNotContain("TASK_FINISHED");
+        List<Map<String, Object>> changes = JsonPath.read(preview, "$.changes");
+        List<Map<String, Object>> forSet = changes.stream()
+                .filter(c -> c.get("taskId") != null && ((Number) c.get("taskId")).longValue() == set).toList();
+        assertThat(forSet).singleElement().satisfies(c -> {
+            assertThat(c.get("kind")).isEqualTo("DEFERRED");
+            List<Map<String, Object>> reasons = (List<Map<String, Object>>) c.get("reasons");
+            assertThat(reasons.get(0).get("code")).isEqualTo("ESTIMATE_USED_UP");
+            assertThat((String) reasons.get(0).get("text")).contains("expected to take").doesNotContain("Finished or removed");
+        });
+        assertThat(workBlocks(preview, "$.proposal.blocks", null))
+                .as("no time is invented for it").noneMatch(b -> ((Number) b.get("taskId")).longValue() == set);
+
+        apply(token, proposalId(preview));
+        String now = plan(token);
+        List<Map<String, Object>> unscheduled = JsonPath.read(now, "$.plan.unscheduled");
+        assertThat(unscheduled).as("still open, so still visible").anySatisfy(u -> {
+            assertThat(((Number) u.get("taskId")).longValue()).isEqualTo(set);
+            assertThat(u.get("reason")).isEqualTo("ESTIMATE_USED_UP");
+        });
+
+        // a bigger estimate gives it time again
+        mvc.perform(put("/api/tasks/" + set).header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"Statistics problem set","type":"PROBLEM_SET","dueDate":"2026-12-18","importance":3,
+                                 "estimateMin":90,"status":"TODO"}"""))
+                .andExpect(status().isOk());
+        assertThat(workBlocks(preview(token), "$.proposal.blocks", null))
+                .filteredOn(b -> ((Number) b.get("taskId")).longValue() == set)
+                .extracting(b -> (Integer) b.get("minutes")).containsExactly(30);
     }
 
     @Test

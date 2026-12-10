@@ -60,6 +60,8 @@ public final class Explainer {
             case TASK_FINISHED -> "Finished or removed, so it no longer needs time.";
             case MOVED_OFF_LIGHTER_DAY -> "Moved off " + day(LocalDate.parse(p.get("day")))
                     + ", which is planned lighter because you reported low energy.";
+            case ESTIMATE_USED_UP -> "You've logged the time it was expected to take, so no more is planned. "
+                    + "Finished? Tick it off in What matters. Not yet? Give it a bigger estimate there.";
         };
     }
 

@@ -47,6 +47,7 @@ Every plan stores a **fingerprint** of what shaped it: tasks (including the adap
    - *Starts small* — a 10-minute first step was added.
    - *Added* — new work, or not-logged work returning.
    - *Not planned this week* — doesn't fit within the limits, with the planner's reason. This includes **new work that gets no time at all**: the service passes the tasks the current plan already listed as not fitting, and any other task left without time is listed, with the "Your tasks changed" trigger.
+   - *Not planned this week — its estimate is used up* — the task is still open, but the time logged has reached its (calibrated) estimate, so the planner gives it no more time rather than invent work. It says so and asks the student to tick it off or give it a bigger estimate in What matters. Before this fix such a task vanished from the plan and the preview called it "finished".
    - *Taken out* — the task was finished.
 
    **Which reasons a change shows.** A change shows why it differs from the current plan, not the task's whole history:
@@ -90,3 +91,4 @@ This exists for the video and the judge sandbox.
 | Plan → too-big miss → shorter-block preview → active plan unchanged → apply (idempotent) | `AdaptLoopIntegrationTest` |
 | Outdated preview refused; reject keeps the plan and is not re-offered; welcome back is neutral; proposals are private | `AdaptLoopIntegrationTest` |
 | Demo seed, simulated time, real accounts protected | `DemoIntegrationTest` |
+| An open task whose estimate is used up is listed, never planned and never called finished; a bigger estimate gives it time again (I20) | `SchedulerScenarioTest`, `SchedulerPropertyTest`, `AdaptationTest`, `AdaptLoopIntegrationTest` |

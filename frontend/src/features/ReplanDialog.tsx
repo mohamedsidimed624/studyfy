@@ -39,7 +39,9 @@ function changeText(c: PlanChange): string {
     case 'SHORTER_BLOCKS': return `In shorter blocks, starting ${slot(c.toDate, c.toStart)}`;
     case 'STARTER_ADDED': return `Begins with a 10-minute first step on ${slot(c.toDate, c.toStart)}`;
     case 'ADDED': return `${duration(c.minutes)} planned, starting ${slot(c.toDate, c.toStart)}`;
-    case 'DEFERRED': return `${duration(c.minutes)} doesn't fit this week within your limits`;
+    case 'DEFERRED': return c.reasons.some((r) => r.code === 'ESTIMATE_USED_UP')
+      ? 'No more time planned: its estimate is used up'
+      : `${duration(c.minutes)} doesn't fit this week within your limits`;
     case 'REMOVED': return `${duration(c.minutes)} no longer needed`;
     case 'LIGHTER_DAY': return `${c.toDate ? longDay(c.toDate) : 'Today'}: ${duration(c.minutes)} less planned`;
   }

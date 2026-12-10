@@ -33,6 +33,7 @@ Principle: tests prove the **wellbeing invariants and the core loop**, not cover
 | I17 | At most one review suggestion; it never adds work (fewer hours, shorter blocks or another time of day only), needs a clear pattern, and changes nothing until accepted; an accepted setting reaches the plan only through a previewed replan | 6.3 (`SuggestionsTest`, `ReviewIntegrationTest`) |
 | I18 | A replan preview names a miss only when one was reported after the current plan was made; a settings change is named as such | 6.3 (`ReviewIntegrationTest`, `AdaptLoopIntegrationTest`) |
 | I19 | "What Studyfy has noticed" shows an observed value only with enough logging (3 sessions; 3 logged blocks at a time of day; a full week), otherwise `null` with what is still needed; the best time of day says how many times were compared; it never changes a setting | 6.4 (`NoticedTest`, `ReviewIntegrationTest`, `smoke-profile.mjs`) |
+| I20 | No open task is dropped silently: it gets time, or it is listed with why it got none (doesn't fit, no room this week, or **its estimate is used up**: logged time reached the calibrated estimate but it isn't marked finished). A replan never calls such a task finished | 7.1 (`SchedulerPropertyTest`, `SchedulerScenarioTest`, `AdaptationTest`, `AdaptLoopIntegrationTest`) |
 | I12 | User A cannot read or modify user B's data | 3.6 |
 | I13 | Deleting an account removes all rows for that user | 3.8 |
 

@@ -13,7 +13,8 @@ _Last updated: 2026-12-10 ~22:55 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
   - plan block names didn't match their visible text;
   - a long goal chip overflowed at 320 px;
   - the overcommitted banner contradicted itself;
-  - the replan preview showed "Moved 09:00 → 09:00".
+  - the replan preview showed "Moved 09:00 → 09:00";
+  - an open task whose logged time reached its estimate vanished from the plan, and the next update called it "finished" (now listed as *Estimate used up*, invariant I20).
 - **Phase 8 preparation (report: [phase-8.md](phase-reports/phase-8.md)):**
   - 8.2 README and final AI_USAGE written. Licences checked against each bundled jar's POM or manifest. **Clean-clone run verified:** README one-command start builds and runs from a fresh clone; e2e 1/1 and the demo smoke test 20/20 against that container; backend tests 1028/1028 from the clone. Only the hosted link is still missing (8.1).
   - 8.3 judge sandbox: on demo-enabled servers, onboarding step 1 offers **Explore a demo week** (after consent). An empty demo Today offers **Go to tomorrow morning**. The judge path from sign-up passes 14/14 through the UI; the scripted run took under 20 seconds.
@@ -24,7 +25,7 @@ _Last updated: 2026-12-10 ~22:55 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
 ## Test status
 | Suite | Result |
 |---|---|
-| Backend (`./mvnw test`) | **1034/1034** (engine 756 incl. adaptation 217, insight 27, integration 50, split distribution 201) |
+| Backend (`./mvnw test`) | **1037/1037** (engine 758 incl. adaptation 218 and the 300-seed property test with I20, insight 27, integration 51, split distribution 201) |
 | Frontend unit (`npm test`) + `npm run build` + `tsc -b` | 17/17 (incl. study session 10), build OK, types OK |
 | Accessibility audit: `a11y-audit.mjs` (axe-core, WCAG 2.2 A/AA) | **115/115**: 105 screen scans (35 × 1280/768/360 px, incl. 5 study-session screens), 0 violations, 0 best-practice notes; keyboard, focus return, reduced motion |
 | Reflow: `reflow-320.mjs` | **13/13** at 320 px: pages 10 (incl. 3 study-session screens), dialogs 3 |
@@ -93,6 +94,7 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | 2026-12-10 | Replan previews explain what changed, not the task's history: miss/"too big"/"starts small" reasons only for tasks reported against the current plan (or new to the task); moves off a lighter day say so (`MOVED_OFF_LIGHTER_DAY`); "didn't happen" → "didn't go as planned" (also covers *Partly*) | Agent (7.1 defect found while walking the demo for the script: the lighter-day preview blamed an old miss for moves caused by low energy) |
 | 2026-12-10 | A new task that gets no time at all is listed in the replan preview as *Not planned this week* with its reason, and the trigger says "Your tasks changed" (it used to be missing, and the preview said "nothing needs to move") | Agent (7.1 defect found in the demo walk: adding a quiz that didn't fit produced an empty preview, a silent overbooking in the preview) |
 | 2026-12-10 | 6.6 built (P1 conditional; the gate was met: M4, 5.8 and the Phase 7 P0 checks green). The study session is client-only: lengths are the student's choice, with no "right" length claimed; it ends in the usual log with the minutes pre-filled; no notifications, sounds or session counts | Agent (plan §8 Phase 6; D17) |
+| 2026-12-11 | An open task whose logged time has reached its (calibrated) estimate gets no more time, but it is listed with `ESTIMATE_USED_UP` ("Estimate used up" on Plan; "No more time planned" in the preview) and is never called finished. Studyfy doesn't add time on its own: the student ticks it off or gives a bigger estimate | Agent (7.1 defect, found while designing the 7.8 simulation) |
 | 2026-12-10 | Audit and reflow scripts no longer depend on the time of day: they reach the log dialog and "Why here?" from the next simulated morning when the real evening has no blocks | Agent (test reliability; found when a late run skipped a screen) |
 
 ## Technical debt

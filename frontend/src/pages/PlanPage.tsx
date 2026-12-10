@@ -76,6 +76,8 @@ function PlanBody({ plan }: { plan: Plan }) {
     return m;
   }, [plan.blocks]);
   const nothingToPlan = plan.blocks.length === 0 && plan.unscheduled.length === 0;
+  const noRoom = plan.unscheduled.filter((u) => u.reason !== 'ESTIMATE_USED_UP');
+  const usedUp = plan.unscheduled.filter((u) => u.reason === 'ESTIMATE_USED_UP');
 
   return (
     <>
@@ -102,18 +104,34 @@ function PlanBody({ plan }: { plan: Plan }) {
         </TabsRoot>
       )}
 
-      {plan.unscheduled.length > 0 && (
+      {noRoom.length > 0 && (
         <section aria-labelledby="later-h" className="flex flex-col gap-2">
           <h2 id="later-h" className="text-xl">Not planned this week</h2>
           <p className="text-sm text-muted">Studyfy didn't squeeze these in, so your limits stay intact.</p>
           <ul className="flex flex-col gap-2">
-            {plan.unscheduled.map((u) => (
+            {noRoom.map((u) => (
               <li key={u.taskId}>
                 <Card className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
                   <span className="font-semibold">{u.title}</span>
                   <Chip>{duration(u.minutes)}</Chip>
                   <span className="basis-full text-sm text-muted">{u.text}</span>
                 </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {usedUp.length > 0 && (
+        <section aria-labelledby="used-up-h" className="flex flex-col gap-2">
+          <h2 id="used-up-h" className="text-xl">Estimate used up</h2>
+          <p className="text-sm text-muted">
+            You've logged the time these were expected to take, so no more is planned for them. Tick them off if they're finished, or give them a bigger estimate, in <Link to="/matters">What matters</Link>.
+          </p>
+          <ul className="flex flex-col gap-2">
+            {usedUp.map((u) => (
+              <li key={u.taskId}>
+                <Card className="py-3"><span className="font-semibold">{u.title}</span></Card>
               </li>
             ))}
           </ul>

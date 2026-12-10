@@ -34,7 +34,9 @@ public final class PlanModel {
         BREAK_BETWEEN_BLOCKS, OVER_CAPACITY, NO_ROOM_THIS_WEEK,
         // adaptation (Phase 5)
         SHORTER_BLOCKS_AFTER_TOO_BIG, STARTER_STEP, RESCHEDULED_AFTER_MISS, NOT_LOGGED_RETURNED, TASK_FINISHED,
-        MOVED_OFF_LIGHTER_DAY
+        MOVED_OFF_LIGHTER_DAY,
+        /** An open task whose logged time has reached its (calibrated) estimate: no time is invented for it. */
+        ESTIMATE_USED_UP
     }
 
     public enum OptionType { DEFER_LOWER_IMPORTANCE, REDUCE_SCOPE, USE_SPARE_DAY, ASK_FOR_EXTENSION, KEEP_AS_IS }

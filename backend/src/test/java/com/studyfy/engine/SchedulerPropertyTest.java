@@ -32,7 +32,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Randomised checks of the engine's wellbeing invariants (TEST_PLAN I1–I5) over 300 generated weeks.
+ * Randomised checks of the engine's wellbeing invariants (TEST_PLAN I1–I5, I20) over 300 generated weeks.
  * Each seed is reported on failure so a case can be replayed.
  */
 class SchedulerPropertyTest {
@@ -61,8 +61,10 @@ class SchedulerPropertyTest {
         for (int i = 0; i < n; i++) {
             LocalDate due = rnd.nextInt(6) == 0 ? null : MON.plusDays(rnd.nextInt(24) - 3);
             int est = 5 + rnd.nextInt(600);
+            int done = rnd.nextInt(4) == 0 ? rnd.nextInt(est) : 0;
+            if (i % 7 == 6) done = est; // logged time has reached the estimate, but the task is still open
             tasks.add(new EngineTask(100 + i, "T" + i, TaskType.values()[rnd.nextInt(TaskType.values().length)], due,
-                    1 + rnd.nextInt(5), est, rnd.nextInt(4) == 0 ? rnd.nextInt(est) : 0));
+                    1 + rnd.nextInt(5), est, done));
         }
         List<CalibrationSample> history = new ArrayList<>();
         for (int i = 0; i < rnd.nextInt(15); i++) {
@@ -137,6 +139,16 @@ class SchedulerPropertyTest {
             }
         }
         r.feasibility().options().forEach(o -> assertThat(BANNED).noneMatch(o.text().toLowerCase(Locale.ROOT)::contains));
+        // I20: no open task is dropped silently: it gets time, or it is listed with the reason it got none
+        for (EngineTask t : req.tasks()) {
+            boolean planned = r.blocks().stream().anyMatch(b -> Long.valueOf(t.id()).equals(b.taskId()));
+            boolean listed = r.unscheduled().stream().anyMatch(u -> u.taskId() == t.id());
+            assertThat(planned || listed).as("task %d is planned or listed", t.id()).isTrue();
+        }
+        r.unscheduled().stream().filter(u -> u.reason() == ReasonCode.ESTIMATE_USED_UP).forEach(u -> {
+            assertThat(u.minutes()).isZero();
+            assertThat(r.blocks()).noneMatch(b -> Long.valueOf(u.taskId()).equals(b.taskId()));
+        });
         // I4: deterministic
         assertThat(Scheduler.plan(req)).isEqualTo(r);
     }

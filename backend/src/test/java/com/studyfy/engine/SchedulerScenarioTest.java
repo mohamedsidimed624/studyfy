@@ -37,6 +37,31 @@ class SchedulerScenarioTest {
     }
 
     @Test
+    void anOpenTaskWhoseEstimateIsUsedUpGetsNoTimeButIsListed() {
+        var used = new PlanModel.EngineTask(1, "Problem set", TaskType.PROBLEM_SET, MON.plusDays(4), 3, 60, 60);
+        var other = task(2, TaskType.READING, MON.plusDays(4), 3, 60);
+        PlanResult r = Scheduler.plan(request(limits(), List.of(used, other)));
+        assertThat(r.blocks()).noneMatch(b -> Long.valueOf(1).equals(b.taskId()));
+        assertThat(r.unscheduled()).singleElement().satisfies(u -> {
+            assertThat(u.taskId()).isEqualTo(1L);
+            assertThat(u.minutes()).isZero();
+            assertThat(u.reason()).isEqualTo(ReasonCode.ESTIMATE_USED_UP);
+        });
+        assertThat(Explainer.text(PlanModel.Reason.of(ReasonCode.ESTIMATE_USED_UP))).contains("What matters");
+        assertThat(r.feasibility().verdict()).isEqualTo(Verdict.ON_TRACK);
+
+        // the same holds when the student's history makes the expected time shorter than the estimate
+        var calibrated = new PlanModel.EngineTask(1, "Problem set", TaskType.PROBLEM_SET, MON.plusDays(4), 3, 100, 80);
+        List<CalibrationSample> fast = List.of(new CalibrationSample(TaskType.PROBLEM_SET, 100, 60),
+                new CalibrationSample(TaskType.PROBLEM_SET, 100, 60), new CalibrationSample(TaskType.PROBLEM_SET, 100, 60),
+                new CalibrationSample(TaskType.PROBLEM_SET, 100, 60), new CalibrationSample(TaskType.PROBLEM_SET, 100, 60),
+                new CalibrationSample(TaskType.PROBLEM_SET, 100, 60));
+        PlanResult r2 = Scheduler.plan(request(limits(), List.of(calibrated), fast, Map.of(), null));
+        assertThat(r2.blocks()).isEmpty();
+        assertThat(r2.unscheduled()).extracting(u -> u.reason()).containsExactly(ReasonCode.ESTIMATE_USED_UP);
+    }
+
+    @Test
     void feasibleWeekSchedulesEverythingOnTrack() {
         var r = Scheduler.plan(request(limits(), List.of(
                 task(1, TaskType.PROBLEM_SET, MON.plusDays(4), 4, 120),

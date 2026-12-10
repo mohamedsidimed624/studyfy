@@ -56,7 +56,7 @@ Changes from the original contract: apply/reject take the proposal id in the pat
   "blocks":  [{ "id": 51, "taskId": 7, "title": "Statistics problem set 5", "date": "2026-12-14", "start": "09:00:00", "end": "09:50:00",
                 "minutes": 50, "kind": "WORK | REVIEW | BREAK", "status": "PLANNED",
                 "reasons": [{ "code": "DUE_DATE", "text": "Due Thu 17 Dec — this leaves 3 days of margin." }] }],
-  "unscheduled": [{ "taskId": 9, "title": "…", "minutes": 660, "reason": "OVER_CAPACITY | NO_ROOM_THIS_WEEK", "text": "…" }],
+  "unscheduled": [{ "taskId": 9, "title": "…", "minutes": 660, "reason": "OVER_CAPACITY | NO_ROOM_THIS_WEEK | ESTIMATE_USED_UP", "text": "…" }],
   "ratios":  { "READING": 1.0 },
   "limits":  { "studyDays": ["MONDAY"], "restDays": ["SUNDAY"], "weeklyMinutes": 720, "maxMinutesPerDay": 180,
                "sessionLengthMin": 50, "preferredWindow": "MORNING", "noStudyAfter": "21:00:00" }

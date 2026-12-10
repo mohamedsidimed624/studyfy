@@ -92,7 +92,16 @@ Tests:
 - Backend **1033/1033**, then **1034/1034** after the second fix.
 - Smoke today 20/20, plan 14/14, review 28/28, judge 14/14, profile 20/20; e2e 1/1.
 
-Reserve used in Phase 8: about 1.1 h.
+## Defect found while designing the simulation (7.1 reserve)
+Designing the 7.8 harness meant spelling out how the loop treats a task whose real length is longer than its estimate, the planning fallacy the product is built around. That exposed a gap:
+
+| Found | Fix |
+|---|---|
+| A student logs blocks as *Done* without ticking "This finishes the task", until the time logged reaches the estimate. The scheduler then gave the open task **no more time and listed it nowhere** (`remaining ≤ 0` was skipped). The next morning's update listed it as **"Taken out · no longer needed · Finished or removed"**, with the trigger "You finished a task." Both are untrue, and the work silently left the plan | The scheduler lists such a task as not planned with a new reason, `ESTIMATE_USED_UP` (0 min). It doesn't invent time: the student decides. The preview shows **"No more time planned: its estimate is used up"** with "You've logged the time it was expected to take… Finished? Tick it off in What matters. Not yet? Give it a bigger estimate there." The Plan page has an **Estimate used up** section linking to What matters. A bigger estimate gives it time again. New invariant **I20**: every open task is planned or listed with a reason (300-seed property test). Backend **1037/1037** |
+
+Verified in the browser on a demo account (a block logged with the task's whole estimate, then Next morning): the preview line and the Plan section appear, nothing says "finished", axe finds 0 violations (preview, Plan at 1280 and 360 px), and there is no sideways scroll. Regressions: smoke today 20, plan 14, judge 13 (the evening-only "tomorrow" check doesn't apply after midnight), review 28, profile 20, phase3 18, session 18; e2e 1/1.
+
+Reserve used in Phase 8: about 1.5 h.
 
 ## 8.4 Demo script
 [DEMO_SCRIPT.md](../DEMO_SCRIPT.md) is written from a walk of the exact recording sequence on the real app. It has:

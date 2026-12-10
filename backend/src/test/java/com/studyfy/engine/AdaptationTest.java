@@ -220,6 +220,23 @@ class AdaptationTest {
     }
 
     @Test
+    void aTaskWhoseEstimateIsUsedUpIsNotCalledFinished() {
+        // logged time reached the estimate, but the student didn't say it was finished: it is still open
+        PlannedBlock ahead = block(1, MON.plusDays(1), 9, 30, ReasonCode.DUE_DATE);
+        PlanResult after = new PlanResult(List.of(), List.of(), null,
+                List.of(new Unscheduled(1, "Task 1", 0, ReasonCode.ESTIMATE_USED_UP)), Map.of());
+        assertThat(Adaptation.diff(List.of(ahead), List.of(), after, Set.of(1L), List.of(), Set.of(), Set.of()))
+                .singleElement().satisfies(c -> {
+                    assertThat(c.kind()).isEqualTo(ChangeKind.DEFERRED);
+                    assertThat(c.reasons()).extracting(r -> r.code()).containsExactly(ReasonCode.ESTIMATE_USED_UP);
+                });
+        // its last block was already logged, so nothing of it is ahead: still listed once, then not again
+        assertThat(Adaptation.diff(List.of(), List.of(), after, Set.of(1L), List.of(), Set.of(), Set.of()))
+                .singleElement().satisfies(c -> assertThat(c.kind()).isEqualTo(ChangeKind.DEFERRED));
+        assertThat(Adaptation.diff(List.of(), List.of(), after, Set.of(1L), List.of(), Set.of(), Set.of(1L))).isEmpty();
+    }
+
+    @Test
     void aReasonThatIsNewToTheTaskExplainsTheChange() {
         List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 40, ReasonCode.DUE_DATE)), List.of(),
                 only(List.of(block(1, MON, 9, 25, ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, ReasonCode.DUE_DATE),

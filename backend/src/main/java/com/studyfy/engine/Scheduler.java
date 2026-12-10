@@ -76,12 +76,18 @@ public final class Scheduler {
 
         // 2. work items
         List<Work> works = new ArrayList<>();
+        List<Unscheduled> unscheduled = new ArrayList<>();
         List<EngineTask> tasks = new ArrayList<>(req.tasks());
         tasks.sort(Comparator.comparingLong(EngineTask::id));
         for (EngineTask t : tasks) {
             double ratio = ratios.getOrDefault(t.type(), 1.0);
             int remainingAll = Calibration.roundUp(Math.max(0, Calibration.apply(t.estimateMin(), ratio) - t.doneMin()));
-            if (remainingAll <= 0) continue;
+            if (remainingAll <= 0) {
+                // Still open, but the time logged has reached its estimate. Planning more would invent work; dropping
+                // it would hide it (and a replan would call it finished). It is listed so the student decides.
+                unscheduled.add(new Unscheduled(t.id(), t.title(), 0, ReasonCode.ESTIMATE_USED_UP));
+                continue;
+            }
             LocalDate due = t.due();
             boolean overdue = due != null && due.isBefore(start);
             boolean steady;
@@ -121,7 +127,6 @@ public final class Scheduler {
         int[] planned = new int[horizon];
         List<List<Chunk>> perDay = new ArrayList<>();
         for (int i = 0; i < horizon; i++) perDay.add(new ArrayList<>());
-        List<Unscheduled> unscheduled = new ArrayList<>();
         for (Work w : works) {
             int remaining = w.share();
             int last = index(start, w.effDue());

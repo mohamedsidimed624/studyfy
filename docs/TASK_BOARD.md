@@ -5,13 +5,13 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T22:50:03.186Z
+Generated: 2026-12-10T23:07:56.497Z
 
 | Metric | Value |
 |---|---|
 | P0 build tasks done | 44 / 54 |
 | P0 estimated hours done / total | 60.2 / 75.7 |
-| Actual hours logged | 34.7 |
+| Actual hours logged | 35.1 |
 | Work in progress | 4 (**over WIP limit**) |
 
 ## Backlog (1)
@@ -37,7 +37,7 @@ Generated: 2026-12-10T22:50:03.186Z
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
-| 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 | 1 | 5.8 | Used for: overcommitted banner wording, replan NEW_LENGTH/MORE_TIME (no more Moved 09:00 -> 09:00) |
+| 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 | 1.4 | 5.8 | Used for: overcommitted banner wording; replan NEW_LENGTH/MORE_TIME (no more Moved 09:00 -> 09:00); replan reasons news-only; new work listed; estimate used up listed, never called finished (I20) |
 | 8.2 | README (run, tests, credits/licences), final AI_USAGE.md | P0 | 1.2 | 1 | 8.1 | README + credits/licences (checked per jar) + final AI_USAGE; clean-clone run verified (compose build, e2e 1/1, smoke 20/20, mvn 1028/1028 from clone); hosted link waits for 8.1 |
 | 8.4 | Final demo script + rehearsals | P0 | 1.2 | 0.8 | 8.3 | DEMO_SCRIPT.md from a walk of the real demo (8 beats, 288 words, storyboard); walk found + fixed 2 preview defects; 2 rehearsals = owner |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 | 0.3 | 8.5, PRE-1 | Draft in docs/SUBMISSION.md; placeholders for links, pilot n, owner's words |
