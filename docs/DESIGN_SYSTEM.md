@@ -1,14 +1,94 @@
 # Studyfy — Design System
 
-Status: **skeleton (Phase 0).** Tokens, components and the chosen direction are defined in Phase 1 (tasks 1.1–1.5) and this file is completed at 1.5.
+Direction **A — "Calm Paper"**, chosen on 2026-12-10 from three mockup directions (task 1.1). Sources: `design/mockups/*.html`, screenshots in `design/screenshots/`.
 
-## Design intent
-Calm, spacious, wellbeing-toned; **capacity and protected time are first-class visuals** (load-vs-capacity meter, "protected" treatment). Not a generic to-do list; no gamified reward visuals; no red "failure" states for missed or not-logged work.
+## 1. Why this direction
+| Direction | Verdict |
+|---|---|
+| **A — Calm Paper** (warm paper, ink navy, sage for protected time, serif headings) | **Chosen.** Calmest tone for a wellbeing track; protected time reads clearly as hatched sage; serif headings set it apart from generic productivity apps |
+| B — Night Desk (dark, teal/lavender) | Modern but protected days were less legible, muted text contrast weaker, looks like a generic dev tool |
+| C — Clear Grid (white, bold, blue, row layout) | Best load-vs-capacity readability, but feels corporate rather than restful |
 
-## To be decided in Phase 1
-- Three distinct directions (task 1.1), one chosen with a written rationale (1.2).
-- Tokens: colour (all text pairs >= 4.5:1), type scale, spacing, radius, elevation, motion.
-- Components (1.3): Button, Input, Select, Card, Dialog, Tabs, Toast, Skeleton, EmptyState, LoadMeter, ProtectedBlock.
-- Accessibility baseline: keyboard operable, visible focus, labels, live regions for async changes, `prefers-reduced-motion`, colour never the only signal.
-- Responsive: desktop and >= 360 px mobile for all core screens.
-- Copy tone: plain, neutral, non-clinical, no guilt.
+**Borrowed from C:** thicker, labelled load meters so capacity remains a first-class visual.
+
+## 2. Tokens (Tailwind v4 `@theme` in `frontend/src/index.css`)
+| Token | Value | Use |
+|---|---|---|
+| `paper` | `#F7F4EE` | Page background |
+| `surface` | `#FFFDF9` | Cards, inputs |
+| `ink` | `#1F2A37` | Text, primary buttons |
+| `muted` | `#59616E` | Secondary text |
+| `line` / `line-strong` | `#E4DED3` / `#8A8272` | Dividers / input borders (≥ 3:1) |
+| `sage` / `sage-soft` | `#3B6A51` / `#E3EEE6` | Protected time, positive states, load fill |
+| `amber` / `amber-soft` | `#7E5210` / `#F6EAD3` | "Tight", first steps, demo tag |
+| `accent` / `accent-soft` | `#2B5A87` / `#E6EEF6` | Links, "Why here?", focus ring |
+| `danger` / `danger-soft` | `#A3332A` / `#F8E4E1` | Form errors, destructive actions only — **never** for missed or not-logged work |
+| Fonts | serif stack (Iowan / Palatino / Georgia) for headings; system sans for body | No web-font download (privacy, speed) |
+| Radius | 8 / 12 / 16 px; pills for buttons and chips | |
+
+### Contrast (WCAG 2.x; `node scripts/contrast.mjs`)
+All 18 text pairs pass AA (≥ 4.5:1; lowest muted-on-sage-soft 5.25:1) and all 4 UI-boundary pairs pass ≥ 3:1 (input border 3.47:1 on paper). The script exits non-zero if any pair fails.
+
+## 3. Components (`frontend/src/components/ui`)
+| Component | Notes |
+|---|---|
+| `Button` | primary (ink), positive (sage, for "Accept"), secondary, ghost, danger; `loading` sets `aria-busy` |
+| `TextField`, `TextArea`, `SelectField` | Visible label, hint, error wired via `aria-describedby` and `aria-invalid`; "(optional)" marker |
+| `ChoiceGroup` | Pill choices on **native radio/checkbox inputs** (keyboard + screen reader), optional `max` for "pick two" |
+| `Card`, `Chip`, `Banner` | Banner tones: info, positive, tight, over, error |
+| `Dialog` | Radix dialog: focus trap, Escape, labelled title/description |
+| `TabsRoot/TabsList/TabsContent` | Radix tabs |
+| `ToastProvider` / `useToast` | `aria-live="polite"` region |
+| `Skeleton`, `EmptyState` | Real loading and empty states on every screen |
+| `LoadMeter` | `role="meter"` with value text ("2 h 10 min of 2 h 20 min"); never shows > 100% |
+| `ProtectedBlock` | Hatched sage + text label ("Rest day — protected"): colour is never the only signal |
+Sandbox: `/dev/kit` (development builds only). Screenshot: `design/screenshots/kit-desktop.png`.
+
+## 4. Accessibility baseline
+Keyboard operable; visible focus ring (`:focus-visible`, accent, 2 px); skip link; labelled landmarks; form errors announced next to fields; live regions for async status; `prefers-reduced-motion` disables animation; text alternatives for meters; colour is never the only signal; targets ≥ 32 px high.
+
+## 5. Copy tone
+Plain, neutral, non-clinical, no guilt. "Not logged" instead of "missed". "Lighter day" instead of "behind". Rest is described as part of the plan. Energy is "how you feel today", never a health measure.
+
+## 6. Screen wireframes (low-fi, task 1.4)
+```
+ONBOARDING (one question group per step, progress "Step 2 of 5", Skip on every step)
+[Logo]                                         Step 2 of 5
+H1 question group title
+(choice pills / fields)
+[Back]                                [Skip]  [Continue]
+Footer: what we store · fake-data notice · no diagnosis
+
+FEASIBILITY (shown on Plan when not on track)
+[Banner tone=tight|over]  "Tight: 13 h 30 planned, 15 h available before Fri"
+  Options: (o) Move "Lab report" after Fri   (o) Lighter version of "Essay"  ( ) Ask for extension
+  [Apply option]  — student chooses; nothing changes silently
+
+PLAN (week)                                   [Week | Day]   [Regenerate]
+Verdict banner
+Mon        Tue        Wed(today)  Thu   Fri   Sat(protected hatch)  Sun(rest day hatch)
+LoadMeter  LoadMeter  ...
+[block]    [block]
+[block]  → click block = "Why here?" dialog (reasons list)
+Unscheduled: "Doesn't fit before Fri within your limits" list
+
+TODAY
+Eyebrow: Wednesday 16 December        H1 Today
+Check-in card (if not done): Time today · Energy · Focus  [Save]
+LoadMeter today
+1. [ ] Task  50 min · due Fri   First step (10 min): …   [Why here?] [Split] [Log]
+   Break · 10 min
+2. [ ] …
+"You've done enough for today" (when ≥ 90% of planned minutes done)
+Extras (collapsed, opt-in)
+
+REPLAN DIFF (dialog / page)
+"Here is a lighter plan" — Moved (2) · Split (1) · Deferred (1, with reason)
+  Before → After rows with reason text
+[Keep current plan]                      [Accept changes]
+
+PROFILE
+Self-reported (from you): limits, rhythm, obstacles [Edit]
+Observed (from your logs): estimate accuracy, time-of-day completion (P1)
+Your data: [Export JSON] [Delete account]
+```
