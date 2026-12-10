@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "plan_run")
@@ -27,6 +28,10 @@ public class PlanRun {
     @Column(name = "input_hash", nullable = false) private String inputHash;
     @Column(name = "summary_json", nullable = false) private String summaryJson;
     @Column(name = "created_at", nullable = false) private Instant createdAt;
+    /** Student-local moment from which this version applies (a replan replaces the plan from here on). */
+    @Column(name = "planned_from", nullable = false) private LocalDateTime plannedFrom;
+    /** "Didn't happen / partly done" logs this version already took into account; null for older versions. */
+    @Column(name = "reported_misses") private Integer reportedMisses;
     @Column(nullable = false) private String state = ACTIVE;
     @Column(name = "based_on_version") private Integer basedOnVersion;
     @Column(name = "proposal_changes_json") private String proposalChangesJson;
@@ -34,20 +39,21 @@ public class PlanRun {
     protected PlanRun() {}
 
     /** A replan waiting for the student's decision, numbered as the version it would become. */
-    public static PlanRun proposal(Long userId, int basedOn, LocalDate startDate, int horizonDays, String verdict,
+    public static PlanRun proposal(Long userId, int basedOn, LocalDateTime plannedFrom, int horizonDays, String verdict,
             String inputHash, String summaryJson, Instant createdAt, String changesJson) {
-        PlanRun r = new PlanRun(userId, basedOn + 1, startDate, horizonDays, verdict, inputHash, summaryJson, createdAt);
+        PlanRun r = new PlanRun(userId, basedOn + 1, plannedFrom, horizonDays, verdict, inputHash, summaryJson, createdAt);
         r.state = PROPOSED;
         r.basedOnVersion = basedOn;
         r.proposalChangesJson = changesJson;
         return r;
     }
 
-    public PlanRun(Long userId, int version, LocalDate startDate, int horizonDays, String verdict, String inputHash,
+    public PlanRun(Long userId, int version, LocalDateTime plannedFrom, int horizonDays, String verdict, String inputHash,
             String summaryJson, Instant createdAt) {
         this.userId = userId;
         this.version = version;
-        this.startDate = startDate;
+        this.startDate = plannedFrom.toLocalDate();
+        this.plannedFrom = plannedFrom;
         this.horizonDays = horizonDays;
         this.verdict = verdict;
         this.inputHash = inputHash;
@@ -64,6 +70,9 @@ public class PlanRun {
     public String getInputHash() { return inputHash; }
     public String getSummaryJson() { return summaryJson; }
     public Instant getCreatedAt() { return createdAt; }
+    public LocalDateTime getPlannedFrom() { return plannedFrom; }
+    public Integer getReportedMisses() { return reportedMisses; }
+    public void setReportedMisses(int v) { reportedMisses = v; }
     public String getState() { return state; }
     public void activate() { state = ACTIVE; }
     public Integer getBasedOnVersion() { return basedOnVersion; }

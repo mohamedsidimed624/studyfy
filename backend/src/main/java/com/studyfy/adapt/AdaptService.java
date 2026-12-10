@@ -17,6 +17,7 @@ import com.studyfy.engine.Scheduler;
 import com.studyfy.plan.PlanBlock;
 import com.studyfy.plan.PlanBlockRepository;
 import com.studyfy.plan.PlanDtos.PlanView;
+import com.studyfy.plan.PlanDtos.Summary;
 import com.studyfy.plan.PlanInputs;
 import com.studyfy.plan.PlanRun;
 import com.studyfy.plan.PlanRunRepository;
@@ -27,6 +28,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -73,7 +75,8 @@ public class AdaptService {
         }
 
         PlanResult result = Scheduler.plan(built.request());
-        List<PlannedBlock> ahead = blocks.findByPlanRunIdOrderByPositionAsc(active.getId()).stream()
+        List<PlanBlock> activeBlocks = blocks.findByPlanRunIdOrderByPositionAsc(active.getId());
+        List<PlannedBlock> ahead = activeBlocks.stream()
                 .filter(b -> PlanBlock.Status.PLANNED.name().equals(b.getStatus()))
                 .filter(b -> isAhead(b, built.today(), built.now()))
                 .map(plans::toPlanned)
@@ -81,12 +84,19 @@ public class AdaptService {
         List<Change> changes = Adaptation.diff(ahead, plans.summary(active).days(), result, built.openTaskIds(),
                 built.past());
         boolean welcomeBack = welcomeBack(built.past(), built.today());
-        List<Trigger> triggers = triggers(active, built.today(), changes, built.past());
+        Summary activeSummary = plans.summary(active);
+        Set<Long> knownTasks = new HashSet<>();
+        activeBlocks.forEach(b -> knownTasks.add(b.getTaskId()));
+        activeSummary.unscheduled().forEach(u -> knownTasks.add(u.taskId()));
+        boolean settingsChanged = !PlanService.limitsView(built.limits()).equals(activeSummary.limits());
+        List<Trigger> triggers = triggers(active, built.today(), changes, built.past(), built.reportedMisses(),
+                settingsChanged, knownTasks);
         String stored = json.writeValueAsString(new Stored(triggers, welcomeBack, changes));
 
-        PlanRun proposal = runs.save(PlanRun.proposal(userId, active.getVersion(), built.today(),
+        PlanRun proposal = runs.save(PlanRun.proposal(userId, active.getVersion(), built.plannedFrom(),
                 built.request().horizonDays(), result.feasibility().verdict().name(), built.hash(),
                 plans.summaryJson(result, built.limits()), clock.instant(), stored));
+        proposal.setReportedMisses(built.reportedMisses());
         List<PlanBlock> rows = plans.store(userId, proposal, result);
         return new Preview(proposal.getId(), active.getVersion(), false, changes.isEmpty(), welcomeBack, triggers,
                 changes.stream().map(ChangeView::of).toList(), plans.view(proposal, rows));
@@ -150,18 +160,34 @@ public class AdaptService {
         return quietDays.size() >= 2 && lastLogged.map(d -> d.isBefore(today.minusDays(1))).orElse(true);
     }
 
-    static List<Trigger> triggers(PlanRun active, LocalDate today, List<Change> changes, List<PastBlock> past) {
+    /**
+     * Why the plan needs an update, as the student would put it. A miss counts only when it was reported after the
+     * current plan was made (its stored count went up); older reports the current plan already handled do not.
+     *
+     * @param missesNow "didn't happen / partly done" logs so far
+     * @param settingsChanged the profile limits differ from the ones the current plan used
+     * @param knownTasks tasks the current plan already had (planned or not fitting); others are new work
+     */
+    static List<Trigger> triggers(PlanRun active, LocalDate today, List<Change> changes, List<PastBlock> past,
+            int missesNow, boolean settingsChanged, Set<Long> knownTasks) {
         EnumSet<Trigger> t = EnumSet.noneOf(Trigger.class);
         if (!active.getStartDate().equals(today)) t.add(Trigger.NEW_DAY);
         if (past.stream().anyMatch(p -> p.outcome() == Outcome.NOT_LOGGED)) t.add(Trigger.NOT_LOGGED);
+        Integer missesBefore = active.getReportedMisses();
+        if (missesBefore != null && missesNow > missesBefore) t.add(Trigger.MISS_REPORTED);
+        if (settingsChanged) t.add(Trigger.SETTINGS_CHANGED);
         for (Change c : changes) {
             Set<ReasonCode> codes = c.reasons().stream().map(r -> r.code()).collect(Collectors.toSet());
-            if (codes.contains(ReasonCode.RESCHEDULED_AFTER_MISS) || codes.contains(ReasonCode.STARTER_STEP)
-                    || codes.contains(ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG)) t.add(Trigger.MISS_REPORTED);
+            boolean missCodes = codes.contains(ReasonCode.RESCHEDULED_AFTER_MISS) || codes.contains(ReasonCode.STARTER_STEP)
+                    || codes.contains(ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG);
+            if (missesBefore == null && missCodes) t.add(Trigger.MISS_REPORTED); // versions made before V7
             if (c.kind() == ChangeKind.LIGHTER_DAY) t.add(Trigger.LOW_ENERGY);
             if (codes.contains(ReasonCode.NOT_LOGGED_RETURNED)) t.add(Trigger.NOT_LOGGED);
             if (c.kind() == ChangeKind.REMOVED) t.add(Trigger.TASK_FINISHED);
-            if (c.kind() == ChangeKind.ADDED && !codes.contains(ReasonCode.NOT_LOGGED_RETURNED)) t.add(Trigger.NEW_WORK);
+            if (c.kind() == ChangeKind.ADDED && !codes.contains(ReasonCode.NOT_LOGGED_RETURNED)
+                    && !knownTasks.contains(c.taskId())) {
+                t.add(Trigger.NEW_WORK);
+            }
         }
         if (t.isEmpty()) t.add(Trigger.PLAN_INPUTS_CHANGED);
         return List.copyOf(t);

@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SessionLogRepository extends JpaRepository<SessionLog, Long> {
     List<SessionLog> findByUserIdOrderByDayAscIdAsc(Long userId);
 
+    List<SessionLog> findByUserIdAndDayBetweenOrderByDayAscIdAsc(Long userId, LocalDate from, LocalDate to);
+
     List<SessionLog> findByUserIdAndDay(Long userId, LocalDate day);
 
     Optional<SessionLog> findByPlanBlockIdAndUserId(Long planBlockId, Long userId);

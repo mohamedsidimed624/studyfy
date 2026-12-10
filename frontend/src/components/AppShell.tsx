@@ -7,6 +7,7 @@ import { Button, Chip, cn } from './ui';
 const links = [
   { to: '/', label: 'Today', end: true },
   { to: '/plan', label: 'Plan' },
+  { to: '/review', label: 'Review' },
   { to: '/matters', label: 'What matters' },
   { to: '/profile', label: 'Profile' },
 ];

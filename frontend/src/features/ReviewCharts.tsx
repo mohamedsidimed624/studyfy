@@ -1,0 +1,230 @@
+import { useState } from 'react';
+import { cn } from '../components/ui';
+import { duration, shortDay } from '../lib/format';
+import type { OutcomeCounts, ReviewDay, ReviewTime, TimeOfDay } from '../lib/types';
+
+/**
+ * Two small charts for the weekly review, drawn with plain HTML so every value is also text.
+ * Colours: logged time in --color-chart-logged (a validated green), planned time as a light warm-grey bar whose
+ * end is marked in --color-chart-marker. Each chart has a table view with the same numbers.
+ */
+
+const TIME_LABEL: Record<TimeOfDay, string> = { MORNING: 'Morning', AFTERNOON: 'Afternoon', EVENING: 'Evening' };
+
+/** "2 done · 1 partly done · 1 didn't happen · 1 not logged". Not-logged blocks are unknown, never "missed". */
+export function outcomeText(c: OutcomeCounts, skipDone = false): string {
+  const parts: string[] = [];
+  if (c.done && !skipDone) parts.push(`${c.done} done`);
+  if (c.partial) parts.push(`${c.partial} partly done`);
+  if (c.missed) parts.push(`${c.missed} didn't happen`);
+  if (c.notLogged) parts.push(`${c.notLogged} not logged`);
+  return parts.join(' · ');
+}
+
+function ViewToggle({ table, onChange, label }: { table: boolean; onChange: (t: boolean) => void; label: string }) {
+  return (
+    <div role="group" aria-label={`Show ${label} as`} className="inline-flex rounded-md border border-line text-sm">
+      {[false, true].map((t) => (
+        <button
+          key={String(t)}
+          type="button"
+          aria-pressed={table === t}
+          onClick={() => onChange(t)}
+          className={cn('px-3 py-1 first:rounded-l-md last:rounded-r-md', table === t ? 'bg-ink text-surface' : 'text-muted hover:text-ink')}
+        >
+          {t ? 'Table' : 'Chart'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function dayNote(d: ReviewDay): string | null {
+  if (d.plannedMin > 0 || d.loggedMin > 0) return null;
+  if (d.kind === 'REST_DAY') return 'Rest day · kept free';
+  if (d.kind === 'OFF') return 'Not a study day';
+  return 'Nothing planned';
+}
+
+export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[]; maxMinutesPerDay: number | null }) {
+  const [table, setTable] = useState(false);
+  const scale = Math.max(60, ...days.map((d) => Math.max(d.plannedMin, d.loggedMin)));
+  const pct = (m: number) => `${(m / scale) * 100}%`;
+  return (
+    <figure aria-labelledby="pvl-h" className="m-0 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="pvl-h" className="text-xl">Planned and logged time, day by day</h2>
+        <ViewToggle table={table} onChange={setTable} label="planned and logged time" />
+      </div>
+      {table ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Planned and logged time for each of the last 7 days</caption>
+            <thead className="text-muted">
+              <tr className="border-b border-line">
+                <th scope="col" className="py-2 pr-3 font-normal">Day</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Planned</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Logged</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Not logged</th>
+                <th scope="col" className="py-2 font-normal">Blocks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {days.map((d) => (
+                <tr key={d.date} className="border-b border-line last:border-0">
+                  <th scope="row" className="py-2 pr-3 font-normal text-ink">{shortDay(d.date)}</th>
+                  <td className="py-2 pr-3">{duration(d.plannedMin)}</td>
+                  <td className="py-2 pr-3">{duration(d.loggedMin)}</td>
+                  <td className="py-2 pr-3">{duration(d.notLoggedMin)}</td>
+                  <td className="py-2 text-muted">{dayNote(d) ?? outcomeText(d.counts)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <>
+          <ul aria-label="Legend" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true" className="relative inline-block h-3 w-6 rounded-r-[4px] bg-chart-planned">
+                <span className="absolute right-0 top-0 h-3 w-0.5 bg-chart-marker" />
+              </span>
+              Planned
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true" className="inline-block h-2 w-6 rounded-r-[4px] bg-chart-logged" />
+              Logged
+            </li>
+          </ul>
+          <ul className="flex flex-col">
+            {days.map((d) => {
+              const note = dayNote(d);
+              const breakdown = outcomeText(d.counts) || 'Nothing logged';
+              const summary = note
+                ? `${shortDay(d.date)}: ${note}`
+                : `${shortDay(d.date)}: ${duration(d.loggedMin)} logged of ${duration(d.plannedMin)} planned. ${breakdown}.`;
+              return (
+                <li
+                  key={d.date}
+                  tabIndex={note ? undefined : 0}
+                  aria-label={summary}
+                  className="group relative grid grid-cols-[5.5rem_1fr] items-center gap-x-3 gap-y-0.5 rounded px-1 py-2 hover:bg-paper focus:bg-paper sm:grid-cols-[6.5rem_1fr_12rem]"
+                >
+                  <span className="text-sm text-ink">{shortDay(d.date)}</span>
+                  {note ? (
+                    <span className="text-sm text-muted sm:col-span-2">{note}</span>
+                  ) : (
+                    <>
+                      <div aria-hidden="true" className="relative h-5">
+                        {d.plannedMin > 0 && (
+                          <>
+                            <div className="absolute inset-y-0 left-0 rounded-r-[4px] bg-chart-planned" style={{ width: pct(d.plannedMin) }} />
+                            <div className="absolute inset-y-0 w-0.5 bg-chart-marker" style={{ left: `calc(${pct(d.plannedMin)} - 2px)` }} />
+                          </>
+                        )}
+                        {d.loggedMin > 0 && (
+                          <div
+                            className="absolute left-0 top-1.5 h-2 rounded-r-[4px] bg-chart-logged shadow-[0_0_0_2px_var(--color-surface)]"
+                            style={{ width: pct(d.loggedMin) }}
+                          />
+                        )}
+                      </div>
+                      <span aria-hidden="true" className="col-start-2 text-sm text-muted sm:col-start-auto">
+                        <strong className="font-semibold text-ink">{duration(d.loggedMin)}</strong> of {duration(d.plannedMin)}
+                        {d.overMax && maxMinutesPerDay ? <span className="block text-xs text-amber">More than your {duration(maxMinutesPerDay)} daily limit</span> : null}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-6 left-24 z-10 hidden whitespace-nowrap rounded bg-ink px-2 py-1 text-xs text-surface group-hover:block group-focus:block sm:left-28"
+                      >
+                        {breakdown}
+                      </span>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      <figcaption className="text-sm text-muted">
+        Planned time comes from the plan that applied at that moment. Blocks you didn't log count as not logged: Studyfy doesn't guess what happened.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function DoneByTimeOfDay({ byTime }: { byTime: ReviewTime[] }) {
+  const [table, setTable] = useState(false);
+  return (
+    <figure aria-labelledby="tod-h" className="m-0 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="tod-h" className="text-xl">Blocks done, by time of day</h2>
+        <ViewToggle table={table} onChange={setTable} label="blocks by time of day" />
+      </div>
+      {table ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Logged blocks by time of day</caption>
+            <thead className="text-muted">
+              <tr className="border-b border-line">
+                <th scope="col" className="py-2 pr-3 font-normal">Time</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Done</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Partly</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Didn't happen</th>
+                <th scope="col" className="py-2 font-normal">Not logged</th>
+              </tr>
+            </thead>
+            <tbody>
+              {byTime.map((t) => (
+                <tr key={t.time} className="border-b border-line last:border-0">
+                  <th scope="row" className="py-2 pr-3 font-normal text-ink">{TIME_LABEL[t.time]}</th>
+                  <td className="py-2 pr-3">{t.counts.done}</td>
+                  <td className="py-2 pr-3">{t.counts.partial}</td>
+                  <td className="py-2 pr-3">{t.counts.missed}</td>
+                  <td className="py-2">{t.counts.notLogged}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {byTime.map((t) => {
+            const c = t.counts;
+            const logged = c.done + c.partial + c.missed;
+            const text = `${c.done} of ${logged} logged blocks done`;
+            const rest = outcomeText(c, true);
+            return (
+              <li key={t.time} className="flex flex-col gap-1">
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="text-ink">{TIME_LABEL[t.time]}</span>
+                  <span className="text-muted">
+                    {logged > 0 ? <><strong className="font-semibold text-ink">{c.done} of {logged}</strong> done</> : 'No logged blocks'}
+                  </span>
+                </div>
+                {logged > 0 && (
+                  <div
+                    role="meter"
+                    aria-label={`${TIME_LABEL[t.time]}: ${text}`}
+                    aria-valuemin={0}
+                    aria-valuemax={logged}
+                    aria-valuenow={c.done}
+                    aria-valuetext={text}
+                    className="h-2 overflow-hidden rounded-full bg-chart-track"
+                  >
+                    <div className="h-full rounded-full bg-chart-logged" style={{ width: `${(c.done / logged) * 100}%` }} />
+                  </div>
+                )}
+                {rest && <span className="text-xs text-muted">{rest}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <figcaption className="text-sm text-muted">
+        By each block's planned start: morning before 12:00, afternoon until 17:00, evening after. Only blocks you logged count toward “done”.
+      </figcaption>
+    </figure>
+  );
+}

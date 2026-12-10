@@ -140,13 +140,17 @@ public final class Adaptation {
                 PlannedBlock from = firstDifferent(bl, al);
                 PlannedBlock to = al.get(Math.min(bl.indexOf(from), al.size() - 1));
                 boolean starterNow = has(al, ReasonCode.STARTER_STEP) && !has(bl, ReasonCode.STARTER_STEP);
-                boolean shorterNow = has(al, ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG)
-                        && max(al) < max(bl);
+                boolean tooBig = has(al, ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG);
+                // the student's session length went down (e.g. a review suggestion they accepted)
+                boolean shorterSessions = sessionCap(al) < sessionCap(bl) && max(al) < max(bl);
+                boolean shorterNow = (tooBig && max(al) < max(bl)) || shorterSessions;
                 ChangeKind kind = starterNow ? ChangeKind.STARTER_ADDED
                         : shorterNow ? ChangeKind.SHORTER_BLOCKS : ChangeKind.MOVED;
                 PlannedBlock target = starterNow ? first(al, ReasonCode.STARTER_STEP) : to;
+                List<Reason> why = reasons(al, notLogged.contains(id));
+                if (kind == ChangeKind.SHORTER_BLOCKS && !tooBig) why = sessionFirst(al, why);
                 changes.add(new Change(kind, id, title, from.date(), from.start(), target.date(), target.start(),
-                        kind == ChangeKind.MOVED ? to.minutes() : aMin, reasons(al, notLogged.contains(id))));
+                        kind == ChangeKind.MOVED ? to.minutes() : aMin, why));
             }
             if (u != null && aMin < bMin) {
                 changes.add(new Change(ChangeKind.DEFERRED, id, title, null, null, null, null, bMin - aMin,
@@ -167,6 +171,28 @@ public final class Adaptation {
                 .thenComparing(c -> c.toDate() != null ? c.toDate() : c.fromDate() != null ? c.fromDate() : LocalDate.MAX)
                 .thenComparing(c -> c.taskId() == null ? Long.MAX_VALUE : c.taskId()));
         return List.copyOf(changes);
+    }
+
+    /** Block length the planner allowed for these blocks (from their session-length reason); MAX_VALUE if none. */
+    static int sessionCap(List<PlannedBlock> blocks) {
+        int cap = Integer.MAX_VALUE;
+        for (PlannedBlock pb : blocks) {
+            for (Reason r : pb.reasons()) {
+                if (r.code() == ReasonCode.SESSION_LENGTH && r.params().containsKey("minutes")) {
+                    cap = Math.min(cap, Integer.parseInt(r.params().get("minutes")));
+                }
+            }
+        }
+        return cap;
+    }
+
+    /** Puts the session-length reason first: it is why these blocks are shorter now. */
+    private static List<Reason> sessionFirst(List<PlannedBlock> blocks, List<Reason> rest) {
+        LinkedHashSet<Reason> out = new LinkedHashSet<>();
+        blocks.stream().flatMap(pb -> pb.reasons().stream()).filter(r -> r.code() == ReasonCode.SESSION_LENGTH)
+                .findFirst().ifPresent(out::add);
+        out.addAll(rest);
+        return List.copyOf(out);
     }
 
     /** The most specific reasons first: what the student reported, then the planner's own main reason. */

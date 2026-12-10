@@ -83,8 +83,9 @@ public class PlanService {
         runs.flush();
         PlanResult result = Scheduler.plan(built.request());
         int version = latest.map(r -> r.getVersion() + 1).orElse(1);
-        PlanRun run = runs.save(new PlanRun(userId, version, built.today(), built.request().horizonDays(),
+        PlanRun run = runs.save(new PlanRun(userId, version, built.plannedFrom(), built.request().horizonDays(),
                 result.feasibility().verdict().name(), built.hash(), summaryJson(result, built.limits()), clock.instant()));
+        run.setReportedMisses(built.reportedMisses());
         return view(run, store(userId, run, result));
     }
 
@@ -155,7 +156,7 @@ public class PlanService {
         }
     }
 
-    static LimitsView limitsView(Limits l) {
+    public static LimitsView limitsView(Limits l) {
         return new LimitsView(List.copyOf(l.studyDays()), List.copyOf(l.restDays()), l.weeklyMinutes(),
                 l.maxMinutesPerDay(), l.sessionLengthMin(), l.preferredWindow(), l.noStudyAfter());
     }

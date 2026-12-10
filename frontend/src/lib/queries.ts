@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import type {
-  CheckIn, CheckInInput, DemoAdvance, DemoStatus, Goal, LogInput, Plan, PlanEnvelope, Profile, ProfileUpdate, ReplanPreview, SessionResult, Task, TodayView,
+  CheckIn, CheckInInput, DemoAdvance, DemoStatus, Goal, LogInput, Plan, PlanEnvelope, Profile, ProfileUpdate, ReplanPreview, ReviewAnswer,
+  SessionResult, Task, TodayView, WeekReview,
 } from './types';
 
 export const keys = {
@@ -11,6 +12,7 @@ export const keys = {
   plan: ['plan'] as const,
   today: ['today'] as const,
   demo: ['demo'] as const,
+  review: ['review'] as const,
 };
 
 export function useProfile() {
@@ -151,5 +153,29 @@ export function useDemoClock() {
   return useMutation({
     mutationFn: (advance: DemoAdvance) => api<DemoStatus>('/api/demo/clock', { method: 'POST', body: { advance } }),
     onSuccess: () => qc.invalidateQueries(),
+  });
+}
+
+// ---- Weekly review (6.3) ---------------------------------------------------------------------------------------
+
+export function useReview() {
+  return useQuery({ queryKey: keys.review, queryFn: () => api<WeekReview>('/api/review/week') });
+}
+
+/** Accepting changes one profile setting, so the plan (now out of date) and Today are refreshed too. */
+export function useAnswerSuggestion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (answer: ReviewAnswer) => api<WeekReview>('/api/review/decision', { method: 'POST', body: answer }),
+    onSuccess: async (review, answer) => {
+      qc.setQueryData(keys.review, review);
+      if (answer.choice === 'ACCEPT') {
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: keys.profile }),
+          qc.invalidateQueries({ queryKey: keys.plan }),
+          qc.invalidateQueries({ queryKey: keys.today }),
+        ]);
+      }
+    },
   });
 }

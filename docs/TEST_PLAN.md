@@ -9,7 +9,7 @@ Principle: tests prove the **wellbeing invariants and the core loop**, not cover
 | API integration tests | Spring Boot Test + real Postgres (Compose, port 5433) | Auth, validation, ownership, CRUD, split invariant, delete cascade, plan persistence, replan preview/apply | `cd backend && ./mvnw verify` |
 | Frontend checks | `tsc` + Vite build + a few unit tests for pure helpers | Type safety, build success, first-step / enough-for-today helpers | `cd frontend && npm run build && npm test` |
 | End-to-end | Playwright (headless Chromium), `frontend/e2e/journey.spec.ts` | Main journey through the real UI: register → onboard (goal, limits, task) → first plan (verdict, "Why here?") → Today (≤ 5 steps, first step) → block didn't happen ("too big") → replan preview (active plan unchanged, no guilt words) → accept → shorter blocks. Date-independent (fixed-offset time zone where it is mid-morning) | start API + Vite (or the container with `BASE_URL`), then `cd frontend && npm run e2e`. Last run 2026-12-10: **1/1 passed twice** (27–30 s) against the production image (`prod` profile, fresh database, V1–V5 applied) |
-| Browser smoke scripts | Playwright scripts with screenshots, `frontend/scripts/smoke-*.mjs` | Phase 3 screens (18 checks), Plan (14), Today + replan on a demo account with simulated time (20) | `node scripts/smoke-today.mjs <screenshotDir>` |
+| Browser smoke scripts | Playwright scripts with screenshots, `frontend/scripts/smoke-*.mjs` | Phase 3 screens (18 checks), Plan (14), Today + replan on a demo account with simulated time (20), weekly review: numbers, suggestion keep/accept → previewed update, chart hover/focus/table views, mobile, empty state (28) | `node scripts/smoke-today.mjs <screenshotDir>` |
 | Manual | Checklists | Accessibility (keyboard, contrast, labels, reduced motion), responsive >= 360 px, copy audit, pilot observations | per task |
 
 ## 2. Invariants (engine, must hold under randomised inputs)
@@ -28,6 +28,9 @@ Principle: tests prove the **wellbeing invariants and the core loop**, not cover
 | I11 | Replan preview does not change the active plan; apply is idempotent; an outdated preview is refused | 5.4 (`AdaptLoopIntegrationTest`) |
 | I14 | Logs are accepted only for blocks of the current plan version; progress alone never marks the plan stale | 5.2, 5.4 (`AdaptLoopIntegrationTest`, `TrackingIntegrationTest`) |
 | I15 | Simulated time applies only to demo accounts; seeding never overwrites a real account with data | 5.7 (`DemoIntegrationTest`) |
+| I16 | Review counts: a past slot's "planned" comes from the plan version in force then (replaced blocks not double-counted); logged blocks always count; not-logged time is separate and never "missed" | 6.2 (`ObservedStatsTest`) |
+| I17 | At most one review suggestion; it never adds work (fewer hours, shorter blocks or another time of day only), needs a clear pattern, and changes nothing until accepted; an accepted setting reaches the plan only through a previewed replan | 6.3 (`SuggestionsTest`, `ReviewIntegrationTest`) |
+| I18 | A replan preview names a miss only when one was reported after the current plan was made; a settings change is named as such | 6.3 (`ReviewIntegrationTest`, `AdaptLoopIntegrationTest`) |
 | I12 | User A cannot read or modify user B's data | 3.6 |
 | I13 | Deleting an account removes all rows for that user | 3.8 |
 

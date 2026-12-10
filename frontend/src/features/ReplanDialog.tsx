@@ -12,6 +12,7 @@ const TRIGGER_TEXT: Record<ReplanTrigger, string> = {
   NOT_LOGGED: "Some blocks weren't logged — nothing is assumed about them.",
   TASK_FINISHED: 'You finished a task.',
   NEW_WORK: 'Your tasks changed.',
+  SETTINGS_CHANGED: 'You changed a setting, such as your session length or study hours.',
   PLAN_INPUTS_CHANGED: 'Your tasks, limits or check-in changed.',
 };
 

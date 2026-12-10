@@ -76,6 +76,25 @@ class AdaptationTest {
     }
 
     @Test
+    void aShorterSessionLengthShowsAsShorterBlocksWithThatReasonFirst() {
+        List<EngineTask> tasks = List.of(task(1, TaskType.PROBLEM_SET, MON.plusDays(4), 3, 150));
+        PlanResult before = plan(MON, limits(), tasks, Map.of());
+        Limits shorter = new Limits(Set.of(), Set.of(java.time.DayOfWeek.SUNDAY), 900, 180, 35,
+                PlanModel.Window.MORNING, null, false, false);
+        PlanResult after = plan(MON, shorter, tasks, Map.of());
+        assertThat(work(after, 1)).allSatisfy(b -> assertThat(b.minutes()).isLessThanOrEqualTo(35));
+
+        List<Change> changes = Adaptation.diff(before.blocks(), before.days(), after, Set.of(1L), List.of());
+        assertThat(changes).singleElement().satisfies(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.SHORTER_BLOCKS);
+            assertThat(c.reasons().get(0).code()).isEqualTo(ReasonCode.SESSION_LENGTH);
+            assertThat(c.reasons().get(0).params()).containsEntry("minutes", "35");
+        });
+        assertThat(Adaptation.sessionCap(work(before, 1))).isEqualTo(50);
+        assertThat(Adaptation.sessionCap(List.of())).isEqualTo(Integer.MAX_VALUE);
+    }
+
+    @Test
     void avoidedStartsWithATenMinuteFirstStepBeforeAnythingElse() {
         List<EngineTask> tasks = List.of(task(1, TaskType.WRITING, MON.plusDays(6), 3, 150),
                 task(2, TaskType.READING, MON.plusDays(2), 4, 200));

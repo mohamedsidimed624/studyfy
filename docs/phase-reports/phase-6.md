@@ -1,0 +1,130 @@
+# Phase 6 Report: Insights & Wellbeing (P0 copy audit; P1 weekly review and charts)
+
+**Objective:** reflection with wellbeing-safe language. The student sees what actually happened over the last 7 days, compared only with their own plan and limits. At most one change is suggested, and nothing changes until they accept it.
+
+**Gate (plan §8, Phase 6):** M4 met and 5.8 green on 2026-12-10, and the P0 Phase 7 essentials are scheduled (7.2 and 7.3 are done). P1 work therefore did not touch the protected buffer. Order followed the plan's value order: 6.3 needs 6.2, then 6.5.
+
+**Git commit:** see the commit "Phase 6 P1: weekly review, observed stats, two charts" (hash in PROGRESS).
+
+## Features implemented
+### 6.1 Copy audit (P0), done earlier
+[COPY_AUDIT.md](../COPY_AUDIT.md). It was rerun for the review screens; one caption was reworded.
+
+### 6.2 Observed-stats service (pure Java, `insight/ObservedStats`)
+- **Planned vs logged per day.** "Planned" for a past time slot comes from the plan version in force at that moment. Each plan version now stores `planned_from`, so a mid-day replan is not double-counted. Every logged block counts on its day, whichever version it came from.
+- **Not logged** is kept separate: shown as unknown, never as missed.
+- **Outcomes by time of day**, using the block's planned start: morning before 12:00, afternoon until 17:00, evening after.
+- **Rest days kept free:** nothing planned or logged on them.
+- **Days above the daily limit:** from logged minutes.
+- **Average logged session length.**
+- **Blocks that "struggled":** partly done, or the student said the block felt too big.
+- **Estimate accuracy per task type:** observed ratio next to the ratio the planner now uses (shrunk, from `Calibration`).
+
+### 6.3 Weekly review API and UI
+- **API.** `GET /api/review/week` covers the 7 days before today. `POST /api/review/decision` takes `{kind, toValue, choice: ACCEPT|KEEP}`. It is refused if the suggestion changed (409 `SUGGESTION_CHANGED`) or was already answered within 7 days (409 `SUGGESTION_ALREADY_ANSWERED`).
+- **Suggestions (`insight/Suggestions`).** Fixed, tested rules. The first one that applies wins:
+  1. Shorter blocks.
+  2. Another time of day.
+  3. Fewer weekly hours.
+
+  Each needs a clear pattern in the logs, and **none ever adds work**.
+- **Accepting** changes one profile setting. The plan is then out of date and changes only through the usual previewed replan. **Keeping** records the answer and changes nothing. No new suggestion is offered for 7 days after an answer.
+- **UI (`/review`, new "Review" nav item):**
+  - Four numbers: logged of planned, not logged, rest days kept free, and the daily limit.
+  - The suggestion card, or a note on the answer given.
+  - Two charts and "How long your tasks took".
+  - Header: "Nothing here is a score."
+  - After accepting, "See the update" opens the replan preview directly.
+- **Export and delete.** The export includes `reviewDecisions`. Deleting the account removes them (FK cascade, tested).
+
+### 6.5 Two charts (HTML/CSS, no chart library)
+Built following the dataviz procedure: form first, then colour, then validation.
+- **Planned and logged time, day by day.** A bullet bar per day: a light planned bar with a marked end, and a thin logged bar on top with a 2px surface ring. Values are printed. Hovering, focusing or tapping a row shows that day's outcome breakdown. Rest days say "Rest day · kept free".
+- **Blocks done, by time of day.** Meters (done of logged blocks) with the rest of the breakdown as text.
+- **Both:**
+  - a Chart/Table toggle with a real `<table>`;
+  - captions stating the counting rules;
+  - no status colours, and no colour-only meaning.
+- **Colours:** new tokens `chart-logged` (#2A7A4F), `chart-planned`, `chart-marker` and `chart-track`. The brand sage failed the palette checker's chroma floor (it reads as grey in a chart). The chosen green passes it, at 5.17:1 on the surface. See DESIGN_SYSTEM.md.
+
+### Demo week now has a past
+`POST /api/demo/seed` now also stores a made-up, logged past week as plan version 1. The current plan is version 2.
+- The week has 12 blocks on six study days, and Sunday is kept free.
+- Readings ran 1.4× their estimates.
+- Evening blocks were often only partly done or felt too big.
+- One block was not logged.
+
+The review therefore shows real numbers in the demo and offers "Try 35-minute study blocks?". The seed was checked to leave the current plan up to date (not stale).
+
+## Fixes found by reviewing real output (browser run)
+| Found | Fix |
+|---|---|
+| After accepting a suggestion, the replan preview said **"You told Studyfy a block didn't go as planned"**. That was false: the cause was the setting. Triggers were inferred from block reasons, which also matched last week's misses the current plan had already handled | Each plan version stores `reported_misses` (V7). A miss trigger now fires only when the count has gone up. A new `SETTINGS_CHANGED` trigger fires when the profile limits differ from the ones the current plan used. `NEW_WORK` now fires only for tasks the current plan never had |
+| The same preview showed Statistics as **"Moved 18:45 → 18:45"** | A lower session length now produces `SHORTER_BLOCKS` with the session-length reason first (new `AdaptationTest` case) |
+| The time-of-day breakdown started in the wrong grid column; the meters were squeezed in the narrow card | Rows reworked to stack: label and value, then the meter, then the breakdown |
+| "Studyfy now plans problem set at 1.02×" | Plural task-type wording |
+| The day tooltip appeared only on keyboard focus, not on tap | It now shows on any focus (tap, Tab) and on hover |
+
+## Files
+- **Backend:**
+  - `insight/ObservedStats.java`, `insight/Suggestions.java`;
+  - `review/ReviewService.java`, `ReviewController.java`, `ReviewDtos.java`, `ReviewDecision.java`, `ReviewDecisionRepository.java`, `ReviewExport.java`;
+  - changes in `plan/PlanRun`, `PlanInputs` (`plannedFrom()`, `reportedMisses`, shared `calibrationHistory`), `PlanService`, `PlanBlockRepository`, `adapt/AdaptService`, `AdaptDtos`, `engine/Adaptation` (diff), `demo/DemoService` (past week), `tracking/SessionLogRepository`.
+- **Migrations:** `V6__weekly_review.sql`, `V7__plan_run_reported_misses.sql`.
+- **Backend tests:** `insight/ObservedStatsTest` (12), `insight/SuggestionsTest` (10), `review/ReviewIntegrationTest` (6), a new `AdaptationTest` case, and an updated `DemoIntegrationTest`.
+- **Frontend:**
+  - `pages/ReviewPage.tsx`, `features/ReviewCharts.tsx`;
+  - review types and queries;
+  - the `SETTINGS_CHANGED` label;
+  - chart tokens in `index.css`;
+  - the route and nav item.
+- **Browser check:** `frontend/scripts/smoke-review.mjs` (28 checks).
+- **Docs:** API_SPEC, DATABASE_SCHEMA, ARCHITECTURE (D14–D16), TEST_PLAN (I16–I18), DESIGN_SYSTEM (chart tokens), COPY_AUDIT, PROGRESS, board.
+
+## Database changes
+- **V6:**
+  - `plan_run.planned_from` (backfilled from `start_date`);
+  - new table `review_decision`.
+- **V7:** `plan_run.reported_misses` (nullable; older rows fall back to reading reasons).
+
+Both were applied to the dev database. The production image applies them to a fresh database (checked in Phase 7 for V1–V5, and rechecked below).
+
+## APIs
+`GET /api/review/week` and `POST /api/review/decision`; see API_SPEC.md for the JSON and the suggestion thresholds. The replan preview's trigger list gains `SETTINGS_CHANGED`.
+
+## Tests and results
+| Suite | Command | Result |
+|---|---|---|
+| Backend, all | `./mvnw test` | **1018/1018** (was 989): ObservedStats 12, Suggestions 10, ReviewIntegration 6, AdaptationTest +1 (207) |
+| Frontend unit + build | `npm test`, `npm run build` | 7/7, build OK. Vitest had been picking up the Playwright spec (one failing *file*, all tests passing); it is now limited to `src/` |
+| Browser: `smoke-review.mjs` | dev servers | **28/28** (numbers, suggestion, hover/focus/table, keep, accept → preview → apply, mobile, empty state, no console errors) |
+| Browser regression | `smoke-today` / `smoke-plan` / `smoke-phase3` | 20/20, 14/14, 18/18 (the demo now starts at plan version 2) |
+| E2E | `npm run e2e` | 1/1 |
+| Copy scan | COPY_AUDIT.md word list | pass |
+
+## Visual evidence
+`design/screenshots/phase6/`:
+- `review-desktop.png`, `review-table.png`, `review-mobile.png`;
+- `review-accept-preview.png` (the preview after accepting a suggestion: "You changed a setting…", Moved 3 · Shorter blocks 2);
+- `regression/` (Today, Plan and Phase 3 screens).
+
+## Acceptance criteria
+| Criterion | Status |
+|---|---|
+| 6.2 matches hand-computed fixtures | ✅ `ObservedStatsTest`: every expected number is worked out in comments (a mid-day replan, a log on a replaced block, a log without a block, future blocks, rest day, daily limit) |
+| 6.3 planned vs actual, estimate accuracy, rest honoured, one suggestion accept/reject; never auto-applied | ✅ `ReviewIntegrationTest` (keep changes nothing; accept changes one setting and the plan only via preview) and browser |
+| 6.5 two charts with accessible labels and a table fallback | ✅ browser: table views, focusable rows with labels, `role="meter"` with value text |
+| 6.4 stated vs observed on the profile | ⏳ next (planned after this commit) |
+| 6.6 study session screen + break prompt (conditional) | ⏳ not started |
+
+## Known issues / limits
+- The review always covers the 7 days before today. There is no picker for earlier weeks.
+- "Rest days kept free" and "the daily limit" reflect what was planned and logged. Studyfy cannot know about study that was never logged, and the UI says the numbers come "from what you logged".
+- The thresholds are design choices, not validated research values. They are documented and tested, and they only ever propose a lighter or better-placed week.
+
+## Remaining tasks
+- 6.4 "What Studyfy has noticed" on the profile, then decide on 6.6.
+- Phase 7: 7.4 accessibility pass, 7.5 responsive pass, 7.6 pilot prep. Owner items: 7.7 pilot, explain-backs.
+- Phase 8.
+
+**Ready for next step: yes.**

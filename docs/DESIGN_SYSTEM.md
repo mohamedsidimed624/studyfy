@@ -26,6 +26,16 @@ Direction **A — "Calm Paper"**, chosen on 2026-12-10 from three mockup directi
 | Fonts | serif stack (Iowan / Palatino / Georgia) for headings; system sans for body | No web-font download (privacy, speed) |
 | Radius | 8 / 12 / 16 px; pills for buttons and chips | |
 
+### Chart colours (weekly review, 6.5)
+| Token | Value | Use |
+|---|---|---|
+| `chart-logged` | `#2A7A4F` | Logged time and "done" share. The brand sage (`#3B6A51`, chroma 0.066) reads as grey in a chart, so charts use this stronger step of the same green: passes the dataviz palette checker (chroma ≥ 0.10, lightness band) and 5.17:1 on the surface |
+| `chart-planned` | `#DDD6CA` | Planned time as a light background bar (1.42:1 on its own; its end is marked by `chart-marker` and every value is printed as text) |
+| `chart-marker` | `#8A8272` | End of the planned bar (3.75:1) |
+| `chart-track` | `#D6E8DD` | Meter track, a lighter step of the logged green (logged on track 4.12:1) |
+
+Form: planned vs logged is a bullet bar per day (wide light planned bar, thin logged bar on top with a 2px surface ring); outcomes by time of day are meters (done of logged). Both have a table view, hover/focus details and no status colours.
+
 ### Contrast (WCAG 2.x; `node scripts/contrast.mjs`)
 All 18 text pairs pass AA (≥ 4.5:1; lowest muted-on-sage-soft 5.25:1) and all 4 UI-boundary pairs pass ≥ 3:1 (input border 3.47:1 on paper). The script exits non-zero if any pair fails.
 

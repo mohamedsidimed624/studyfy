@@ -9,6 +9,7 @@ import { KitPage } from './pages/KitPage';
 import { MattersPage } from './pages/MattersPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PlanPage } from './pages/PlanPage';
+import { ReviewPage } from './pages/ReviewPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { TodayPage } from './pages/TodayPage';
 
@@ -52,6 +53,7 @@ export default function App() {
       <Route element={<RequireAuth><RequireOnboarded><AppShell /></RequireOnboarded></RequireAuth>}>
         <Route index element={<TodayPage />} />
         <Route path="plan" element={<PlanPage />} />
+        <Route path="review" element={<ReviewPage />} />
         <Route path="matters" element={<MattersPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>

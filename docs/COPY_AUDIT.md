@@ -25,4 +25,7 @@ These words were searched in `frontend/src` and in the backend's user-facing str
 | "Recall 3 key points without notes" (first-step template) | OK |
 | Validation messages "Password must be 8 to 72 characters", "Step estimates must add up…" | OK: input rules, not judgements |
 
-**Result: pass.** The screens were reviewed in `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).
+### Weekly review (6.3, 2026-12-10)
+Same word list over `ReviewPage.tsx`, `ReviewCharts.tsx` and the backend `insight/` and `review/` packages. Hits are only code identifiers (`missed` count field, `MISSED` enum) and a code comment. One caption that said blocks are "never counted as missed" was reworded to avoid the word ("Studyfy doesn't guess what happened"). Suggestion copy is checked by `SuggestionsTest.copyIsNeutral` (no missed/failed/behind/lazy/should/must/stress/burnout, and every suggestion says the plan changes only when the student accepts). The page says "Nothing here is a score"; rest days and the daily limit are shown as kept or not, with no judgement words.
+
+**Result: pass.** The screens were reviewed in `design/screenshots/phase6/` (review desktop, table view, mobile, accept → preview), `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).

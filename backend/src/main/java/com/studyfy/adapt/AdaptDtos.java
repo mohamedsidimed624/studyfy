@@ -13,7 +13,9 @@ public final class AdaptDtos {
     private AdaptDtos() {}
 
     /** What prompted a replan, in the order the UI should mention them. */
-    public enum Trigger { NEW_DAY, MISS_REPORTED, LOW_ENERGY, NOT_LOGGED, TASK_FINISHED, NEW_WORK, PLAN_INPUTS_CHANGED }
+    public enum Trigger {
+        NEW_DAY, MISS_REPORTED, LOW_ENERGY, NOT_LOGGED, TASK_FINISHED, NEW_WORK, SETTINGS_CHANGED, PLAN_INPUTS_CHANGED
+    }
 
     public record ChangeView(ChangeKind kind, Long taskId, String title, LocalDate fromDate, LocalTime fromStart,
             LocalDate toDate, LocalTime toStart, int minutes, List<ReasonView> reasons) {

@@ -27,6 +27,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -62,7 +63,13 @@ public class PlanInputs {
      *             that were not logged (neutral)
      */
     public record Built(PlanRequest request, String hash, LocalDate today, LocalTime now, List<PastBlock> past,
-            Set<Long> openTaskIds, Limits limits) {}
+            Set<Long> openTaskIds, Limits limits, int reportedMisses) {
+
+        /** The moment a plan built from these inputs starts to apply (student-local, whole minutes). */
+        public LocalDateTime plannedFrom() {
+            return LocalDateTime.of(today, now == null ? LocalTime.MIDNIGHT : now).truncatedTo(ChronoUnit.MINUTES);
+        }
+    }
 
     private final ProfileService profiles;
     private final TaskRepository tasks;
@@ -115,11 +122,7 @@ public class PlanInputs {
                 .filter(b -> b.getDate().isBefore(today) || (b.getDate().equals(today) && !b.getEnd().isAfter(time)))
                 .forEach(b -> past.add(new PastBlock(b.getTaskId(), b.getDate(), b.getMinutes(), Outcome.NOT_LOGGED, null))));
 
-        List<CalibrationSample> history = all.stream()
-                .filter(t -> t.getStatus() == Task.Status.DONE && doneByTask.getOrDefault(t.getId(), 0) > 0)
-                .map(t -> new CalibrationSample(TaskType.valueOf(t.getType().name()), t.getEstimateMin(),
-                        doneByTask.get(t.getId())))
-                .toList();
+        List<CalibrationSample> history = calibrationHistory(all, doneByTask);
         List<EngineTask> open = all.stream()
                 .filter(t -> t.getStatus() == Task.Status.TODO)
                 .map(t -> toEngine(t, taskById, goalById, doneByTask.getOrDefault(t.getId(), 0)))
@@ -144,7 +147,17 @@ public class PlanInputs {
         Set<Long> openIds = open.stream().map(EngineTask::id).collect(Collectors.toSet());
         int reportedMisses = (int) past.stream()
                 .filter(b -> b.outcome() == Outcome.MISSED || b.outcome() == Outcome.PARTIAL).count();
-        return new Built(req, fingerprint(req, reportedMisses), today, time, List.copyOf(past), openIds, limits);
+        return new Built(req, fingerprint(req, reportedMisses), today, time, List.copyOf(past), openIds, limits,
+                reportedMisses);
+    }
+
+    /** Finished tasks with logged time: the student's own estimate history (estimate vs time actually logged). */
+    public static List<CalibrationSample> calibrationHistory(List<Task> all, Map<Long, Integer> loggedByTask) {
+        return all.stream()
+                .filter(t -> t.getStatus() == Task.Status.DONE && loggedByTask.getOrDefault(t.getId(), 0) > 0)
+                .map(t -> new CalibrationSample(TaskType.valueOf(t.getType().name()), t.getEstimateMin(),
+                        loggedByTask.get(t.getId())))
+                .toList();
     }
 
     public static Limits limits(StudentProfile p) {

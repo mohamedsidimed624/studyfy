@@ -38,7 +38,8 @@ class DemoIntegrationTest extends StudentApiTestBase {
                 .andReturn().getResponse().getContentAsString();
         assertThat((List<Object>) JsonPath.read(tasks, "$")).hasSize(8);
         String plan = plan(token);
-        assertThat((Integer) JsonPath.read(plan, "$.plan.version")).isEqualTo(1);
+        assertThat((Integer) JsonPath.read(plan, "$.plan.version")).as("version 1 is the made-up past week")
+                .isEqualTo(2);
         assertThat((Double) JsonPath.read(plan, "$.plan.ratios.READING")).as("readings ran long before")
                 .isGreaterThan(1.0);
         assertThat((Boolean) JsonPath.read(today(token), "$.hasPlan")).isTrue();

@@ -177,7 +177,7 @@ export interface TodayView {
 }
 
 export type ChangeKind = 'ADDED' | 'MOVED' | 'SHORTER_BLOCKS' | 'STARTER_ADDED' | 'DEFERRED' | 'REMOVED' | 'LIGHTER_DAY';
-export type ReplanTrigger = 'NEW_DAY' | 'MISS_REPORTED' | 'LOW_ENERGY' | 'NOT_LOGGED' | 'TASK_FINISHED' | 'NEW_WORK' | 'PLAN_INPUTS_CHANGED';
+export type ReplanTrigger = 'NEW_DAY' | 'MISS_REPORTED' | 'LOW_ENERGY' | 'NOT_LOGGED' | 'TASK_FINISHED' | 'NEW_WORK' | 'SETTINGS_CHANGED' | 'PLAN_INPUTS_CHANGED';
 export interface PlanChange {
   kind: ChangeKind;
   taskId: number | null;
@@ -203,3 +203,58 @@ export interface ReplanPreview {
 export type DemoAdvance = 'NEXT_MORNING' | 'PLUS_3_HOURS' | 'RESET';
 /** Demo accounts only: labelled, made-up data and simulated time. */
 export interface DemoStatus { enabled: boolean; active: boolean; now: string | null; offsetMin: number }
+
+// ---- Weekly review (6.2–6.3) -----------------------------------------------------------------------------------
+
+export type DayKind = 'STUDY' | 'REST_DAY' | 'OFF';
+export type TimeOfDay = 'MORNING' | 'AFTERNOON' | 'EVENING';
+export type SuggestionKind = 'SESSION_LENGTH' | 'PREFERRED_TIME' | 'WEEKLY_HOURS';
+/** Blocks the student logged (done, partly, didn't happen) and blocks nobody logged (unknown, never "missed"). */
+export interface OutcomeCounts { done: number; partial: number; missed: number; notLogged: number }
+export interface ReviewDay {
+  date: string;
+  kind: DayKind;
+  plannedMin: number;
+  loggedMin: number;
+  notLoggedMin: number;
+  counts: OutcomeCounts;
+  overMax: boolean;
+}
+export interface ReviewTime { time: TimeOfDay; counts: OutcomeCounts }
+export interface EstimateAccuracy {
+  type: TaskType;
+  tasks: number;
+  estimateMin: number;
+  actualMin: number;
+  observedRatio: number;
+  plannerRatio: number;
+}
+export interface ReviewSuggestion { kind: SuggestionKind; fromValue: string; toValue: string; title: string; detail: string }
+export interface ReviewDecision {
+  kind: SuggestionKind;
+  fromValue: string | null;
+  toValue: string;
+  decision: 'ACCEPTED' | 'KEPT';
+  decidedOn: string;
+  nextSuggestionOn: string;
+}
+export interface WeekReview {
+  from: string;
+  to: string;
+  hasData: boolean;
+  plannedMin: number;
+  loggedMin: number;
+  notLoggedMin: number;
+  counts: OutcomeCounts;
+  restDays: number;
+  restDaysKept: number;
+  daysOverMax: number;
+  maxMinutesPerDay: number | null;
+  avgSessionMin: number | null;
+  days: ReviewDay[];
+  byTime: ReviewTime[];
+  estimates: EstimateAccuracy[];
+  suggestion: ReviewSuggestion | null;
+  lastDecision: ReviewDecision | null;
+}
+export interface ReviewAnswer { kind: SuggestionKind; toValue: string; choice: 'ACCEPT' | 'KEEP' }
