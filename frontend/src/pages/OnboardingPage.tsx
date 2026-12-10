@@ -5,7 +5,7 @@ import { Banner, Button, Card, ChoiceGroup, SelectField, TextArea, TextField, us
 import { api, ApiError } from '../lib/api';
 import { duration } from '../lib/format';
 import { DAY_SHORT, IMPORTANCE_CHOICES, OBSTACLE_LABEL, PREFERRED_TIME_LABEL, STUDY_LEVELS } from '../lib/options';
-import { useInvalidateWork, useProfile, useUpdateProfile } from '../lib/queries';
+import { useDemo, useInvalidateWork, useProfile, useSeedDemo, useUpdateProfile } from '../lib/queries';
 import { DAYS, TASK_TYPE_LABEL, type DayOfWeek, type Obstacle, type PreferredTime, type ProfileUpdate, type TaskType } from '../lib/types';
 
 interface DraftTask {
@@ -24,6 +24,8 @@ export function OnboardingPage() {
   const profile = useProfile();
   const update = useUpdateProfile();
   const invalidate = useInvalidateWork();
+  const demo = useDemo();
+  const seedDemo = useSeedDemo();
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -116,6 +118,18 @@ export function OnboardingPage() {
     }
   };
 
+  /** For visitors and judges: skip the questions and open a labelled, made-up demo week (demo mode only). */
+  const exploreDemo = async () => {
+    if (!(await save({ consentData: true, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }))) return;
+    try {
+      await seedDemo.mutateAsync();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not start the demo week.');
+      return;
+    }
+    navigate('/');
+  };
+
   if (done) return <Summary onContinue={() => { toast('Your plan is ready to build', 'positive'); navigate('/plan'); }} />;
 
   return (
@@ -145,6 +159,17 @@ export function OnboardingPage() {
               <input type="checkbox" className="mt-1 size-4 accent-[var(--color-ink)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>I understand what Studyfy stores and agree to it being used to plan my week.</span>
             </label>
+            {demo.data?.enabled && (
+              <div className="flex flex-col gap-2 border-t border-line pt-4 text-sm">
+                <p>
+                  <strong>Just looking around?</strong> Skip the questions and explore a made-up student's week instead. Simulated time lets you see the plan adapt.
+                </p>
+                <Button variant="secondary" size="sm" className="self-start" disabled={!consent} loading={seedDemo.isPending} onClick={exploreDemo}>
+                  Explore a demo week
+                </Button>
+                {!consent && <span className="text-xs text-muted">Tick the box above first.</span>}
+              </div>
+            )}
           </>
         )}
         {step === 1 && (

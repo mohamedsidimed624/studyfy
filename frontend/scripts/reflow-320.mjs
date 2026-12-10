@@ -19,6 +19,14 @@ const { token } = await r.json();
 const auth = { Authorization: `Bearer ${token}` };
 await page.request.fetch(`${base}/api/profile`, { method: 'PATCH', headers: auth, data: { timezone: tz, consentData: true, onboardingCompleted: true } });
 await page.request.post(`${base}/api/demo/seed`, { headers: auth });
+// The demo clock follows the real one: late in the day, today has no blocks to open "Why here?" or the log dialog
+// on, so start from the next simulated morning.
+const demo = await (await page.request.get(`${base}/api/demo`, { headers: auth })).json();
+if (Number(demo.now.slice(11, 13)) >= 15) {
+  await page.request.post(`${base}/api/demo/clock`, { headers: auth, data: { advance: 'NEXT_MORNING' } });
+  const preview = await (await page.request.post(`${base}/api/adapt/preview`, { headers: auth })).json();
+  if (preview.proposalId) await page.request.post(`${base}/api/adapt/${preview.proposalId}/apply`, { headers: auth });
+}
 
 async function measure(name) {
   await page.waitForLoadState('networkidle').catch(() => {});

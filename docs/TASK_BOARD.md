@@ -5,23 +5,20 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T20:22:08.707Z
+Generated: 2026-12-10T22:03:12.880Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 43 / 54 |
-| P0 estimated hours done / total | 59.4 / 75.7 |
-| Actual hours logged | 31.2 |
-| Work in progress | 1 |
+| P0 build tasks done | 44 / 54 |
+| P0 estimated hours done / total | 60.2 / 75.7 |
+| Actual hours logged | 33.1 |
+| Work in progress | 3 (**over WIP limit**) |
 
-## Backlog (4)
+## Backlog (1)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
-| 8.2 | README (run, tests, credits/licences), final AI_USAGE.md | P0 | 1.2 |  | 8.1 | |
-| 8.4 | Final demo script + rehearsals | P0 | 1.2 |  | 8.3 | |
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
-| 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
 ## Ready (10)
 
@@ -36,13 +33,15 @@ Generated: 2026-12-10T20:22:08.707Z
 | 7.7 | Pilot: 3-5 classmates, think-aloud, notes (user recruits participants) (user+claude) | P0 | 3 |  | 7.6, 7.3 | Needs the user's classmates and their consent. |
 | 7.8 | Synthetic simulation harness (labelled synthetic) | P2 | 2.5 |  | 4.6, 5.3 | |
 | 8.1 | Final deploy + smoke test | P0 | 1.2 |  | 5.8 | |
-| 8.3 | Judge sandbox account + fake-data notice | P0 | 0.8 |  | 5.7 | |
+| 8.4 | Final demo script + rehearsals | P0 | 1.2 |  | 8.3 | |
 
-## In Progress (1)
+## In Progress (3)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
 | 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 | 1 | 5.8 | Used for: overcommitted banner wording, replan NEW_LENGTH/MORE_TIME (no more Moved 09:00 -> 09:00) |
+| 8.2 | README (run, tests, credits/licences), final AI_USAGE.md | P0 | 1.2 | 1 | 8.1 | README + credits/licences (checked per jar) + final AI_USAGE; clean-clone run verified (compose build, e2e 1/1, smoke 20/20, mvn 1028/1028 from clone); hosted link waits for 8.1 |
+| 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 | 0.3 | 8.5, PRE-1 | Draft in docs/SUBMISSION.md; placeholders for links, pilot n, owner's words |
 
 ## Blocked (0)
 
@@ -55,7 +54,7 @@ _empty_
 | 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 | 0.2 | 4.7 | ENGINE_WALKTHROUGH.md written; owner explain-back pending |
 | 5.9 | Explain-back #2 (adaptation walkthrough for the user) | P0 | 0.5 | 0.2 | 5.3 | docs/ADAPTATION_WALKTHROUGH.md written; owner to read and restate reason->action |
 
-## Done (48)
+## Done (49)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -107,4 +106,5 @@ _empty_
 | 7.4 | Accessibility pass | P0 | 1.5 | 1 | 5.5, 5.6 | a11y-audit.mjs (axe-core, dev-only): 30 screens x 3 widths, 0 WCAG A/AA violations; fixed dialog focus return, link underline, label-in-name |
 | 7.5 | Responsive pass (desktop + mobile) | P0 | 1 | 0.4 | 5.5, 5.6 | No sideways scroll at 1280/768/360; reflow-320.mjs 10/10; goal chip wraps; 2-column tablet week |
 | 7.6 | Pilot prep: consent form, script, pseudonymous IDs | P0 | 0.8 | 0.4 | 5.8 | docs/pilot: CONSENT, SCRIPT (8 tasks, 25 min), NOTES_TEMPLATE; private/ gitignored |
+| 8.3 | Judge sandbox account + fake-data notice | P0 | 0.8 | 0.6 | 5.7 | Explore a demo week on onboarding step 1 (after consent) + Go to tomorrow morning on empty demo Today; smoke-judge 14/14; a11y 100/100; hosted DEMO_ENABLED is the owner's call |
 

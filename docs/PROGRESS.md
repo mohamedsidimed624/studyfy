@@ -1,6 +1,6 @@
 # Studyfy — Progress
 
-_Last updated: 2026-12-10 ~20:20 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
+_Last updated: 2026-12-10 ~22:10 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
 
 ## Current state
 - **Completed phases:** 0, 1, 3, 5 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**; Phase 5 likewise except **5.9 explain-back #2 (needs the owner)**.
@@ -14,7 +14,11 @@ _Last updated: 2026-12-10 ~20:20 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
   - a long goal chip overflowed at 320 px;
   - the overcommitted banner contradicted itself;
   - the replan preview showed "Moved 09:00 → 09:00".
-- **Next:** 7.7 pilot (owner) whenever participants are available; Phase 8 preparation (README, sandbox, script). 6.6 (session screen) only if time allows.
+- **Phase 8 preparation (report: [phase-8.md](phase-reports/phase-8.md)):**
+  - 8.2 README and final AI_USAGE written. Licences checked against each bundled jar's POM or manifest. **Clean-clone run verified:** README one-command start builds and runs from a fresh clone; e2e 1/1 and the demo smoke test 20/20 against that container; backend tests 1028/1028 from the clone. Only the hosted link is still missing (8.1).
+  - 8.3 judge sandbox: on demo-enabled servers, onboarding step 1 offers **Explore a demo week** (after consent). An empty demo Today offers **Go to tomorrow morning**. The judge path from sign-up passes 14/14 through the UI; the scripted run took under 20 seconds.
+  - 8.6 Devpost text drafted: [SUBMISSION.md](SUBMISSION.md), with placeholders for links, the real pilot n and the owner's own words.
+- **Next:** 8.4 demo script (walk the demo week on screen and time each beat); 7.7 pilot (owner) whenever participants are available; 8.1 deploy once a hosting account exists. 6.6 (session screen) only if time allows.
 
 ## Test status
 | Suite | Result |
@@ -28,7 +32,9 @@ _Last updated: 2026-12-10 ~20:20 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
 | Browser: `smoke-today.mjs` (Phase 5 loop on a demo account) | 20/20 |
 | Browser: `smoke-review.mjs` (weekly review, keep/accept → preview) | 28/28 |
 | Browser: `smoke-profile.mjs` ("What Studyfy has noticed") | 20/20 |
-| **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied); 1/1 again on dev after the dialog focus fix, and **1/1 after the replan change-kind fix** (`634c41f`) |
+| Browser: `smoke-judge.mjs` (judge path from sign-up, UI only) | 14/14 |
+| **Clean clone** (fresh `git clone` of 896429f) | `docker compose --profile full up --build` builds and starts; health OK; e2e 1/1 and `smoke-today` 20/20 against it on :8081; `./mvnw test` from the clone 1028/1028 |
+| **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied); 1/1 again on dev after the dialog focus fix, and **1/1 after the replan change-kind fix** (`634c41f`); 1/1 after the 8.3 judge-path changes |
 
 ## Time to deadline
 Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milestones (IMPLEMENTATION_PLAN §4): M1 (Dec 11 12:00) — met except the hosted URL; M2 (Dec 12 12:00) — met; M3 first plan in UI (Dec 13 18:00) — met on Dec 10; **M4 working adaptive loop (Dec 15) — met on Dec 10**. Well ahead of plan: P1 items (weekly review, charts, session screen) can be considered at checkpoint #3 without touching the protected buffer.
@@ -39,7 +45,7 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | **Hosting account** (container host + managed PostgreSQL), or a decision to use the compose + video fallback | As soon as possible; at the latest before 8.1 | Task 2.5/8.1. The image is built and verified locally; I cannot create accounts or enter payment details |
 | **Explain-back #1** — read [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md) and restate the planner | Before the demo script (8.4) | Task 4.10; Ryze rules expect you to be able to explain AI-assisted work |
 | **Explain-back #2** — read [ADAPTATION_WALKTHROUGH.md](ADAPTATION_WALKTHROUGH.md) and restate reason → action and preview → apply | Before the demo script (8.4) | Task 5.9 |
-| Demo mode on the hosted sandbox (`DEMO_ENABLED=true`) — yes/no | At deploy (8.1/8.3) | Lets judges use "next morning" on a labelled demo account; real accounts are never affected |
+| Demo mode on the hosted sandbox (`DEMO_ENABLED=true`) — yes/no | At deploy (8.1/8.3) | The judge path ("Explore a demo week" at onboarding) only appears with it on. It lets judges load a labelled made-up week and move simulated time; real accounts are never affected |
 | PRE-1 registration + Submission ID (kept outside the repo) | 8.6 | Submission validity |
 | Open the Devpost rules once in a browser | Before 8.6 | Agent cannot fetch Devpost (HTTP 403) |
 | Pilot participants (3–5 classmates, consented) | 7.7 | Qualitative evidence |
@@ -81,6 +87,8 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | 2026-12-10 | `npm audit` reviewed. vitest/tinypool advisories are test tooling only. The react-router 6 advisories (open redirect through `<Link>`/`navigate` with attacker-controlled paths; SSR hydration) don't apply: every navigation target is a fixed internal path, `state.from` is never navigated to, and there is no SSR. Upgrading to v7 is a breaking change, so it is deferred and recorded here | Agent (security note; revisit if a redirect-from-URL feature is added) |
 | 2026-12-10 | Replan diff gains `NEW_LENGTH` (same start, different length) and `MORE_TIME` (existing blocks kept, more added); "Moved" now always means a different start | Agent (7.1 defect: "Moved 09:00 → 09:00" in the demo's next-morning preview) |
 | 2026-12-10 | Overcommitted banner names the first deadline that doesn't fit instead of week totals | Agent (7.1 defect: the banner contradicted its own headline) |
+| 2026-12-10 | Judge path: onboarding step 1 offers "Explore a demo week" when demo mode is on, enabled only after consent; it seeds the labelled demo and opens Today. An empty demo Today offers "Go to tomorrow morning". No new API | Agent (8.3; success criterion 1 "a judge sees the full loop in under three minutes". Demo on the hosted site is still the owner's DEMO_ENABLED decision) |
+| 2026-12-10 | Audit and reflow scripts no longer depend on the time of day: they reach the log dialog and "Why here?" from the next simulated morning when the real evening has no blocks | Agent (test reliability; found when a late run skipped a screen) |
 
 ## Technical debt
 - `GET /api/plan` recomputes the input fingerprint on every read (cheap now; revisit if task lists get large).

@@ -38,4 +38,11 @@ Same word list over `features/NoticedSection.tsx` and `insight/Noticed.java`: no
 
 Word scan over the changed files: no hits.
 
+### Phase 8 copy changes (2026-12-10)
+- **Onboarding, step 1 (demo mode only).** "Just looking around? Skip the questions and explore a made-up student's week instead. Simulated time lets you see the plan adapt." The **Explore a demo week** button stays disabled until the consent box is ticked, with the hint "Tick the box above first."
+- **Today, nothing left today, demo accounts only.** "Go to tomorrow morning", with "Demo only: moves the simulated clock to 09:00 tomorrow."
+- **Devpost draft** ([SUBMISSION.md](SUBMISSION.md)). It uses the app's wording ("work that didn't happen", not "missed work"), and claims are checked against PROJECT_BRIEF §6.
+
+Word scan over the new UI lines: no hits. Screens reviewed: `design/screenshots/phase8/judge-consent.png`, `judge-today.png`.
+
 **Result: pass.** The screens were reviewed in `design/screenshots/phase6/` (including `profile-noticed-desktop.png` and `profile-noticed-mobile.png`) (review desktop, table view, mobile, accept → preview), `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).

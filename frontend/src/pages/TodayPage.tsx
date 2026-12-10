@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Banner, Button, Card, Chip, Dialog, EmptyState, ProtectedBlock, Skeleton, cn } from '../components/ui';
 import { CheckInCard } from '../features/CheckInCard';
-import { TryDemoButton } from '../features/DemoBar';
+import { DemoTomorrowButton, TryDemoButton } from '../features/DemoBar';
 import { LogDialog, OUTCOME_LABEL, REASON_LABEL } from '../features/LogDialog';
 import { ReplanDialog } from '../features/ReplanDialog';
 import { SplitDialog } from '../features/SplitDialog';
@@ -87,6 +87,7 @@ function TodayBody({ t }: { t: TodayView }) {
         <Card>
           <p className="font-semibold">Nothing planned for the rest of today.</p>
           <p className="text-sm text-muted">Your limits for today are already met, or there's nothing due that needs today.</p>
+          <DemoTomorrowButton />
         </Card>
       )}
 

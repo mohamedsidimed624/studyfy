@@ -35,6 +35,19 @@ export function DemoBar() {
   );
 }
 
+/** On a demo account with nothing left today (say, a judge trying it in the evening): one click to tomorrow. */
+export function DemoTomorrowButton() {
+  const demo = useDemo();
+  const clock = useDemoClock();
+  if (!demo.data?.enabled || !demo.data.active) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <Button size="sm" variant="secondary" loading={clock.isPending} onClick={() => clock.mutate('NEXT_MORNING')}>Go to tomorrow morning</Button>
+      <span className="text-xs text-muted">Demo only: moves the simulated clock to 09:00 tomorrow.</span>
+    </div>
+  );
+}
+
 /** For an empty account when demo mode is on: fill it with a labelled demo week. */
 export function TryDemoButton() {
   const demo = useDemo();

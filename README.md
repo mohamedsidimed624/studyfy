@@ -25,7 +25,8 @@ Students routinely plan more than they can sustainably do, and rigid planners tu
 
 ## Try it
 - **Hosted demo:** the link is added at submission (see the Devpost entry).
-- **Demo week:** on an empty Today screen, choose **"Try it with a demo week"**. You get made-up, clearly labelled data with simulated time. Use **Next morning** or **+3 hours** in the demo bar to see the plan adapt.
+- **Demo week (fastest):** create an account with any made-up email, tick the consent box, and choose **"Explore a demo week"**. You get a fictional student's week, clearly labelled as made-up, with simulated time. An empty Today screen also offers **"Try it with a demo week"**.
+- **Seeing it adapt:** use **Next morning** or **+3 hours** in the demo bar. Log a block as not done with a reason, or check in with low energy, then open the replan preview and accept it or keep your plan. **Start over** restores the original week.
 
 ## Run it locally
 You need Docker Desktop. For development you also need JDK 21 and Node 20.19+ or 22.12+ (required by Vite 7).
@@ -60,7 +61,7 @@ Development defaults match `docker-compose.yml`, so no `.env` is needed locally.
 | Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1028 / 1028 |
 | Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 7 / 7 |
 | End-to-end: register → onboard → plan → a block that didn't happen → preview → accept | `cd frontend && npm run e2e` (both servers running) | 1 / 1 |
-| Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile}.mjs <dir>` | 100 checks pass |
+| Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge}.mjs <dir>` | 114 checks pass |
 | Accessibility (axe-core, WCAG 2.2 A/AA) and responsive audit at 1280 / 768 / 360 px, plus 320 px reflow | `node frontend/scripts/a11y-audit.mjs <dir>`, `node frontend/scripts/reflow-320.mjs` | 0 violations on 90 screen scans |
 
 More detail: [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
