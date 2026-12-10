@@ -32,6 +32,7 @@ public class StudentProfile {
     @Column(name = "consent_at") private Instant consentAt;
     @Column(name = "onboarding_completed", nullable = false) private boolean onboardingCompleted;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt = Instant.now();
+    @Column(name = "clock_offset_min", nullable = false) private int clockOffsetMin;
 
     protected StudentProfile() {}
 
@@ -74,4 +75,7 @@ public class StudentProfile {
     public void setOnboardingCompleted(boolean v) { onboardingCompleted = v; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void touch() { updatedAt = Instant.now(); }
+    /** Minutes a demo account's simulated time runs ahead of real time (see DemoService). */
+    public int getClockOffsetMin() { return clockOffsetMin; }
+    public void setClockOffsetMin(int v) { clockOffsetMin = v; }
 }

@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { DemoBar } from '../features/DemoBar';
 import { useAuth } from '../lib/auth';
+import { useDemo } from '../lib/queries';
 import { Button, Chip, cn } from './ui';
 
 const links = [
@@ -20,6 +22,7 @@ export function Logo() {
 
 export function AppShell() {
   const { user, logout } = useAuth();
+  const demo = useDemo();
   return (
     <div className="min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
@@ -43,13 +46,14 @@ export function AppShell() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            {user?.demo && <Chip tone="amber">Demo data</Chip>}
+            {(user?.demo || demo.data?.active) && <Chip tone="amber">Demo data</Chip>}
             <Button variant="ghost" size="sm" onClick={logout}>
               Sign out
             </Button>
           </div>
         </div>
       </header>
+      <DemoBar />
       <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <Outlet />
       </main>

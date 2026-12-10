@@ -45,5 +45,7 @@ public class AppUser {
     public String getDisplayName() { return displayName; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
     public boolean isDemo() { return demo; }
+    /** Marks a labelled demo account (seeded, made-up data; may use simulated time). */
+    public void markDemo() { demo = true; }
     public Instant getCreatedAt() { return createdAt; }
 }

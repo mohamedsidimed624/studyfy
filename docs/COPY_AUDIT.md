@@ -1,0 +1,28 @@
+# Copy & wording audit (task 6.1)
+
+Studyfy's words must match its claims (see the wellbeing rules in [PRODUCT_SPEC](PRODUCT_SPEC.md) §3 and the claims list in [PROJECT_BRIEF](PROJECT_BRIEF.md)): it supports planning and is **not** a health tool. This checklist is rerun before submission.
+
+## Rules
+| # | Rule | How it is checked |
+|---|---|---|
+| 1 | No diagnosis or clinical framing: no stress, anxiety, burnout or depression claims, and no "wellbeing score". Energy and focus are described as self-reports that only size the day | Word scan (below) + screen review. The onboarding, check-in and profile copy say so explicitly |
+| 2 | No guilt: a block that didn't happen is "Didn't happen", never "missed" or "failed", and unlogged blocks are neutral. There is no "behind", "lazy" or "should have" | Word scan; `AdaptLoopIntegrationTest` asserts the replan preview never says missed, failed or behind; engine property tests ban such words in every explanation |
+| 3 | No streaks, points, badges or leaderboards | Word scan (the only hit for "points" is the first-step template "Recall 3 key points") |
+| 4 | Returning after days away is a fresh start ("Welcome back — a fresh plan from today"), with no list of misses | `returningAfterDaysAwayIsAFreshStartNotAListOfMisses` |
+| 5 | Rest is protected and is never framed as lost time: "Rest day — protected", "Your evening stays free", "rest counts too" | Screen review |
+| 6 | Overcommitment is stated plainly, with options, and never hidden: "More work than time this week … Nothing extra was squeezed in" | `PlanIntegrationTest`, screen review |
+| 7 | No unsupported claims ("proven", "science-backed", "reduces stress") anywhere in the app | Word scan |
+| 8 | Demo data is labelled as made up on every screen of a demo account | `smoke-today.mjs` ("demo bar says the data is made up") |
+
+## Scan (2026-12-10)
+These words were searched in `frontend/src` and in the backend's user-facing strings: missed, failed/failure, behind, lazy, should, must, streak, points, badge, leaderboard, stress, anxiety, burnout, depress*, diagnos*, proven, science-backed, clinically, guilt*.
+
+| Hit | Verdict |
+|---|---|
+| `MISSED` (enum value in code, never shown: the UI says "Didn't happen") | OK |
+| "Studyfy does not diagnose or score anything", "not a judgement or a diagnosis" | OK: these are disclaimers |
+| "What should we call you?" (sign-up) | OK |
+| "Recall 3 key points without notes" (first-step template) | OK |
+| Validation messages "Password must be 8 to 72 characters", "Step estimates must add up…" | OK: input rules, not judgements |
+
+**Result: pass.** The screens were reviewed in `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).

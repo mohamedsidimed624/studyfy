@@ -72,8 +72,13 @@ await page.setViewportSize({ width: 1360, height: 900 });
 // A new, impossible deadline: the plan goes stale, nothing moves until the student updates
 await api('POST', '/api/tasks', token, { title: 'Exam prep: statistics', type: 'EXAM_PREP', dueDate: iso(1), estimateMin: 900, importance: 5 });
 await page.reload();
-check('stale banner offers an update', await seen(page.getByRole('button', { name: 'Update plan' })));
-await page.getByRole('button', { name: 'Update plan' }).click();
+check('stale banner offers an update', await seen(page.getByRole('button', { name: 'See the update' })));
+await page.getByRole('button', { name: 'See the update' }).click();
+const replan = page.getByRole('dialog');
+check('replan preview lists what changed', await seen(replan.getByText('What changed')));
+await page.screenshot({ path: `${out}/plan-replan-preview.png` });
+await replan.getByRole('button', { name: 'Use the updated plan' }).click();
+await replan.waitFor({ state: 'hidden' });
 check('overcommitted verdict shown', await seen(page.getByText('More work than time this week')));
 check('options offered', await seen(page.getByText('Ways to make room')));
 check('overflow listed as not planned, not crammed', await seen(page.getByRole('heading', { name: 'Not planned this week' })));

@@ -31,7 +31,9 @@ public final class PlanModel {
     public enum ReasonCode {
         DUE_DATE, OVERDUE, STEADY_PACE, HIGH_IMPORTANCE, CALIBRATED_ESTIMATE, SESSION_LENGTH, WITHIN_DAILY_LIMIT,
         PREFERRED_WINDOW, SHIFTED_FOR_PROTECTED_EVENING, LIGHTER_LOAD_DAY, LOW_ENERGY_DAY, SPACED_REVIEW,
-        BREAK_BETWEEN_BLOCKS, OVER_CAPACITY, NO_ROOM_THIS_WEEK
+        BREAK_BETWEEN_BLOCKS, OVER_CAPACITY, NO_ROOM_THIS_WEEK,
+        // adaptation (Phase 5)
+        SHORTER_BLOCKS_AFTER_TOO_BIG, STARTER_STEP, RESCHEDULED_AFTER_MISS, NOT_LOGGED_RETURNED, TASK_FINISHED
     }
 
     public enum OptionType { DEFER_LOWER_IMPORTANCE, REDUCE_SCOPE, USE_SPARE_DAY, ASK_FOR_EXTENSION, KEEP_AS_IS }
@@ -40,9 +42,18 @@ public final class PlanModel {
      * A schedulable unit (an open task or an open step of a split task).
      *
      * @param doneMin minutes already logged against it (actual time)
+     * @param maxBlockMin per-task block limit set by adaptation (the student said it felt too big); null = none
+     * @param starter start with a short first-step block (the student found it hard to start)
+     * @param rescheduled an earlier block for it didn't happen and its work is being placed again
      */
     public record EngineTask(long id, String title, TaskType type, LocalDate due, int importance, int estimateMin,
-            int doneMin) {}
+            int doneMin, Integer maxBlockMin, boolean starter, boolean rescheduled) {
+
+        public EngineTask(long id, String title, TaskType type, LocalDate due, int importance, int estimateMin,
+                int doneMin) {
+            this(id, title, type, due, importance, estimateMin, doneMin, null, false, false);
+        }
+    }
 
     /**
      * The student's self-reported limits. Empty {@code studyDays} means "any day that is not a rest day".

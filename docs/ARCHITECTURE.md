@@ -32,24 +32,29 @@ com.studyfy
   goal/      ✅ goals
   task/      ✅ tasks + split
   account/   ✅ export (modules contribute via AccountExportExtras) + delete
-  plan/      ✅ PlanInputs (stored data → engine request, in the student's time zone), PlanService (versions,
-             idempotent generate, stale flag), PlanController, PlanExport
-  checkin/   daily check-ins (Phase 5)
-  session/   session logs (Phase 5)
-  adapt/     replan preview/apply endpoints (Phase 5)
+  plan/      ✅ PlanInputs (stored data → engine request, in the student's time zone, incl. logs, check-ins and
+             reason → action rules), PlanService (versions, idempotent generate, stale flag), UserClock
+             (per-student "now"; demo accounts may run ahead), PlanController, PlanExport
+  tracking/  ✅ check-ins and session logs (CheckInService, SessionService, TrackingController, TrackingExport)
+  adapt/     ✅ replan preview / apply / reject (PROPOSED plan runs, adaptation events)
+  today/     ✅ Today view: capped steps, first steps, breaks, "enough for today"
+  demo/      ✅ labelled demo week + simulated time (only when studyfy.demo.enabled)
   engine/    ✅ PURE JAVA — no Spring imports. Deterministic. One flat package:
-             PlanModel, Calibration, CapacityModel, Priority, FeasibilityAnalyzer, Scheduler, Explainer, FirstSteps
+             PlanModel, Calibration, CapacityModel, Priority, FeasibilityAnalyzer, Scheduler, Explainer, FirstSteps,
+             Adaptation (reason → action rules + explained diff)
 ```
-Engine rules: no framework imports, no `LocalDate.now()` (the date/clock is an input), no randomness, no I/O. This makes it property-testable and explainable. A step-by-step explanation is in [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md).
+Engine rules: no framework imports, no `LocalDate.now()` (the date/clock is an input), no randomness, no I/O. This makes it property-testable and explainable. Step-by-step explanations: [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md) (planner) and [ADAPTATION_WALKTHROUGH.md](ADAPTATION_WALKTHROUGH.md) (check-in → log → replan).
 
 ## 4. Data flow (core loop)
 ```
 Profile + Goals + Tasks + history ─▶ [Feasibility] ─▶ verdict + options
                                   └▶ [Scheduler] ─▶ plan_run (version, input hash, summary) + plan_block rows (+ reason codes)
-Check-in (energy/time) ─▶ today's capacity
-Session log (done/actual/reason) ─▶ calibration inputs, observed stats
-Miss/change ─▶ [Adaptation] ─▶ replan PREVIEW (moved/split/deferred + reasons)
-                              └▶ student accepts ─▶ new plan_version + adaptation_event
+Check-in (time/energy/focus) ─▶ today's capacity (lighter day when energy is low)
+Session log (done/partly/didn't happen + reason) ─▶ progress, calibration, reason → action rules
+Any change (new day, miss, check-in, task) ─▶ plan is "stale" ─▶ [Adaptation] replan PREVIEW
+      = PROPOSED plan_run + explained diff (lighter day / moved / shorter blocks / starts small / added / deferred)
+            ├▶ student accepts ─▶ proposal becomes the ACTIVE version + adaptation_event ACCEPTED
+            └▶ student keeps plan ─▶ proposal deleted + adaptation_event REJECTED (not re-offered for the same inputs)
 ```
 
 ## 5. Key decisions
@@ -64,6 +69,9 @@ Miss/change ─▶ [Adaptation] ─▶ replan PREVIEW (moved/split/deferred + re
 | D7 | Demo data is labelled and separate from real accounts | Consent and honesty rules |
 | D8 | A plan version stores its own summary (verdict, options, day loads, limits used) and a fingerprint of its inputs | A stored plan is shown exactly as generated; generation is idempotent; the UI can say "your tasks changed — update plan" instead of silently replanning |
 | D9 | The first plan is generated automatically; replacing an existing plan always needs the student's click | Nothing in an existing plan moves without the student asking (same principle as D3) |
+| D11 | A replan preview is stored as a PROPOSED plan run; apply promotes it only if the active version and the input fingerprint are unchanged | The student accepts exactly what they saw; apply is idempotent; a stale preview is refused (409) instead of silently differing |
+| D12 | "Not logged" is derived, never stored, and treated as neutral | Returning after days away is a fresh start, not a list of failures (no guilt copy) |
+| D13 | Demo accounts use `app_user.is_demo` + a per-account clock offset; real accounts always use real time; off in production unless `DEMO_ENABLED=true` | Lets the video and judges see several days of adaptation in minutes without ever touching real data |
 | D10 | The SPA is served from the Spring jar by a resource resolver (real files first, 404 for missing files, `index.html` for client routes) | One container to deploy; a controller-based fallback swallowed `/assets/*.js` in the container test |
 
 ## 6. Security and privacy (baseline)
@@ -74,4 +82,4 @@ BCrypt hashing · validation on every input (Bean Validation) · uniform error s
 - Docker Desktop must be running for Compose and integration tests.
 - No global Maven: use `./mvnw` from the generated wrapper.
 - On a memory-constrained machine, run one JVM at a time with capped heaps, e.g. `MAVEN_OPTS="-Xmx256m" ./mvnw test -DargLine="-Xmx400m"` and `java -Xmx320m -jar target/studyfy-0.0.1-SNAPSHOT.jar`.
-- Browser checks: `node frontend/scripts/smoke-phase3.mjs <dir>` and `node frontend/scripts/smoke-plan.mjs <dir>` against running servers; `BASE_URL=http://localhost:8081` targets the production container.
+- Browser checks: `node frontend/scripts/smoke-phase3.mjs <dir>`, `smoke-plan.mjs <dir>` and `smoke-today.mjs <dir>` (Phase 5 loop on a demo account) against running servers; `BASE_URL=http://localhost:8081` targets the production container.

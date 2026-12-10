@@ -121,3 +121,85 @@ export interface Plan {
   limits: PlanLimits;
 }
 export interface PlanEnvelope { plan: Plan | null; stale: boolean }
+
+// ---- Phase 5: check-in, logging, Today, replanning ----
+export type Level = 1 | 2 | 3;
+export interface CheckIn { day: string; availableMin: number | null; energy: Level | null; focus: Level | null }
+export interface CheckInInput { availableMin: number | null; energy: Level | null; focus: Level | null }
+
+export type Outcome = 'DONE' | 'PARTIAL' | 'MISSED';
+export type MissReason = 'TOO_BIG' | 'LOW_ENERGY' | 'UNEXPECTED' | 'AVOIDED' | 'RAN_OUT_OF_TIME';
+export interface LogInput { blockId: number; outcome: Outcome; actualMin?: number; reason?: MissReason; finishesTask?: boolean }
+export interface SessionResult {
+  id: number; blockId: number; taskId: number; day: string; plannedMin: number; actualMin: number;
+  outcome: Outcome; reason: MissReason | null; loggedAt: string; taskFinished: boolean;
+}
+
+export interface TodayItem {
+  blockId: number;
+  taskId: number | null;
+  title: string;
+  start: string;
+  end: string;
+  minutes: number;
+  kind: BlockKind;
+  status: PlanBlock['status'];
+  taskType: TaskType | null;
+  due: string | null;
+  firstStep: string | null;
+  firstStepSuggested: boolean;
+  hard: boolean;
+  canSplit: boolean;
+  suggestSplit: boolean;
+  lastBlockForTask: boolean;
+  ifThenCue: string | null;
+  actualMin: number | null;
+  missReason: MissReason | null;
+  reasons: PlanReason[];
+}
+export interface EarlierLog { title: string; outcome: Outcome; plannedMin: number; actualMin: number }
+export interface TodayView {
+  date: string;
+  now: string;
+  dayStatus: DayStatus;
+  checkIn: CheckIn | null;
+  items: TodayItem[];
+  later: TodayItem[];
+  doneEarlier: EarlierLog[];
+  plannedMin: number;
+  doneMin: number;
+  enough: boolean;
+  hasPlan: boolean;
+  planCoversToday: boolean;
+  stale: boolean;
+  planVersion: number | null;
+  noStudyAfter: string | null;
+}
+
+export type ChangeKind = 'ADDED' | 'MOVED' | 'SHORTER_BLOCKS' | 'STARTER_ADDED' | 'DEFERRED' | 'REMOVED' | 'LIGHTER_DAY';
+export type ReplanTrigger = 'NEW_DAY' | 'MISS_REPORTED' | 'LOW_ENERGY' | 'NOT_LOGGED' | 'TASK_FINISHED' | 'NEW_WORK' | 'PLAN_INPUTS_CHANGED';
+export interface PlanChange {
+  kind: ChangeKind;
+  taskId: number | null;
+  title: string;
+  fromDate: string | null;
+  fromStart: string | null;
+  toDate: string | null;
+  toStart: string | null;
+  minutes: number;
+  reasons: PlanReason[];
+}
+export interface ReplanPreview {
+  proposalId: number | null;
+  basedOnVersion: number;
+  upToDate: boolean;
+  noChanges: boolean;
+  welcomeBack: boolean;
+  triggers: ReplanTrigger[];
+  changes: PlanChange[];
+  proposal: Plan | null;
+}
+
+export type DemoAdvance = 'NEXT_MORNING' | 'PLUS_3_HOURS' | 'RESET';
+/** Demo accounts only: labelled, made-up data and simulated time. */
+export interface DemoStatus { enabled: boolean; active: boolean; now: string | null; offsetMin: number }

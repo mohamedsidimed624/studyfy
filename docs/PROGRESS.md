@@ -1,28 +1,31 @@
 # Studyfy — Progress
 
-_Last updated: 2026-12-10 ~15:00 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
+_Last updated: 2026-12-10 ~17:15 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
 
 ## Current state
-- **Completed phases:** 0, 1, 3 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**.
-- **Working now:** onboarding → What matters (goals, tasks, split) → Plan (verdict, options, week/day, protected time, "Why here?", not-planned list, profile-shaped panel) → Profile (edit, export, delete), in the dev setup **and** in the production container.
-- **Next:** Phase 5 — check-in, session log, adaptation engine (no-cram), replan preview/accept with diff, Today screen, demo seed + simulate-day, loop tests.
+- **Completed phases:** 0, 1, 3, 5 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**; Phase 5 likewise except **5.9 explain-back #2 (needs the owner)**.
+- **Working now (milestone M4, the full loop):** onboarding → What matters → Plan → **Today** (check-in, ≤ 5 steps, first steps, breaks, log done/partly/didn't happen with a reason, "enough for today") → **replan preview** (lighter day, moved, shorter blocks, starts small, not planned — each with reasons) → accept or keep → Profile (edit, export incl. check-ins/logs/decisions, delete). **Demo mode:** a labelled demo week and simulated time for the video and the judge sandbox.
+- **Next:** Phase 6.1 copy audit (P0), then decide P1 (6.2–6.6) against the remaining time; Phase 7 QA (Playwright journey, a11y, responsive, pilot prep).
 
 ## Test status
 | Suite | Result |
 |---|---|
-| Backend (`./mvnw test`) | 768/768 (engine 539, integration 28, split distribution 201) |
-| Frontend unit (`npm test`) | 7/7 |
-| Browser: `smoke-phase3.mjs` | 18/18 (dev and container) |
-| Browser: `smoke-plan.mjs` | 13/13 |
+| Backend (`./mvnw test`) | **989/989** (engine 745 incl. adaptation 206, integration 43, split distribution 201) |
+| Frontend unit (`npm test`) + `npm run build` | 7/7, build OK |
+| Browser: `smoke-phase3.mjs` | 18/18 (dev; container verified in Phase 3) |
+| Browser: `smoke-plan.mjs` | 14/14 (now through the replan preview) |
+| Browser: `smoke-today.mjs` (Phase 5 loop on a demo account) | 20/20 |
 
 ## Time to deadline
-Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milestones (IMPLEMENTATION_PLAN §4): M1 (Dec 11 12:00) — met except the hosted URL; M2 (Dec 12 12:00) — met; M3 first plan in UI (Dec 13 18:00) — met on Dec 10. Ahead of plan.
+Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milestones (IMPLEMENTATION_PLAN §4): M1 (Dec 11 12:00) — met except the hosted URL; M2 (Dec 12 12:00) — met; M3 first plan in UI (Dec 13 18:00) — met on Dec 10; **M4 working adaptive loop (Dec 15) — met on Dec 10**. Well ahead of plan: P1 items (weekly review, charts, session screen) can be considered at checkpoint #3 without touching the protected buffer.
 
 ## Owner inputs needed
 | Item | Needed by | Why |
 |---|---|---|
 | **Hosting account** (container host + managed PostgreSQL), or a decision to use the compose + video fallback | As soon as possible; at the latest before 8.1 | Task 2.5/8.1. The image is built and verified locally; I cannot create accounts or enter payment details |
 | **Explain-back #1** — read [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md) and restate the planner | Before the demo script (8.4) | Task 4.10; Ryze rules expect you to be able to explain AI-assisted work |
+| **Explain-back #2** — read [ADAPTATION_WALKTHROUGH.md](ADAPTATION_WALKTHROUGH.md) and restate reason → action and preview → apply | Before the demo script (8.4) | Task 5.9 |
+| Demo mode on the hosted sandbox (`DEMO_ENABLED=true`) — yes/no | At deploy (8.1/8.3) | Lets judges use "next morning" on a labelled demo account; real accounts are never affected |
 | Free memory on the dev machine (the VirtualBox VM is running again, ~6 GB) | Helpful now | Builds and tests work with capped heaps but slowly (one test run took 12 min while paging) |
 | PRE-1 registration + Submission ID (kept outside the repo) | 8.6 | Submission validity |
 | Open the Devpost rules once in a browser | Before 8.6 | Agent cannot fetch Devpost (HTTP 403) |
@@ -50,10 +53,16 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | 2026-12-10 | First plan generated automatically; an existing plan only changes when the student clicks "Update plan" | Agent (keeps the "student decides" principle) |
 | 2026-12-10 | "Move lower-priority work" option only offers work that matters less than the top task in the crunch (was: could defer a lone 5/5 task while calling it "least important") | Agent (honesty fix found in browser review) |
 | 2026-12-10 | Work is cut into even pieces (60 min → 30 + 30, not 50 + 10) | Agent (UX fix found in browser review) |
+| 2026-12-10 | Replan previews stored as PROPOSED plan runs; apply refused (409) if inputs changed; reject not re-offered for the same inputs | Agent (D11) |
+| 2026-12-10 | "Not logged" derived, never stored, always neutral; "welcome back" fresh start after ≥ 2 quiet days | Agent (D12, wellbeing rule) |
+| 2026-12-10 | Demo mode = `app_user.is_demo` + per-account clock offset; off in production unless enabled | Agent (D13); hosted use is an owner decision |
+| 2026-12-10 | Logs only accepted for the current plan version; plan staleness counts reported misses instead of per-task flags | Agent (fixes found in the browser run) |
 
 ## Technical debt
 - `GET /api/plan` recomputes the input fingerprint on every read (cheap now; revisit if task lists get large).
-- Plan options are explanatory; making them one-click actions arrives with the Phase 5 replan preview.
+- Plan options are explanatory; the student acts in What matters and the change arrives as a previewed replan (no one-click options yet).
+- After a replan the Plan week starts on the replan day (earlier days of the replaced version are not shown there; Today shows "Earlier today").
+- `GET /api/today` rebuilds the planner inputs on every read (same cost as `GET /api/plan`).
 
 ## Critical risks (live)
 | Risk | Status |

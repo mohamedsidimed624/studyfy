@@ -24,7 +24,7 @@ public class PlanExport implements AccountExportExtras {
     public Map<String, Object> export(long userId) {
         Map<Long, List<PlanBlock>> byRun = blocks.findByUserIdOrderByPlanVersionAscPositionAsc(userId).stream()
                 .collect(Collectors.groupingBy(PlanBlock::getPlanRunId));
-        List<Map<String, Object>> plans = runs.findByUserIdOrderByVersionAsc(userId).stream().map(run -> {
+        List<Map<String, Object>> plans = runs.findByUserIdAndStateOrderByVersionAsc(userId, PlanRun.ACTIVE).stream().map(run -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("version", run.getVersion());
             m.put("createdAt", run.getCreatedAt());

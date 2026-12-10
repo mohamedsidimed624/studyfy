@@ -54,7 +54,7 @@ public final class Scheduler {
     record Work(EngineTask task, LocalDate effDue, boolean overdue, boolean steady, int share, double ratio,
             double score) {}
 
-    private record Chunk(Work work, int minutes, boolean lighterDay, boolean review) {}
+    private record Chunk(Work work, int minutes, boolean lighterDay, boolean review, boolean starter) {}
 
     public static PlanResult plan(PlanRequest req) {
         Limits limits = req.limits();
@@ -125,36 +125,52 @@ public final class Scheduler {
         for (Work w : works) {
             int remaining = w.share();
             int last = index(start, w.effDue());
+            int taskSession = w.task().maxBlockMin() == null ? session
+                    : Math.max(MIN_CHUNK, Math.min(session, Calibration.roundDown(w.task().maxBlockMin())));
+            boolean starterPending = w.task().starter();
+            int minDay = 0; // after a starter, the rest of the task never comes before it
             Set<Integer> usedDays = new HashSet<>();
             for (int pass = 1; pass <= 3 && remaining > 0; pass++) {
                 while (remaining > 0) {
                     int best = -1;
                     double bestScore = Double.MAX_VALUE;
-                    int minChunk = pass == 3 ? GRAIN : Math.min(MIN_CHUNK, remaining);
-                    for (int i = 0; i <= last; i++) {
+                    int starterMin = Math.min(remaining, FirstSteps.MINUTES);
+                    int minChunk = starterPending ? starterMin : pass == 3 ? GRAIN : Math.min(MIN_CHUNK, remaining);
+                    for (int i = minDay; i <= last; i++) {
                         int free = cap[i] - planned[i];
                         if (free < minChunk) continue;
                         if (pass == 1 && usedDays.contains(i)) continue;
                         double load = cap[i] == 0 ? 1.0 : planned[i] / (double) cap[i];
                         double penalty = (i == last && last > 0 && !w.steady()) ? 0.25 : 0.0;
-                        double s = load + penalty + i * 0.001;
+                        // a starter goes on the earliest day with room: the point is to begin soon
+                        double s = starterPending ? i : load + penalty + i * 0.001;
                         if (s < bestScore) {
                             bestScore = s;
                             best = i;
                         }
                     }
                     if (best < 0) break;
-                    int chunk = Calibration.roundDown(Math.min(remaining, Math.min(balanced(remaining, session),
-                            cap[best] - planned[best])));
-                    // never leave a sliver: keep at least MIN_CHUNK for a later block when this one can spare it
-                    int rest = remaining - chunk;
-                    if (rest > 0 && rest < MIN_CHUNK && chunk - (MIN_CHUNK - rest) >= MIN_CHUNK) chunk -= MIN_CHUNK - rest;
+                    int chunk;
+                    if (starterPending) {
+                        chunk = starterMin;
+                    } else {
+                        chunk = Calibration.roundDown(Math.min(remaining, Math.min(balanced(remaining, taskSession),
+                                cap[best] - planned[best])));
+                        // never leave a sliver: keep at least MIN_CHUNK for a later block when this one can spare it
+                        int rest = remaining - chunk;
+                        if (rest > 0 && rest < MIN_CHUNK && chunk - (MIN_CHUNK - rest) >= MIN_CHUNK) chunk -= MIN_CHUNK - rest;
+                    }
                     if (chunk < GRAIN) break;
                     boolean lighter = best > firstFreeDay(cap, planned, last, minChunk, best);
-                    perDay.get(best).add(new Chunk(w, chunk, lighter, false));
+                    perDay.get(best).add(new Chunk(w, chunk, lighter, false, starterPending));
                     planned[best] += chunk;
                     remaining -= chunk;
-                    usedDays.add(best);
+                    if (starterPending) {
+                        minDay = best; // the main work may follow on the same day, never before it
+                        starterPending = false;
+                    } else {
+                        usedDays.add(best);
+                    }
                 }
             }
             if (remaining > 0) {
@@ -180,7 +196,7 @@ public final class Scheduler {
             if (first < 0 || r >= horizon) continue;
             if (realDue != null && start.plusDays(r).isAfter(realDue)) continue;
             if (cap[r] - planned[r] >= REVIEW_MIN) {
-                perDay.get(r).add(new Chunk(w, REVIEW_MIN, false, true));
+                perDay.get(r).add(new Chunk(w, REVIEW_MIN, false, true, false));
                 planned[r] += REVIEW_MIN;
             }
         }
@@ -243,6 +259,8 @@ public final class Scheduler {
         if (review) {
             out.add(Reason.of(ReasonCode.SPACED_REVIEW));
         }
+        if (c.starter()) out.add(Reason.of(ReasonCode.STARTER_STEP, "minutes", c.minutes()));
+        if (t.rescheduled() && !review) out.add(Reason.of(ReasonCode.RESCHEDULED_AFTER_MISS));
         if (w.overdue()) {
             out.add(Reason.of(ReasonCode.OVERDUE, "due", t.due()));
         } else if (w.steady()) {
@@ -254,7 +272,12 @@ public final class Scheduler {
         if (Math.abs(w.ratio() - 1.0) >= 0.05) {
             out.add(Reason.of(ReasonCode.CALIBRATED_ESTIMATE, "ratio", w.ratio(), "type", t.type()));
         }
-        if (!review && w.share() > session) out.add(Reason.of(ReasonCode.SESSION_LENGTH, "minutes", session));
+        if (!review && t.maxBlockMin() != null) {
+            out.add(Reason.of(ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, "minutes",
+                    Math.max(MIN_CHUNK, Math.min(session, Calibration.roundDown(t.maxBlockMin())))));
+        } else if (!review && w.share() > session) {
+            out.add(Reason.of(ReasonCode.SESSION_LENGTH, "minutes", session));
+        }
         if (c.lighterDay()) out.add(Reason.of(ReasonCode.LIGHTER_LOAD_DAY));
         if (lowEnergy) out.add(Reason.of(ReasonCode.LOW_ENERGY_DAY));
         if (shifted) {

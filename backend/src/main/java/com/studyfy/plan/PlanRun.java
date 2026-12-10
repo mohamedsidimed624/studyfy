@@ -12,6 +12,9 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "plan_run")
 public class PlanRun {
+    public static final String ACTIVE = "ACTIVE";
+    public static final String PROPOSED = "PROPOSED";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -24,8 +27,21 @@ public class PlanRun {
     @Column(name = "input_hash", nullable = false) private String inputHash;
     @Column(name = "summary_json", nullable = false) private String summaryJson;
     @Column(name = "created_at", nullable = false) private Instant createdAt;
+    @Column(nullable = false) private String state = ACTIVE;
+    @Column(name = "based_on_version") private Integer basedOnVersion;
+    @Column(name = "proposal_changes_json") private String proposalChangesJson;
 
     protected PlanRun() {}
+
+    /** A replan waiting for the student's decision, numbered as the version it would become. */
+    public static PlanRun proposal(Long userId, int basedOn, LocalDate startDate, int horizonDays, String verdict,
+            String inputHash, String summaryJson, Instant createdAt, String changesJson) {
+        PlanRun r = new PlanRun(userId, basedOn + 1, startDate, horizonDays, verdict, inputHash, summaryJson, createdAt);
+        r.state = PROPOSED;
+        r.basedOnVersion = basedOn;
+        r.proposalChangesJson = changesJson;
+        return r;
+    }
 
     public PlanRun(Long userId, int version, LocalDate startDate, int horizonDays, String verdict, String inputHash,
             String summaryJson, Instant createdAt) {
@@ -48,4 +64,8 @@ public class PlanRun {
     public String getInputHash() { return inputHash; }
     public String getSummaryJson() { return summaryJson; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getState() { return state; }
+    public void activate() { state = ACTIVE; }
+    public Integer getBasedOnVersion() { return basedOnVersion; }
+    public String getProposalChangesJson() { return proposalChangesJson; }
 }

@@ -61,4 +61,4 @@ Tests check that every block has at least one reason, and that no explanation co
 ## The API around it (`plan/`)
 - `POST /api/plan/generate` runs the engine and stores the result as a **plan version**, together with a fingerprint of its inputs.
 - If nothing relevant changed (tasks, limits, date), the same version is returned.
-- `GET /api/plan` returns the latest version and a **stale** flag. The UI then offers "Update plan": nothing moves until the student asks.
+- `GET /api/plan` returns the latest version and a **stale** flag. The UI then offers "See the update": a replan **preview** the student accepts or rejects (see [ADAPTATION_WALKTHROUGH.md](ADAPTATION_WALKTHROUGH.md)). Nothing moves until they accept.

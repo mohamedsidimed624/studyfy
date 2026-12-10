@@ -5,47 +5,29 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T16:02:53.001Z
+Generated: 2026-12-10T17:03:12.276Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 29 / 54 |
-| P0 estimated hours done / total | 38.0 / 75.7 |
-| Actual hours logged | 18.1 |
+| P0 build tasks done | 38 / 54 |
+| P0 estimated hours done / total | 53.3 / 75.7 |
+| Actual hours logged | 24.0 |
 | Work in progress | 0 |
 
-## Backlog (26)
+## Backlog (8)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
-| 5.3 | Adaptation engine: reason->action, no-cram, lighter day, gap reset (+property tests) | P0 | 3 |  | 5.2, 4.6 | |
-| 5.4 | Replan preview/accept API (+adaptation_event) | P0 | 1.5 |  | 5.3 | |
-| 5.5 | Replan diff UI (moved/split/deferred + reasons; accept/reject) | P0 | 2.5 |  | 5.4, 1.3 | |
-| 5.6 | Today screen: capped list, split steps, 10-min first step, breaks, enough-for-today | P0 | 1.6 |  | 4.8, 5.2, 3.5 | |
-| 5.7 | Demo seed + simulate-day (labelled demo data) | P0 | 1.5 |  | 5.4 | |
-| 5.8 | Loop integration tests (plan -> miss -> replan -> accept) | P0 | 1.2 |  | 5.4 | |
-| 5.9 | Explain-back #2 (adaptation walkthrough for the user) | P0 | 0.5 |  | 5.3 | |
-| 6.1 | Copy & wording audit: no diagnosis, no guilt, no streaks | P0 | 0.5 |  | 5.5, 5.6 | |
-| 6.2 | Observed-stats service | P1 | 1.5 |  | 5.2 | |
 | 6.3 | Weekly review API + UI (suggestion accept/reject) | P1 | 3 |  | 6.2 | |
 | 6.4 | Stated-vs-observed insight on profile | P1 | 0.8 |  | 6.2, 3.7 | |
 | 6.5 | Two Recharts charts with accessible fallback | P1 | 1.5 |  | 6.2 | |
-| 6.6 | Study session screen + break prompt (conditional on P0 green) | P1 | 2 |  | 5.8, 1.3 | |
-| 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 |  | 5.8 | |
-| 7.3 | Playwright main journey | P0 | 2 |  | 5.8 | |
-| 7.4 | Accessibility pass | P0 | 1.5 |  | 5.5, 5.6 | |
-| 7.5 | Responsive pass (desktop + mobile) | P0 | 1 |  | 5.5, 5.6 | |
-| 7.6 | Pilot prep: consent form, script, pseudonymous IDs | P0 | 0.8 |  | 5.8 | |
 | 7.7 | Pilot: 3-5 classmates, think-aloud, notes (user recruits participants) (user+claude) | P0 | 3 |  | 7.6, 7.3 | Needs the user's classmates and their consent. |
-| 7.8 | Synthetic simulation harness (labelled synthetic) | P2 | 2.5 |  | 4.6, 5.3 | |
-| 8.1 | Final deploy + smoke test | P0 | 1.2 |  | 5.8 | |
 | 8.2 | README (run, tests, credits/licences), final AI_USAGE.md | P0 | 1.2 |  | 8.1 | |
-| 8.3 | Judge sandbox account + fake-data notice | P0 | 0.8 |  | 5.7 | |
 | 8.4 | Final demo script + rehearsals | P0 | 1.2 |  | 8.3 | |
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (8)
+## Ready (16)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -54,9 +36,17 @@ Generated: 2026-12-10T16:02:53.001Z
 | PRE-3 | Open abstracts for any warning-tagged evidence row before citing it (user) | P1 | 1.5 |  | - | |
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 | 1.2 | 2.4 | Dockerfile + SPA routing verified in container (18/18 journey, dev secret rejected); hosted URL still needs a hosting account |
-| 5.1 | Daily check-in API + UI (time, energy, focus) | P0 | 1.5 |  | 4.8 | |
-| 5.2 | Session log: done / actual minutes / reason / not logged | P0 | 2 |  | 4.8 | |
+| 6.2 | Observed-stats service | P1 | 1.5 |  | 5.2 | |
+| 6.6 | Study session screen + break prompt (conditional on P0 green) | P1 | 2 |  | 5.8, 1.3 | |
+| 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 |  | 5.8 | |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 |  | 2.3 | |
+| 7.3 | Playwright main journey | P0 | 2 |  | 5.8 | |
+| 7.4 | Accessibility pass | P0 | 1.5 |  | 5.5, 5.6 | |
+| 7.5 | Responsive pass (desktop + mobile) | P0 | 1 |  | 5.5, 5.6 | |
+| 7.6 | Pilot prep: consent form, script, pseudonymous IDs | P0 | 0.8 |  | 5.8 | |
+| 7.8 | Synthetic simulation harness (labelled synthetic) | P2 | 2.5 |  | 4.6, 5.3 | |
+| 8.1 | Final deploy + smoke test | P0 | 1.2 |  | 5.8 | |
+| 8.3 | Judge sandbox account + fake-data notice | P0 | 0.8 |  | 5.7 | |
 
 ## In Progress (0)
 
@@ -66,13 +56,14 @@ _empty_
 
 _empty_
 
-## In Review (1)
+## In Review (2)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
 | 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 | 0.2 | 4.7 | ENGINE_WALKTHROUGH.md written; owner explain-back pending |
+| 5.9 | Explain-back #2 (adaptation walkthrough for the user) | P0 | 0.5 | 0.2 | 5.3 | docs/ADAPTATION_WALKTHROUGH.md written; owner to read and restate reason->action |
 
-## Done (30)
+## Done (39)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -106,4 +97,13 @@ _empty_
 | 4.7 | Explanation generator (reason codes -> text) | P0 | 1.2 | 0.4 | 4.6 | Explainer: neutral English per reason code; banned-word check in property test. |
 | 4.8 | Plan API + persistence (plan_block versions) | P0 | 1.5 | 1 | 4.6, 3.5 | V3 plan_run/plan_block; PlanInputs (tz-aware), idempotent generate, stale flag, export; 5 integration tests |
 | 4.9 | Plan UI: week/day, load-vs-capacity, feasibility banner, protected time, Why here? | P0 | 3.5 | 1.2 | 4.8, 1.3 | Plan UI week/day, verdict+options, protected time, Why here, stale->update; smoke 13/13 |
+| 5.1 | Daily check-in API + UI (time, energy, focus) | P0 | 1.5 | 0.5 | 4.8 | PUT/GET /api/checkins/{day}; CheckInCard (3 optional taps). Tests: TrackingIntegrationTest |
+| 5.2 | Session log: done / actual minutes / reason / not logged | P0 | 2 | 0.7 | 4.8 | POST/DELETE /api/sessions; LogDialog; current-version-only logs. Tests: TrackingIntegrationTest |
+| 5.3 | Adaptation engine: reason->action, no-cram, lighter day, gap reset (+property tests) | P0 | 3 | 1.2 | 5.2, 4.6 | engine/Adaptation (rules + diff), PlanInputs mapping; AdaptationTest 206 |
+| 5.4 | Replan preview/accept API (+adaptation_event) | P0 | 1.5 | 0.7 | 5.3 | PROPOSED plan runs, apply (idempotent, 409 PREVIEW_OUTDATED), reject (not re-offered) |
+| 5.5 | Replan diff UI (moved/split/deferred + reasons; accept/reject) | P0 | 2.5 | 0.5 | 5.4, 1.3 | ReplanDialog (triggers, grouped before->after with reasons, welcome back) |
+| 5.6 | Today screen: capped list, split steps, 10-min first step, breaks, enough-for-today | P0 | 1.6 | 0.9 | 4.8, 5.2, 3.5 | GET /api/today + TodayPage; smoke-today 20/20 |
+| 5.7 | Demo seed + simulate-day (labelled demo data) | P0 | 1.5 | 0.6 | 5.4 | /api/demo seed + clock; DemoBar; DEMO_ENABLED off in prod by default |
+| 5.8 | Loop integration tests (plan -> miss -> replan -> accept) | P0 | 1.2 | 0.4 | 5.4 | AdaptLoopIntegrationTest (5) + TrackingIntegrationTest (7) + DemoIntegrationTest (3) |
+| 6.1 | Copy & wording audit: no diagnosis, no guilt, no streaks | P0 | 0.5 | 0.2 | 5.5, 5.6 | docs/COPY_AUDIT.md: word scan + screen review, pass; rerun before 8.4 |
 

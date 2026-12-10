@@ -23,7 +23,7 @@ public final class Explainer {
             case DUE_DATE -> {
                 long days = Long.parseLong(p.get("daysBefore"));
                 yield days == 0
-                        ? "Due today."
+                        ? "Due " + day(LocalDate.parse(p.get("due"))) + " — planned on the due day itself."
                         : "Due " + day(LocalDate.parse(p.get("due"))) + " — this leaves " + days + " day"
                                 + (days == 1 ? "" : "s") + " of margin.";
             }
@@ -50,6 +50,14 @@ public final class Explainer {
             case BREAK_BETWEEN_BLOCKS -> "A " + p.get("minutes") + "-minute break between blocks.";
             case OVER_CAPACITY -> "Doesn't fit before its due date within your limits.";
             case NO_ROOM_THIS_WEEK -> "No room left this week within your limits — it continues next week.";
+            case SHORTER_BLOCKS_AFTER_TOO_BIG -> "You said this felt too big, so it is planned in shorter blocks of up to "
+                    + duration(Integer.parseInt(p.get("minutes"))) + ".";
+            case STARTER_STEP -> "Starts with a " + p.get("minutes")
+                    + "-minute first step, to make getting going easier.";
+            case RESCHEDULED_AFTER_MISS -> "Placed again because an earlier block didn't happen — within your limits, "
+                    + "nothing doubled up.";
+            case NOT_LOGGED_RETURNED -> "Earlier blocks weren't logged, so their work is back in the plan.";
+            case TASK_FINISHED -> "Finished or removed, so it no longer needs time.";
         };
     }
 

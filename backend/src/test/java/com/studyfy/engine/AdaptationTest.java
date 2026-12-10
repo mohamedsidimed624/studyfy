@@ -1,0 +1,241 @@
+package com.studyfy.engine;
+
+import static com.studyfy.engine.EngineFixtures.MON;
+import static com.studyfy.engine.EngineFixtures.limits;
+import static com.studyfy.engine.EngineFixtures.task;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.studyfy.engine.Adaptation.Change;
+import com.studyfy.engine.Adaptation.ChangeKind;
+import com.studyfy.engine.Adaptation.MissReason;
+import com.studyfy.engine.Adaptation.Outcome;
+import com.studyfy.engine.Adaptation.PastBlock;
+import com.studyfy.engine.PlanModel.BlockKind;
+import com.studyfy.engine.PlanModel.DayLoad;
+import com.studyfy.engine.PlanModel.DayState;
+import com.studyfy.engine.PlanModel.EngineTask;
+import com.studyfy.engine.PlanModel.Limits;
+import com.studyfy.engine.PlanModel.PlanRequest;
+import com.studyfy.engine.PlanModel.PlanResult;
+import com.studyfy.engine.PlanModel.PlannedBlock;
+import com.studyfy.engine.PlanModel.ReasonCode;
+import com.studyfy.engine.PlanModel.TaskType;
+import com.studyfy.engine.PlanModel.Unscheduled;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+/** Reason-aware adaptation: reason → action rules, no-cram re-planning and explained diffs. */
+class AdaptationTest {
+    static final List<String> BANNED = List.of("fail", "missed", "lazy", "stress", "anxi", "burnout", "depress",
+            "streak", "should have", "behind", "guilt");
+
+    private static PlanResult plan(LocalDate start, Limits l, List<EngineTask> tasks, Map<LocalDate, DayState> states) {
+        return Scheduler.plan(new PlanRequest(start, 7, l, tasks, List.of(), states, 1.0, null));
+    }
+
+    private static List<PlannedBlock> from(PlanResult r, LocalDate day) {
+        return r.blocks().stream().filter(b -> !b.date().isBefore(day)).toList();
+    }
+
+    private static List<PlannedBlock> work(PlanResult r, long taskId) {
+        return r.blocks().stream().filter(b -> b.kind() == BlockKind.WORK && Long.valueOf(taskId).equals(b.taskId()))
+                .sorted((x, y) -> x.date().equals(y.date()) ? x.start().compareTo(y.start()) : x.date().compareTo(y.date()))
+                .toList();
+    }
+
+    @Test
+    void tooBigLeadsToShorterBlocksAndSaysWhy() {
+        List<EngineTask> tasks = List.of(task(1, TaskType.READING, MON.plusDays(5), 3, 200));
+        PlanResult before = plan(MON, limits(), tasks, Map.of());
+        assertThat(work(before, 1)).anyMatch(b -> b.minutes() > Adaptation.TOO_BIG_BLOCK);
+        List<PastBlock> past = List.of(new PastBlock(1, MON, 50, Outcome.MISSED, MissReason.TOO_BIG));
+
+        List<EngineTask> adjusted = Adaptation.adjust(tasks, past);
+        assertThat(adjusted.get(0).maxBlockMin()).isEqualTo(Adaptation.TOO_BIG_BLOCK);
+        assertThat(adjusted.get(0).rescheduled()).isTrue();
+        PlanResult after = plan(MON.plusDays(1), limits(), adjusted, Map.of());
+
+        assertThat(work(after, 1)).isNotEmpty().allSatisfy(b -> assertThat(b.minutes()).isLessThanOrEqualTo(25));
+        List<Change> changes = Adaptation.diff(from(before, MON.plusDays(1)), before.days(), after, Set.of(1L), past);
+        assertThat(changes).anySatisfy(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.SHORTER_BLOCKS);
+            assertThat(c.reasons()).extracting(r -> r.code())
+                    .contains(ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, ReasonCode.RESCHEDULED_AFTER_MISS);
+        });
+    }
+
+    @Test
+    void avoidedStartsWithATenMinuteFirstStepBeforeAnythingElse() {
+        List<EngineTask> tasks = List.of(task(1, TaskType.WRITING, MON.plusDays(6), 3, 150),
+                task(2, TaskType.READING, MON.plusDays(2), 4, 200));
+        PlanResult before = plan(MON, limits(), tasks, Map.of());
+        List<PastBlock> past = List.of(new PastBlock(1, MON, 50, Outcome.MISSED, MissReason.AVOIDED));
+        PlanResult after = plan(MON.plusDays(1), limits(), Adaptation.adjust(tasks, past), Map.of());
+
+        List<PlannedBlock> w = work(after, 1);
+        assertThat(w).isNotEmpty();
+        assertThat(w.get(0).minutes()).isEqualTo(FirstSteps.MINUTES);
+        assertThat(w.get(0).reasons()).extracting(r -> r.code()).contains(ReasonCode.STARTER_STEP);
+        assertThat(w.subList(1, w.size())).noneMatch(b -> b.reasons().stream().anyMatch(r -> r.code() == ReasonCode.STARTER_STEP));
+        assertThat(Adaptation.diff(from(before, MON.plusDays(1)), before.days(), after, Set.of(1L, 2L), past))
+                .anySatisfy(c -> assertThat(c.kind()).isEqualTo(ChangeKind.STARTER_ADDED));
+    }
+
+    @Test
+    void missedWorkIsNeverCrammedTheOverflowIsDeferredWithAReason() {
+        Limits tight = limits(600, 120); // 100 min a day
+        List<EngineTask> tasks = List.of(task(1, TaskType.WRITING, MON.plusDays(3), 4, 300),
+                task(2, TaskType.READING, MON.plusDays(3), 3, 100));
+        PlanResult before = plan(MON, tight, tasks, Map.of());
+        assertThat(before.unscheduled()).isEmpty();
+        // nothing on Monday happened: all of Monday's work is still to do
+        List<PastBlock> past = work(before, 1).stream().filter(b -> b.date().equals(MON))
+                .map(b -> new PastBlock(1, MON, b.minutes(), Outcome.MISSED, MissReason.UNEXPECTED)).toList();
+        PlanResult after = plan(MON.plusDays(1), tight, Adaptation.adjust(tasks, past), Map.of());
+
+        after.days().forEach(d -> assertThat(d.plannedMin()).isLessThanOrEqualTo(d.capacityMin()));
+        assertThat(after.unscheduled()).isNotEmpty();
+        List<Change> changes = Adaptation.diff(from(before, MON.plusDays(1)), before.days(), after, Set.of(1L, 2L), past);
+        assertThat(changes).anySatisfy(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.DEFERRED);
+            assertThat(c.reasons()).extracting(r -> r.code()).contains(ReasonCode.OVER_CAPACITY);
+        });
+    }
+
+    @Test
+    void lowEnergyTodayGivesALighterDay() {
+        List<EngineTask> tasks = List.of(task(1, TaskType.PROBLEM_SET, MON.plusDays(1), 4, 300));
+        PlanResult before = plan(MON, limits(), tasks, Map.of());
+        List<PastBlock> past = List.of(new PastBlock(1, MON, 50, Outcome.PARTIAL, MissReason.LOW_ENERGY));
+        Integer energy = Adaptation.energyToday(null, past, MON);
+        assertThat(energy).isEqualTo(1);
+        assertThat(Adaptation.energyToday(3, List.of(), MON)).isEqualTo(3);
+
+        PlanResult after = plan(MON, limits(), Adaptation.adjust(tasks, past), Map.of(MON, new DayState(null, energy, 0)));
+        DayLoad mon = after.days().get(0);
+        assertThat(mon.lowEnergy()).isTrue();
+        assertThat(mon.plannedMin()).isLessThan(before.days().get(0).plannedMin());
+        assertThat(Adaptation.diff(before.blocks(), before.days(), after, Set.of(1L), past))
+                .anySatisfy(c -> assertThat(c.kind()).isEqualTo(ChangeKind.LIGHTER_DAY));
+    }
+
+    @Test
+    void notLoggedIsNeutralNothingIsAssumed() {
+        List<EngineTask> tasks = List.of(task(1, TaskType.READING, MON.plusDays(4), 3, 120));
+        PlanResult before = plan(MON, limits(), tasks, Map.of());
+        List<PastBlock> past = List.of(new PastBlock(1, MON, 50, Outcome.NOT_LOGGED, null));
+        List<EngineTask> adjusted = Adaptation.adjust(tasks, past);
+        assertThat(adjusted).isEqualTo(tasks);
+
+        PlanResult after = plan(MON.plusDays(2), limits(), adjusted, Map.of());
+        List<Change> changes = Adaptation.diff(from(before, MON.plusDays(2)), before.days(), after, Set.of(1L), past);
+        assertThat(changes).isNotEmpty();
+        assertThat(changes).allSatisfy(c -> assertThat(c.reasons()).extracting(r -> r.code())
+                .contains(ReasonCode.NOT_LOGGED_RETURNED).doesNotContain(ReasonCode.RESCHEDULED_AFTER_MISS));
+    }
+
+    @Test
+    void finishedTasksAreRemovedAndAnUnchangedPlanHasNoChanges() {
+        List<EngineTask> tasks = List.of(task(1, TaskType.READING, MON.plusDays(4), 3, 120),
+                task(2, TaskType.WRITING, MON.plusDays(5), 3, 90));
+        PlanResult before = plan(MON, limits(), tasks, Map.of());
+        assertThat(Adaptation.diff(before.blocks(), before.days(), before, Set.of(1L, 2L), List.of())).isEmpty();
+
+        PlanResult after = plan(MON, limits(), List.of(tasks.get(0)), Map.of());
+        assertThat(Adaptation.diff(before.blocks(), before.days(), after, Set.of(1L), List.of()))
+                .anySatisfy(c -> {
+                    assertThat(c.kind()).isEqualTo(ChangeKind.REMOVED);
+                    assertThat(c.taskId()).isEqualTo(2L);
+                    assertThat(c.reasons()).extracting(r -> r.code()).containsExactly(ReasonCode.TASK_FINISHED);
+                });
+    }
+
+    static List<Long> seeds() {
+        List<Long> s = new ArrayList<>();
+        for (long i = 1; i <= 200; i++) s.add(i);
+        return s;
+    }
+
+    /** Random week → random outcomes on day one → adapted re-plan from day two: the guarantees still hold. */
+    @ParameterizedTest
+    @MethodSource("seeds")
+    void adaptationKeepsEveryGuarantee(long seed) {
+        PlanRequest req = SchedulerPropertyTest.randomRequest(seed);
+        PlanResult before = Scheduler.plan(req);
+        Random rnd = new Random(seed * 31);
+
+        List<PastBlock> past = new ArrayList<>();
+        Map<Long, Integer> done = new HashMap<>();
+        for (PlannedBlock b : before.blocks()) {
+            if (!b.date().equals(MON) || b.kind() != BlockKind.WORK) continue;
+            Outcome o = Outcome.values()[rnd.nextInt(4)];
+            MissReason r = o == Outcome.MISSED || o == Outcome.PARTIAL ? MissReason.values()[rnd.nextInt(5)] : null;
+            int actual = o == Outcome.DONE ? b.minutes() : o == Outcome.PARTIAL ? b.minutes() / 2 : 0;
+            done.merge(b.taskId(), actual, Integer::sum);
+            past.add(new PastBlock(b.taskId(), MON, b.minutes(), o, r));
+        }
+        List<EngineTask> tasks = req.tasks().stream().map(t -> new EngineTask(t.id(), t.title(), t.type(), t.due(),
+                t.importance(), t.estimateMin(), t.doneMin() + done.getOrDefault(t.id(), 0))).toList();
+        List<EngineTask> adjusted = Adaptation.adjust(tasks, past);
+        LocalDate next = MON.plusDays(1);
+        PlanResult after = Scheduler.plan(new PlanRequest(next, 7, req.limits(), adjusted, req.history(),
+                Map.of(), req.reliability(), null));
+        Set<Long> open = tasks.stream().map(EngineTask::id).collect(Collectors.toSet());
+        List<PlannedBlock> remaining = from(before, next);
+        List<Change> changes = Adaptation.diff(remaining, before.days(), after, open, past);
+
+        // no-cram: every day within its capacity and the daily maximum; nothing on rest days
+        after.days().forEach(d -> {
+            assertThat(d.plannedMin()).isLessThanOrEqualTo(d.capacityMin());
+            assertThat(d.capacityMin()).isLessThanOrEqualTo(req.limits().maxMinutesPerDay());
+            if (req.limits().restDays().contains(d.date().getDayOfWeek())) assertThat(d.plannedMin()).isZero();
+        });
+        // reason -> action rules are visible in the plan
+        Map<Long, MissReason> latest = new HashMap<>();
+        past.stream().filter(p -> p.reason() != null).forEach(p -> latest.put(p.taskId(), p.reason()));
+        latest.forEach((id, reason) -> {
+            List<PlannedBlock> w = work(after, id);
+            if (w.isEmpty()) return;
+            if (reason == MissReason.TOO_BIG) {
+                assertThat(w).allSatisfy(b -> assertThat(b.minutes()).isLessThanOrEqualTo(Adaptation.TOO_BIG_BLOCK));
+            }
+            if (reason == MissReason.AVOIDED) {
+                assertThat(w.get(0).reasons()).extracting(r -> r.code()).contains(ReasonCode.STARTER_STEP);
+            }
+        });
+        // every change explained, in neutral words
+        for (Change c : changes) {
+            assertThat(c.reasons()).isNotEmpty();
+            c.reasons().forEach(r -> {
+                String text = Explainer.text(r).toLowerCase(Locale.ROOT);
+                assertThat(text).isNotBlank();
+                assertThat(BANNED).noneMatch(text::contains);
+            });
+        }
+        // work that no longer fits is shown as deferred, never silently dropped
+        Map<Long, Unscheduled> u = new HashMap<>();
+        after.unscheduled().forEach(x -> u.put(x.taskId(), x));
+        Set<Long> deferred = new HashSet<>();
+        changes.stream().filter(c -> c.kind() == ChangeKind.DEFERRED).forEach(c -> deferred.add(c.taskId()));
+        for (long id : open) {
+            int bMin = remaining.stream().filter(b -> b.kind() != BlockKind.BREAK && Long.valueOf(id).equals(b.taskId()))
+                    .mapToInt(PlannedBlock::minutes).sum();
+            int aMin = after.blocks().stream().filter(b -> b.kind() != BlockKind.BREAK && Long.valueOf(id).equals(b.taskId()))
+                    .mapToInt(PlannedBlock::minutes).sum();
+            if (u.containsKey(id) && aMin < bMin) assertThat(deferred).contains(id);
+        }
+        // deterministic
+        assertThat(Adaptation.diff(remaining, before.days(), after, open, past)).isEqualTo(changes);
+    }
+}

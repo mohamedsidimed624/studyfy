@@ -3,8 +3,12 @@ import { Link } from 'react-router-dom';
 import { Banner, Button, Card, Chip, Dialog, EmptyState, LoadMeter, ProtectedBlock, Skeleton, TabsContent, TabsList, TabsRoot, cn } from '../components/ui';
 import { duration, hhmm, longDay, parseDate, shortDay, todayIso } from '../lib/format';
 import { DAY_SHORT, PREFERRED_TIME_LABEL } from '../lib/options';
+import { ReplanDialog } from '../features/ReplanDialog';
 import { useGeneratePlan, usePlan } from '../lib/queries';
 import type { DayLoad, Plan, PlanBlock } from '../lib/types';
+
+/** Logged blocks show what happened; "not logged" is neutral and shown as nothing. */
+const STATUS_TEXT: Record<PlanBlock['status'], string> = { PLANNED: '', NOT_LOGGED: '', DONE: 'done', PARTIAL: 'partly done', MISSED: "didn't happen" };
 
 const weekdayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
 const dayNumFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
@@ -24,6 +28,7 @@ export function PlanPage() {
   }, [envelope, generate]);
 
   const p = envelope?.plan ?? null;
+  const [replan, setReplan] = useState(false);
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,15 +52,16 @@ export function PlanPage() {
       )}
 
       {p && envelope?.stale && (
-        <Banner tone="info" role="status" title="Your tasks or limits changed since this plan was made">
+        <Banner tone="info" role="status" title="Something changed since this plan was made">
           <div className="flex flex-wrap items-center gap-3">
-            <span>Update it to include the changes. Nothing moves until you do.</span>
-            <Button size="sm" onClick={() => generate.mutate()} loading={generate.isPending}>Update plan</Button>
+            <span>See what an update would change. Nothing moves until you accept it.</span>
+            <Button size="sm" onClick={() => setReplan(true)}>See the update</Button>
           </div>
         </Banner>
       )}
 
       {p && <PlanBody plan={p} />}
+      <ReplanDialog open={replan} onOpenChange={setReplan} />
     </div>
   );
 }
@@ -210,9 +216,9 @@ function DayColumn({ day, blocks, plan, isToday, onWhy, onOpen }: {
             {study.map((b) => (
               <li key={b.id}>
                 <button type="button" onClick={() => onWhy(b)}
-                  className={cn('w-full rounded-md border px-2 py-1.5 text-left text-sm hover:bg-paper', b.kind === 'REVIEW' ? 'border-accent/30 bg-accent-soft' : 'border-line bg-paper/60')}
-                  aria-label={`${b.title}, ${hhmm(b.start)} to ${hhmm(b.end)}. Why here?`}>
-                  <span className="block text-xs text-muted">{hhmm(b.start)} · {duration(b.minutes)}{b.kind === 'REVIEW' ? ' · review' : ''}</span>
+                  className={cn('w-full rounded-md border px-2 py-1.5 text-left text-sm hover:bg-paper', b.status === 'DONE' ? 'border-sage/30 bg-sage-soft/50' : b.kind === 'REVIEW' ? 'border-accent/30 bg-accent-soft' : 'border-line bg-paper/60')}
+                  aria-label={`${b.title}, ${hhmm(b.start)} to ${hhmm(b.end)}${STATUS_TEXT[b.status] ? `, ${STATUS_TEXT[b.status]}` : ''}. Why here?`}>
+                  <span className="block text-xs text-muted">{hhmm(b.start)} · {duration(b.minutes)}{b.kind === 'REVIEW' ? ' · review' : ''}{STATUS_TEXT[b.status] ? ` · ${STATUS_TEXT[b.status]}` : ''}</span>
                   <span className="line-clamp-2 font-medium">{b.title}</span>
                 </button>
               </li>
@@ -263,7 +269,7 @@ function DayDetail({ plan, date, onDate, blocks, onWhy }: {
                 <span className="w-24 shrink-0 text-sm tabular-nums text-muted">{hhmm(b.start)}–{hhmm(b.end)}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{b.title}</p>
-                  <p className="text-sm text-muted">{duration(b.minutes)}{b.kind === 'REVIEW' ? ' · short spaced review' : ''}</p>
+                  <p className="text-sm text-muted">{duration(b.minutes)}{b.kind === 'REVIEW' ? ' · short spaced review' : ''}{STATUS_TEXT[b.status] ? ` · ${STATUS_TEXT[b.status]}` : ''}</p>
                   <p className="mt-1 text-sm">{b.reasons[0]?.text}</p>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => onWhy(b)}>Why here?</Button>

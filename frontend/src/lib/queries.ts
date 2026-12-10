@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
-import type { Goal, Plan, PlanEnvelope, Profile, ProfileUpdate, Task } from './types';
+import type {
+  CheckIn, CheckInInput, DemoAdvance, DemoStatus, Goal, LogInput, Plan, PlanEnvelope, Profile, ProfileUpdate, ReplanPreview, SessionResult, Task, TodayView,
+} from './types';
 
 export const keys = {
   profile: ['profile'] as const,
@@ -8,6 +10,7 @@ export const keys = {
   tasks: ['tasks'] as const,
   plan: ['plan'] as const,
   today: ['today'] as const,
+  demo: ['demo'] as const,
 };
 
 export function useProfile() {
@@ -58,5 +61,95 @@ export function useGeneratePlan() {
       qc.setQueryData<PlanEnvelope>(keys.plan, { plan, stale: false });
       qc.invalidateQueries({ queryKey: keys.today });
     },
+  });
+}
+
+// ---- Phase 5 -------------------------------------------------------------------------------------------------
+
+export function useToday() {
+  return useQuery({ queryKey: keys.today, queryFn: () => api<TodayView>('/api/today') });
+}
+
+/**
+ * Everything a log, check-in or replan can change. Returned as a promise so mutations stay pending until the
+ * screen shows fresh data (the student never acts on blocks from a replaced plan).
+ */
+function useInvalidateDay() {
+  const qc = useQueryClient();
+  return () => Promise.all([qc.invalidateQueries({ queryKey: keys.today }), qc.invalidateQueries({ queryKey: keys.plan })]);
+}
+
+export function useSaveCheckIn() {
+  const invalidate = useInvalidateDay();
+  return useMutation({
+    mutationFn: ({ day, input }: { day: string; input: CheckInInput }) =>
+      api<CheckIn>(`/api/checkins/${day}`, { method: 'PUT', body: input }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useLogSession() {
+  const invalidate = useInvalidateDay();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: LogInput) => api<SessionResult>('/api/sessions', { method: 'POST', body: input }),
+    onSuccess: async (r) => {
+      if (r.taskFinished) qc.invalidateQueries({ queryKey: keys.tasks });
+      await invalidate();
+    },
+  });
+}
+
+export function useUndoSession() {
+  const invalidate = useInvalidateDay();
+  return useMutation({
+    mutationFn: (blockId: number) => api<void>(`/api/sessions/${blockId}`, { method: 'DELETE' }),
+    onSuccess: invalidate,
+  });
+}
+
+export function usePreviewReplan() {
+  return useMutation({ mutationFn: () => api<ReplanPreview>('/api/adapt/preview', { method: 'POST' }) });
+}
+
+export function useApplyReplan() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (proposalId: number) => api<Plan>(`/api/adapt/${proposalId}/apply`, { method: 'POST' }),
+    onSuccess: async (plan) => {
+      qc.setQueryData<PlanEnvelope>(keys.plan, { plan, stale: false });
+      await Promise.all([qc.invalidateQueries({ queryKey: keys.plan }), qc.invalidateQueries({ queryKey: keys.today })]);
+    },
+  });
+}
+
+export function useRejectReplan() {
+  const invalidate = useInvalidateDay();
+  return useMutation({
+    mutationFn: (proposalId: number) => api<void>(`/api/adapt/${proposalId}/reject`, { method: 'POST' }),
+    onSuccess: invalidate,
+  });
+}
+
+// ---- Demo accounts (5.7) ---------------------------------------------------------------------------------------
+
+export function useDemo() {
+  return useQuery({ queryKey: keys.demo, queryFn: () => api<DemoStatus>('/api/demo'), staleTime: 60_000 });
+}
+
+/** Seeding or moving simulated time changes everything, so every cached query is refreshed. */
+export function useSeedDemo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<DemoStatus>('/api/demo/seed', { method: 'POST' }),
+    onSuccess: () => qc.invalidateQueries(),
+  });
+}
+
+export function useDemoClock() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (advance: DemoAdvance) => api<DemoStatus>('/api/demo/clock', { method: 'POST', body: { advance } }),
+    onSuccess: () => qc.invalidateQueries(),
   });
 }
