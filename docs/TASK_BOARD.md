@@ -5,16 +5,16 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T10:50:07.011Z
+Generated: 2026-12-10T11:06:22.637Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 5 / 54 |
-| P0 estimated hours done / total | 4.4 / 75.7 |
-| Actual hours logged | 3.4 |
-| Work in progress | 0 |
+| P0 build tasks done | 8 / 54 |
+| P0 estimated hours done / total | 7.4 / 75.7 |
+| Actual hours logged | 4.6 |
+| Work in progress | 3 (**over WIP limit**) |
 
-## Backlog (51)
+## Backlog (44)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -24,14 +24,7 @@ Generated: 2026-12-10T10:50:07.011Z
 | 1.5 | DESIGN_SYSTEM.md | P0 | 0.2 |  | 1.3 | |
 | 2.4 | Auth frontend: screens, token handling, route guard, API client | P0 | 1.5 |  | 2.3, 1.3 | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 |  | 2.4 | Needs a hosting account; fallback R10 (compose + video). |
-| 3.2 | Profile/assessment API + validation + consent flags (+tests) | P0 | 1 |  | 3.1 | |
 | 3.3 | Onboarding wizard (<=12 items, skippable, consent, fake-data notice) | P0 | 2.5 |  | 3.2, 1.3 | |
-| 3.4 | Goals CRUD API + UI ('What matters this term') (+tests) | P0 | 1.5 |  | 3.1, 1.3 | |
-| 3.5 | Tasks CRUD API + UI + split (estimate preserved) (+tests) | P0 | 2.5 |  | 3.4 | |
-| 3.6 | Authorization/ownership + validation integration tests | P0 | 1 |  | 3.5 | |
-| 3.7 | Profile page (self-reported vs observed tags) | P0 | 1 |  | 3.2 | |
-| 3.8 | Export + delete account (+cascade test) | P0 | 0.8 |  | 3.5 | |
-| 4.1 | Domain model + engine interfaces (pure Java) | P0 | 0.7 |  | 3.1 | |
 | 4.2 | Estimate calibration (shrinkage, clamp) (+tests) | P0 | 1 |  | 4.1 | |
 | 4.3 | Capacity model: hours, energy, rest, hard caps (+property tests) | P0 | 1.2 |  | 4.1 | |
 | 4.4 | Priority: critical ratio x importance (+tests) | P0 | 0.8 |  | 4.1 | |
@@ -70,7 +63,7 @@ Generated: 2026-12-10T10:50:07.011Z
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (8)
+## Ready (9)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -80,12 +73,17 @@ Generated: 2026-12-10T10:50:07.011Z
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
 | 1.1 | Three distinct HTML mockups of Today + Plan | P0 | 1.5 |  | 0.2 | |
 | 2.6 | ARCHITECTURE / API_SPEC / DATABASE_SCHEMA kept in sync; AI_USAGE draft | P0 | 0.7 |  | 2.3 | |
-| 3.1 | Flyway V2: student_profile, goal, task (+parent_task_id); flat entities | P0 | 1 |  | 2.2 | |
+| 3.7 | Profile page (self-reported vs observed tags) | P0 | 1 |  | 3.2 | |
+| 4.1 | Domain model + engine interfaces (pure Java) | P0 | 0.7 |  | 3.1 | |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 |  | 2.3 | |
 
-## In Progress (0)
+## In Progress (3)
 
-_empty_
+| ID | Task | Pri | Est h | Actual h | Depends on | Notes |
+|---|---|---|---|---|---|---|
+| 3.4 | Goals CRUD API + UI ('What matters this term') (+tests) | P0 | 1.5 |  | 3.1, 1.3 | API + tests done (CRUD, validation, ownership). UI pending component kit. |
+| 3.5 | Tasks CRUD API + UI + split (estimate preserved) (+tests) | P0 | 2.5 |  | 3.4 | API + split (estimate preserved, 200-run property test) done. UI pending. |
+| 3.8 | Export + delete account (+cascade test) | P0 | 0.8 |  | 3.5 | Export + delete API done; cascade verified in DB. UI button pending (profile page). |
 
 ## Blocked (0)
 
@@ -95,7 +93,7 @@ _empty_
 
 _empty_
 
-## Done (6)
+## Done (9)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -105,4 +103,7 @@ _empty_
 | 2.1 | Scaffold: Spring Boot (Maven), Vite+TS+Tailwind, .env.example | P0 | 0.8 | 0.8 | 0.2 | Spring Boot 4.0.10 (wrapper) + Vite 7/React 18/TS 5.9/Tailwind 4 scaffold; both build. Memory blocker resolved by owner. |
 | 2.2 | Compose Postgres + Flyway V1 (app_user) | P0 | 0.8 | 0.4 | 2.1 | Compose Postgres 16 on 5433; Flyway V1 app_user applied (dev + test DBs). |
 | 2.3 | Auth backend: register/login/me, BCrypt, JWT, validation, error shape (+tests) | P0 | 1.5 | 1 | 2.2 | register/login/me, BCrypt, HS256 JWT, uniform errors, CORS; 7 integration tests + live smoke OK. |
+| 3.1 | Flyway V2: student_profile, goal, task (+parent_task_id); flat entities | P0 | 1 | 0.4 | 2.2 | V2: student_profile, goal, task (+parent_task_id), INTEGER cols for Hibernate validate. |
+| 3.2 | Profile/assessment API + validation + consent flags (+tests) | P0 | 1 | 0.5 | 3.1 | PATCH/GET /api/profile, partial saves, consent timestamp, rest/study day conflict, tz validation; 3 tests. |
+| 3.6 | Authorization/ownership + validation integration tests | P0 | 1 | 0.3 | 3.5 | Ownership: B cannot read/modify/split/link A's data (404). |
 

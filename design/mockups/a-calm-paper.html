@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studyfy mockup A — Calm Paper</title><style>/* Direction A — Calm Paper: warm paper, ink navy, sage for protected time, serif headings */
+:root{--bg:#F7F4EE;--surface:#FFFDF9;--ink:#1F2A37;--muted:#5B6472;--line:#E4DED3;--sage:#3F6F55;--sage-soft:#E3EEE6;--amber:#8A5A12;--amber-soft:#F6EAD3;--accent:#2E5E8C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:.1em 0 .4em}
+h1{font-size:34px}h2{font-size:24px}
+.topbar{display:flex;align-items:center;gap:32px;padding:18px 40px;border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{font-family:Georgia,serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.logo{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--sage) 0 70%,var(--sage-soft) 70%)}
+nav{display:flex;gap:22px}nav a{color:var(--muted);text-decoration:none;padding:6px 0}nav a.active{color:var(--ink);border-bottom:2px solid var(--ink)}
+.demo-tag{margin-left:auto;font-size:12px;color:var(--amber);background:var(--amber-soft);padding:4px 10px;border-radius:99px}
+.layout{display:grid;grid-template-columns:420px 1fr;gap:40px;padding:32px 40px;max-width:1400px}
+.eyebrow{text-transform:uppercase;font-size:12px;letter-spacing:.08em;color:var(--muted);margin:0}
+.muted{color:var(--muted)}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 12px;margin:0 6px 6px 0;font-size:13px}
+.proposal{background:var(--sage-soft);border-radius:10px;padding:10px 14px;font-size:14px}.proposal a{color:var(--sage);font-weight:600}
+.capacity{margin:18px 0}.cap-row{display:flex;gap:8px;align-items:baseline}
+.meter,.dmeter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.meter .fill,.dmeter span{display:block;height:100%;background:var(--sage);border-radius:99px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px}
+.step-main{display:flex;gap:12px}.check{width:22px;height:22px;border:1.5px solid var(--muted);border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px}
+.done{opacity:.7}.done .check{background:var(--sage);border-color:var(--sage);color:#fff}.done .title{text-decoration:line-through}
+.title{margin:0;font-weight:600}.meta{margin:2px 0 0;color:var(--muted);font-size:13px}
+.first{margin:8px 0 0;font-size:13px;background:var(--amber-soft);color:var(--amber);padding:6px 10px;border-radius:8px}
+.substeps{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.why{align-self:flex-start;border:1px solid var(--line);background:transparent;border-radius:99px;padding:4px 10px;font-size:12px;color:var(--accent);cursor:pointer}
+.break{font-size:13px;color:var(--sage);padding:2px 16px;border-left:3px dotted var(--sage);margin-left:26px}
+.enough{margin-top:18px;background:var(--sage-soft);border-radius:14px;padding:16px 18px}.enough p{margin:0}.enough-title{font-family:Georgia,serif;font-size:19px;color:var(--sage);margin-bottom:4px!important}
+.whybox{margin-top:14px;border:1px dashed var(--accent);border-radius:12px;padding:12px 16px;font-size:13px}.why-title{margin:0;font-weight:700;color:var(--accent)}.whybox ul{margin:6px 0 0;padding-left:18px}
+.plan-head{display:flex;align-items:baseline;gap:14px}
+.verdict{border-radius:12px;padding:12px 16px;margin-bottom:18px}.verdict p{margin:0}.tight{background:var(--amber-soft);color:#5E3D0A}.options{font-size:13px;margin-top:4px!important}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:300px}
+.today-col{outline:2px solid var(--ink)}
+.dname{margin:0;font-weight:700}.dload{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.block{background:#EEF2F6;border-radius:8px;padding:8px;font-size:13px;margin-bottom:8px}.block.review{background:#EAF1EC}.block.moved{border:1px dashed var(--accent);background:transparent}.block em{font-style:normal;font-size:11px;color:var(--accent);display:block}
+.protected{background:repeating-linear-gradient(135deg,var(--sage-soft) 0 8px,var(--surface) 8px 16px)}
+.pnote{font-size:12px;color:var(--sage);font-weight:600;margin:4px 0 10px}
+@media (max-width:900px){.layout{grid-template-columns:1fr;padding:20px}.week{grid-template-columns:1fr 1fr}.topbar{flex-wrap:wrap;gap:12px;padding:14px 20px}}
+</style></head><body><header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true"></span>Studyfy</div>
+  <nav aria-label="Main"><a class="active" href="#">Today</a><a href="#">Plan</a><a href="#">What matters</a><a href="#">Profile</a></nav>
+  <div class="demo-tag">Demo data</div>
+</header>
+<main class="layout">
+  <section class="today" aria-labelledby="today-h">
+    <p class="eyebrow">Wednesday 16 December</p>
+    <h1 id="today-h">Today</h1>
+    <div class="checkin">
+      <span class="chip">Energy: low</span><span class="chip">Time: 2 h 20 m</span><span class="chip">Focus: okay</span>
+      <p class="proposal">Lighter day proposed: 1 block moved to Friday. <a href="#">Review change</a></p>
+    </div>
+    <div class="capacity" aria-label="Today's load">
+      <div class="cap-row"><span>Planned</span><strong>2 h 10 m</strong><span class="muted">of 2 h 20 m capacity</span></div>
+      <div class="meter"><span class="fill" style="width:93%"></span></div>
+    </div>
+    <ol class="steps">
+      <li class="step done"><div class="step-main"><span class="check" aria-hidden="true">✓</span><div><p class="title">Review flashcards — Biology</p><p class="meta">20 min · spaced review</p></div></div></li>
+      <li class="step hard"><div class="step-main"><span class="check" aria-hidden="true"></span><div><p class="title">Statistics problem set 5</p><p class="meta">50 min · due Fri</p><p class="first">First step (10 min): attempt problem 1 only.</p></div></div><button class="why">Why here?</button></li>
+      <li class="break"><span>Break · 10 min</span></li>
+      <li class="step"><div class="step-main"><span class="check" aria-hidden="true"></span><div><p class="title">Read chapter 4 — Psychology</p><p class="meta">45 min · split into 3 steps</p><p class="substeps">Skim headings · Read 4.1–4.2 · Note 3 questions</p></div></div><button class="why">Why here?</button></li>
+    </ol>
+    <aside class="enough" role="status"><p class="enough-title">You've done enough for today.</p><p>When you reach 90% of today's plan, extras stay optional. Rest is part of the plan.</p></aside>
+    <div class="whybox" role="note"><p class="why-title">Why here?</p><ul><li>Due Friday — this keeps it on track without a late push.</li><li>Your best focus is in the morning.</li><li>Fits under your 3 h daily limit.</li></ul></div>
+  </section>
+  <section class="plan" aria-labelledby="plan-h">
+    <div class="plan-head"><h2 id="plan-h">This week</h2><p class="muted">14–20 Dec</p></div>
+    <div class="verdict tight"><p><strong>Tight:</strong> 13 h 30 m planned, 15 h available before Friday's deadline.</p><p class="options">Options: move "Lab report draft" to next week · shorten reading blocks to 30 min</p></div>
+    <div class="week">
+      <div class="day"><p class="dname">Mon</p><div class="dmeter"><span style="width:83%"></span></div><p class="dload">2 h 30 of 3 h</p><div class="block">Stats lecture review</div><div class="block">Essay outline</div></div>
+      <div class="day"><p class="dname">Tue</p><div class="dmeter"><span style="width:67%"></span></div><p class="dload">2 h of 3 h</p><div class="block">Lab report draft</div><div class="block review">Bio flashcards</div></div>
+      <div class="day today-col"><p class="dname">Wed</p><div class="dmeter"><span style="width:93%"></span></div><p class="dload">2 h 10 of 2 h 20</p><div class="block review">Bio flashcards</div><div class="block">Stats set 5</div><div class="block">Psych ch. 4</div></div>
+      <div class="day"><p class="dname">Thu</p><div class="dmeter"><span style="width:100%"></span></div><p class="dload">3 h of 3 h</p><div class="block">Stats set 5 (cont.)</div><div class="block">Essay draft</div></div>
+      <div class="day"><p class="dname">Fri</p><div class="dmeter"><span style="width:50%"></span></div><p class="dload">1 h 30 of 3 h</p><div class="block moved">Psych ch. 4 recap <em>moved</em></div></div>
+      <div class="day protected"><p class="dname">Sat</p><p class="pnote">Evening protected</p><div class="block">Essay polish</div></div>
+      <div class="day protected rest"><p class="dname">Sun</p><p class="pnote">Rest day — protected</p></div>
+    </div>
+  </section>
+</main>
+</body></html>
