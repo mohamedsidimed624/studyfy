@@ -61,9 +61,30 @@ class SchedulerScenarioTest {
         assertThat(r.unscheduled()).isNotEmpty();
         assertThat(r.unscheduled()).allMatch(u -> u.reason() == ReasonCode.OVER_CAPACITY);
         r.days().forEach(d -> assertThat(d.plannedMin()).isLessThanOrEqualTo(d.capacityMin()));
-        // deferral starts with the least important task (here both are needed to cover the shortfall)
-        assertThat(r.feasibility().options().get(0).taskIds()).startsWith(2L);
-        assertThat(r.feasibility().options().get(0).minutesFreed()).isGreaterThanOrEqualTo(300);
+        // deferral offers only the lower-priority task, never the most important one
+        var defer = r.feasibility().options().get(0);
+        assertThat(defer.type()).isEqualTo(OptionType.DEFER_LOWER_IMPORTANCE);
+        assertThat(defer.taskIds()).containsExactly(2L);
+        assertThat(defer.minutesFreed()).isEqualTo(200);
+        assertThat(defer.text()).contains("2/5").doesNotContain("least important");
+    }
+
+    @Test
+    void aLoneOrEquallyImportantCrunchIsNeverOfferedAsADeferral() {
+        var l = limits(600, 120);
+        var lone = Scheduler.plan(request(l, List.of(task(1, TaskType.EXAM_PREP, MON.plusDays(1), 5, 600))));
+        assertThat(lone.feasibility().verdict()).isEqualTo(Verdict.OVERCOMMITTED);
+        assertThat(lone.feasibility().options()).extracting(o -> o.type())
+                .doesNotContain(OptionType.DEFER_LOWER_IMPORTANCE)
+                .contains(OptionType.REDUCE_SCOPE, OptionType.ASK_FOR_EXTENSION);
+
+        var equal = Scheduler.plan(request(l, List.of(
+                task(1, TaskType.WRITING, MON.plusDays(1), 3, 300),
+                task(2, TaskType.READING, MON.plusDays(1), 3, 300))));
+        assertThat(equal.feasibility().verdict()).isEqualTo(Verdict.OVERCOMMITTED);
+        assertThat(equal.feasibility().options()).extracting(o -> o.type())
+                .doesNotContain(OptionType.DEFER_LOWER_IMPORTANCE);
+        assertThat(equal.feasibility().options()).hasSizeGreaterThanOrEqualTo(2);
     }
 
     @Test
@@ -226,5 +247,16 @@ class SchedulerScenarioTest {
         assertThat(r.blocks()).isEmpty();
         assertThat(r.feasibility().verdict()).isEqualTo(Verdict.ON_TRACK);
         assertThat(r.days()).hasSize(7);
+    }
+
+    @Test
+    void workIsCutIntoEvenPiecesWithoutSlivers() {
+        assertThat(Scheduler.balanced(60, 50)).isEqualTo(30);
+        assertThat(Scheduler.balanced(120, 50)).isEqualTo(40);
+        assertThat(Scheduler.balanced(45, 50)).isEqualTo(45);
+        assertThat(Scheduler.balanced(95, 45)).isEqualTo(35);
+        var r = Scheduler.plan(request(limits(), List.of(task(1, TaskType.READING, MON.plusDays(4), 3, 60))));
+        assertThat(r.blocks()).filteredOn(b -> b.kind() != BlockKind.BREAK)
+                .allSatisfy(b -> assertThat(b.minutes()).isGreaterThanOrEqualTo(Scheduler.MIN_CHUNK));
     }
 }

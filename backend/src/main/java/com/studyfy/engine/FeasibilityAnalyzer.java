@@ -100,23 +100,29 @@ public final class FeasibilityAnalyzer {
         List<Option> out = new ArrayList<>();
         String by = Explainer.day(worst.due());
 
-        // 1. defer the least important work in the crunch
+        // 1. defer lower-priority work in the crunch. Only work that matters less than the most important task in
+        //    this stretch is offered: deferring the top-priority work (or a lone task) would be an extension, not a
+        //    trade-off, and option 4 covers that.
         group.sort(Comparator.comparingInt((Work w) -> w.task().importance())
                 .thenComparingDouble(Work::score).thenComparingLong(w -> w.task().id()));
+        int top = group.stream().mapToInt(w -> w.task().importance()).max().orElse(0);
         int freed = 0;
-        List<Long> deferIds = new ArrayList<>();
-        List<String> deferTitles = new ArrayList<>();
+        List<Work> deferred = new ArrayList<>();
         for (Work w : group) {
-            if (freed >= need) break;
+            if (freed >= need || w.task().importance() >= top) break;
             freed += w.share();
-            deferIds.add(w.task().id());
-            deferTitles.add(w.task().title());
+            deferred.add(w);
         }
-        if (!deferIds.isEmpty()) {
-            String what = "“" + deferTitles.get(0) + "”" + (deferTitles.size() > 1 ? " and " + (deferTitles.size() - 1) + " more" : "");
-            out.add(new Option(OptionType.DEFER_LOWER_IMPORTANCE,
-                    "Move " + what + " to after " + by + " (the least important work in this stretch).",
-                    List.copyOf(deferIds), freed));
+        if (!deferred.isEmpty()) {
+            Work first = deferred.get(0);
+            int more = deferred.size() - 1;
+            String text = more == 0
+                    ? "Move “" + first.task().title() + "” to after " + by + " — it matters less to you ("
+                            + first.task().importance() + "/5) than the rest of this stretch."
+                    : "Move “" + first.task().title() + "” and " + more + " more lower-priority task" + (more == 1 ? "" : "s")
+                            + " to after " + by + " — they matter less to you than the rest of this stretch.";
+            out.add(new Option(OptionType.DEFER_LOWER_IMPORTANCE, text,
+                    deferred.stream().map(w -> w.task().id()).toList(), freed));
         }
 
         // 2. reduce scope of the largest piece

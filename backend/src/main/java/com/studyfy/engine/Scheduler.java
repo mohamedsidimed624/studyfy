@@ -144,7 +144,11 @@ public final class Scheduler {
                         }
                     }
                     if (best < 0) break;
-                    int chunk = Calibration.roundDown(Math.min(remaining, Math.min(session, cap[best] - planned[best])));
+                    int chunk = Calibration.roundDown(Math.min(remaining, Math.min(balanced(remaining, session),
+                            cap[best] - planned[best])));
+                    // never leave a sliver: keep at least MIN_CHUNK for a later block when this one can spare it
+                    int rest = remaining - chunk;
+                    if (rest > 0 && rest < MIN_CHUNK && chunk - (MIN_CHUNK - rest) >= MIN_CHUNK) chunk -= MIN_CHUNK - rest;
                     if (chunk < GRAIN) break;
                     boolean lighter = best > firstFreeDay(cap, planned, last, minChunk, best);
                     perDay.get(best).add(new Chunk(w, chunk, lighter, false));
@@ -279,6 +283,12 @@ public final class Scheduler {
             case AFTERNOON -> LocalTime.of(14, 0);
             case EVENING -> LocalTime.of(18, 0);
         };
+    }
+
+    /** Even pieces no longer than a session: 60 min with 50-min sessions is 30 + 30, not 50 + 10. */
+    static int balanced(int remaining, int session) {
+        int pieces = Math.max(1, (remaining + session - 1) / session);
+        return Math.min(session, Calibration.roundUp((int) Math.ceil(remaining / (double) pieces)));
     }
 
     private static LocalTime roundUpTime(LocalTime t) {

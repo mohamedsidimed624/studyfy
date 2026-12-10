@@ -3,6 +3,7 @@ package com.studyfy.plan;
 import com.studyfy.auth.CurrentUser;
 import com.studyfy.plan.PlanDtos.PlanEnvelope;
 import com.studyfy.plan.PlanDtos.PlanView;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,6 +29,14 @@ public class PlanController {
     /** Make (or refresh) the plan. Returns the existing version unchanged when nothing relevant has changed. */
     @PostMapping("/generate")
     public PlanView generate() {
-        return service.generate(currentUser.id());
+        long userId = currentUser.id();
+        try {
+            return service.generate(userId);
+        } catch (DataIntegrityViolationException concurrent) {
+            // Two requests raced for the same version: the other one saved it, so return that plan.
+            PlanView saved = service.current(userId).plan();
+            if (saved == null) throw concurrent;
+            return saved;
+        }
     }
 }

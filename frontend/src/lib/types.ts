@@ -73,3 +73,51 @@ export const TASK_TYPE_LABEL: Record<TaskType, string> = {
   REVIEW: 'Review',
   OTHER: 'Other',
 };
+
+// ---- Plan (GET /api/plan, POST /api/plan/generate) ----
+export type Verdict = 'ON_TRACK' | 'TIGHT' | 'OVERCOMMITTED';
+export type BlockKind = 'WORK' | 'REVIEW' | 'BREAK';
+export type DayStatus = 'STUDY' | 'REST_DAY' | 'NOT_A_STUDY_DAY' | 'NO_TIME_TODAY';
+export interface PlanReason { code: string; text: string }
+export interface PlanBlock {
+  id: number;
+  taskId: number | null;
+  title: string;
+  date: string;
+  start: string;
+  end: string;
+  minutes: number;
+  kind: BlockKind;
+  status: 'PLANNED' | 'DONE' | 'PARTIAL' | 'MISSED' | 'NOT_LOGGED';
+  reasons: PlanReason[];
+}
+export interface DayLoad { date: string; capacityMin: number; plannedMin: number; status: DayStatus; lowEnergy: boolean }
+export interface DeadlineCheck { due: string; requiredMin: number; availableMin: number; taskIds: number[]; verdict: Verdict }
+export interface PlanOption { type: string; text: string; taskIds: number[]; minutesFreed: number }
+export interface UnscheduledItem { taskId: number; title: string; minutes: number; reason: string; text: string }
+export interface PlanLimits {
+  studyDays: DayOfWeek[];
+  restDays: DayOfWeek[];
+  weeklyMinutes: number;
+  maxMinutesPerDay: number;
+  sessionLengthMin: number;
+  preferredWindow: PreferredTime;
+  noStudyAfter: string | null;
+}
+export interface Plan {
+  version: number;
+  generatedAt: string;
+  startDate: string;
+  horizonDays: number;
+  verdict: Verdict;
+  requiredMin: number;
+  availableMin: number;
+  checks: DeadlineCheck[];
+  options: PlanOption[];
+  days: DayLoad[];
+  blocks: PlanBlock[];
+  unscheduled: UnscheduledItem[];
+  ratios: Partial<Record<TaskType, number>>;
+  limits: PlanLimits;
+}
+export interface PlanEnvelope { plan: Plan | null; stale: boolean }

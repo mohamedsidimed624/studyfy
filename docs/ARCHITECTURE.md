@@ -18,30 +18,34 @@ backend/            Spring Boot app (com.studyfy.*)
 frontend/           Vite + React + TS app
 docs/               Specs, plan, board, phase reports
 scripts/            Small dev scripts (board generator, etc.)
-docker-compose.yml  Postgres for dev/test
+Dockerfile          Production image: Node build → Maven package (SPA inside the jar) → JRE, non-root
+docker-compose.yml  Postgres for dev/test; `--profile full` adds the app container (offline/judge fallback)
+design/             Mockups and screenshots used as visual evidence
 ```
 
-## 3. Backend packages (planned)
+## 3. Backend packages (✅ = exists)
 ```
 com.studyfy
-  common/    error shape, config, clock, validation helpers
-  auth/      register / login / me, JWT, security config
-  profile/   student profile + assessment + consent
-  goal/      goals
-  task/      tasks + split
-  plan/      plan generation/persistence endpoints (calls engine)
-  checkin/   daily check-ins
-  session/   session logs
-  adapt/     replan preview/apply endpoints (calls engine)
-  engine/    PURE JAVA — no Spring imports. Deterministic.
-    calibration/ capacity/ priority/ feasibility/ scheduler/ explain/ adapt/
+  common/    ✅ error shape + handler, health, injected Clock, SpaConfig (serves the built SPA)
+  auth/      ✅ register / login / me, JWT, security config, CurrentUser
+  profile/   ✅ student profile + assessment + consent
+  goal/      ✅ goals
+  task/      ✅ tasks + split
+  account/   ✅ export (modules contribute via AccountExportExtras) + delete
+  plan/      ✅ PlanInputs (stored data → engine request, in the student's time zone), PlanService (versions,
+             idempotent generate, stale flag), PlanController, PlanExport
+  checkin/   daily check-ins (Phase 5)
+  session/   session logs (Phase 5)
+  adapt/     replan preview/apply endpoints (Phase 5)
+  engine/    ✅ PURE JAVA — no Spring imports. Deterministic. One flat package:
+             PlanModel, Calibration, CapacityModel, Priority, FeasibilityAnalyzer, Scheduler, Explainer, FirstSteps
 ```
-Engine rules: no framework imports, no `LocalDate.now()` (the date/clock is an input), no randomness, no I/O. This makes it property-testable and explainable.
+Engine rules: no framework imports, no `LocalDate.now()` (the date/clock is an input), no randomness, no I/O. This makes it property-testable and explainable. A step-by-step explanation is in [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md).
 
 ## 4. Data flow (core loop)
 ```
 Profile + Goals + Tasks + history ─▶ [Feasibility] ─▶ verdict + options
-                                  └▶ [Scheduler] ─▶ plan_block rows (+ reason codes)
+                                  └▶ [Scheduler] ─▶ plan_run (version, input hash, summary) + plan_block rows (+ reason codes)
 Check-in (energy/time) ─▶ today's capacity
 Session log (done/actual/reason) ─▶ calibration inputs, observed stats
 Miss/change ─▶ [Adaptation] ─▶ replan PREVIEW (moved/split/deferred + reasons)
@@ -58,6 +62,9 @@ Miss/change ─▶ [Adaptation] ─▶ replan PREVIEW (moved/split/deferred + re
 | D5 | Clock/date injected into engine and services | Determinism; makes "simulate-day" demo possible |
 | D6 | JWT in memory/localStorage with short expiry (24 h), no refresh tokens | Minimal scope; risk noted in the security section |
 | D7 | Demo data is labelled and separate from real accounts | Consent and honesty rules |
+| D8 | A plan version stores its own summary (verdict, options, day loads, limits used) and a fingerprint of its inputs | A stored plan is shown exactly as generated; generation is idempotent; the UI can say "your tasks changed — update plan" instead of silently replanning |
+| D9 | The first plan is generated automatically; replacing an existing plan always needs the student's click | Nothing in an existing plan moves without the student asking (same principle as D3) |
+| D10 | The SPA is served from the Spring jar by a resource resolver (real files first, 404 for missing files, `index.html` for client routes) | One container to deploy; a controller-based fallback swallowed `/assets/*.js` in the container test |
 
 ## 6. Security and privacy (baseline)
 BCrypt hashing · validation on every input (Bean Validation) · uniform error shape (no stack traces) · ownership checks on every resource (user A cannot read or modify B) · CORS limited to the known origin · no secrets in repo (`.env.example` only) · no personal data in logs · export + delete account · fake-data notice on the hosted demo.
@@ -66,3 +73,5 @@ BCrypt hashing · validation on every input (Bean Validation) · uniform error s
 - Local PostgreSQL 18 service already runs on the dev machine (5432): **never use it for this project**; Compose maps its own Postgres to 5433.
 - Docker Desktop must be running for Compose and integration tests.
 - No global Maven: use `./mvnw` from the generated wrapper.
+- On a memory-constrained machine, run one JVM at a time with capped heaps, e.g. `MAVEN_OPTS="-Xmx256m" ./mvnw test -DargLine="-Xmx400m"` and `java -Xmx320m -jar target/studyfy-0.0.1-SNAPSHOT.jar`.
+- Browser checks: `node frontend/scripts/smoke-phase3.mjs <dir>` and `node frontend/scripts/smoke-plan.mjs <dir>` against running servers; `BASE_URL=http://localhost:8081` targets the production container.

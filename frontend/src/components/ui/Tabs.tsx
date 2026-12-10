@@ -6,7 +6,7 @@ export const TabsContent = RT.Content;
 
 export function TabsList({ label, tabs }: { label: string; tabs: { value: string; label: ReactNode }[] }) {
   return (
-    <RT.List aria-label={label} className="inline-flex gap-1 rounded-full border border-line bg-surface p-1">
+    <RT.List aria-label={label} className="inline-flex w-fit gap-1 rounded-full border border-line bg-surface p-1">
       {tabs.map((t) => (
         <RT.Trigger
           key={t.value}

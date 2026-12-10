@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
-import type { Goal, Profile, ProfileUpdate, Task } from './types';
+import type { Goal, Plan, PlanEnvelope, Profile, ProfileUpdate, Task } from './types';
 
 export const keys = {
   profile: ['profile'] as const,
@@ -43,4 +43,20 @@ export function useInvalidateWork() {
     qc.invalidateQueries({ queryKey: keys.plan });
     qc.invalidateQueries({ queryKey: keys.today });
   };
+}
+
+export function usePlan() {
+  return useQuery({ queryKey: keys.plan, queryFn: () => api<PlanEnvelope>('/api/plan') });
+}
+
+/** Makes or refreshes the plan. The server returns the same version when nothing relevant changed. */
+export function useGeneratePlan() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<Plan>('/api/plan/generate', { method: 'POST' }),
+    onSuccess: (plan) => {
+      qc.setQueryData<PlanEnvelope>(keys.plan, { plan, stale: false });
+      qc.invalidateQueries({ queryKey: keys.today });
+    },
+  });
 }

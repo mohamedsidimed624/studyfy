@@ -5,13 +5,13 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T14:29:48.989Z
+Generated: 2026-12-10T16:02:53.001Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 27 / 54 |
-| P0 estimated hours done / total | 33.8 / 75.7 |
-| Actual hours logged | 16.3 |
+| P0 build tasks done | 29 / 54 |
+| P0 estimated hours done / total | 38.0 / 75.7 |
+| Actual hours logged | 18.1 |
 | Work in progress | 0 |
 
 ## Backlog (26)
@@ -45,7 +45,7 @@ Generated: 2026-12-10T14:29:48.989Z
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (11)
+## Ready (8)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -54,9 +54,6 @@ Generated: 2026-12-10T14:29:48.989Z
 | PRE-3 | Open abstracts for any warning-tagged evidence row before citing it (user) | P1 | 1.5 |  | - | |
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 | 1.2 | 2.4 | Dockerfile + SPA routing verified in container (18/18 journey, dev secret rejected); hosted URL still needs a hosting account |
-| 2.6 | ARCHITECTURE / API_SPEC / DATABASE_SCHEMA kept in sync; AI_USAGE draft | P0 | 0.7 |  | 2.3 | |
-| 4.9 | Plan UI: week/day, load-vs-capacity, feasibility banner, protected time, Why here? | P0 | 3.5 |  | 4.8, 1.3 | |
-| 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 |  | 4.7 | |
 | 5.1 | Daily check-in API + UI (time, energy, focus) | P0 | 1.5 |  | 4.8 | |
 | 5.2 | Session log: done / actual minutes / reason / not logged | P0 | 2 |  | 4.8 | |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 |  | 2.3 | |
@@ -69,11 +66,13 @@ _empty_
 
 _empty_
 
-## In Review (0)
+## In Review (1)
 
-_empty_
+| ID | Task | Pri | Est h | Actual h | Depends on | Notes |
+|---|---|---|---|---|---|---|
+| 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 | 0.2 | 4.7 | ENGINE_WALKTHROUGH.md written; owner explain-back pending |
 
-## Done (28)
+## Done (30)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -89,6 +88,7 @@ _empty_
 | 2.2 | Compose Postgres + Flyway V1 (app_user) | P0 | 0.8 | 0.4 | 2.1 | Compose Postgres 16 on 5433; Flyway V1 app_user applied (dev + test DBs). |
 | 2.3 | Auth backend: register/login/me, BCrypt, JWT, validation, error shape (+tests) | P0 | 1.5 | 1 | 2.2 | register/login/me, BCrypt, HS256 JWT, uniform errors, CORS; 7 integration tests + live smoke OK. |
 | 2.4 | Auth frontend: screens, token handling, route guard, API client | P0 | 1.5 | 0.6 | 2.3, 1.3 | Login/register (RHF+zod), token store, route guards, onboarding gate; browser smoke: redirects, validation, wrong password, login. |
+| 2.6 | ARCHITECTURE / API_SPEC / DATABASE_SCHEMA kept in sync; AI_USAGE draft | P0 | 0.7 | 0.4 | 2.3 | API_SPEC, DATABASE_SCHEMA, ARCHITECTURE match code; AI_USAGE draft |
 | 3.1 | Flyway V2: student_profile, goal, task (+parent_task_id); flat entities | P0 | 1 | 0.4 | 2.2 | V2: student_profile, goal, task (+parent_task_id), INTEGER cols for Hibernate validate. |
 | 3.2 | Profile/assessment API + validation + consent flags (+tests) | P0 | 1 | 0.5 | 3.1 | PATCH/GET /api/profile, partial saves, consent timestamp, rest/study day conflict, tz validation; 3 tests. |
 | 3.3 | Onboarding wizard (<=12 items, skippable, consent, fake-data notice) | P0 | 2.5 | 0.6 | 3.2, 1.3 | 6-step wizard + summary; consent gate; browser smoke |
@@ -105,4 +105,5 @@ _empty_
 | 4.6 | Scheduler: sessions, windows, breaks, spaced reviews (>=25 tests) | P0 | 3 | 2 | 4.5 | EDF + least-loaded spreading, steady pace for later/undated work, breaks, spaced review; 21 scenarios + 300-seed property test. |
 | 4.7 | Explanation generator (reason codes -> text) | P0 | 1.2 | 0.4 | 4.6 | Explainer: neutral English per reason code; banned-word check in property test. |
 | 4.8 | Plan API + persistence (plan_block versions) | P0 | 1.5 | 1 | 4.6, 3.5 | V3 plan_run/plan_block; PlanInputs (tz-aware), idempotent generate, stale flag, export; 5 integration tests |
+| 4.9 | Plan UI: week/day, load-vs-capacity, feasibility banner, protected time, Why here? | P0 | 3.5 | 1.2 | 4.8, 1.3 | Plan UI week/day, verdict+options, protected time, Why here, stale->update; smoke 13/13 |
 
