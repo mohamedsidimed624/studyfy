@@ -1,6 +1,10 @@
 # Phase 8 — Deployment & Submission (in progress)
 
-_Started 2026-12-10._ Plan: [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) Phase 8. Status: 8.2 and 8.3 done locally. 8.1 deploy waits for a hosting account. 8.4–8.6 are next.
+_Started 2026-12-10._ Plan: [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) Phase 8. Status:
+- 8.2 and 8.3 are done locally.
+- The 8.4 script is written; rehearsals belong to the owner.
+- The 8.6 text is drafted.
+- 8.1 deploy waits for a hosting account; 8.5 recording is the owner's.
 
 ## 8.2 README, credits and licences, final AI usage
 **README** ([../../README.md](../../README.md)):
@@ -89,6 +93,18 @@ Tests:
 - Smoke today 20/20, plan 14/14, review 28/28, judge 14/14, profile 20/20; e2e 1/1.
 
 Reserve used in Phase 8: about 1.1 h.
+
+## 8.4 Demo script
+[DEMO_SCRIPT.md](../DEMO_SCRIPT.md) is written from a walk of the exact recording sequence on the real app. It has:
+- set-up steps for a fresh demo account at a simulated morning, including what to do when "tomorrow" is the Sunday rest day;
+- 8 beats with screen, clicks and narration (288 words, about 1:55 of speech, target 2:50);
+- a cut order if a take runs long;
+- what must be visible in each take;
+- a rehearsal log and a claims check against PROJECT_BRIEF §6.
+
+The narration avoids weekday names and hour counts, because the demo week is built from the recording day. Storyboard frames: `design/screenshots/phase8/storyboard/`.
+
+Still to do (owner): two rehearsals and the recording (8.5).
 
 ## 8.6 Devpost text (draft)
 [SUBMISSION.md](../SUBMISSION.md):

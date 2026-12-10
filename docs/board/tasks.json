@@ -61,7 +61,7 @@
   {"id":"8.1","phase":8,"title":"Final deploy + smoke test","pri":"P0","est":1.2,"deps":["5.8"]},
   {"id":"8.2","phase":8,"title":"README (run, tests, credits/licences), final AI_USAGE.md","pri":"P0","est":1.2,"deps":["8.1"],"status":"In Progress","actual":1,"notes":"README + credits/licences (checked per jar) + final AI_USAGE; clean-clone run verified (compose build, e2e 1/1, smoke 20/20, mvn 1028/1028 from clone); hosted link waits for 8.1"},
   {"id":"8.3","phase":8,"title":"Judge sandbox account + fake-data notice","pri":"P0","est":0.8,"deps":["5.7"],"status":"Done","actual":0.6,"notes":"Explore a demo week on onboarding step 1 (after consent) + Go to tomorrow morning on empty demo Today; smoke-judge 14/14; a11y 100/100; hosted DEMO_ENABLED is the owner's call"},
-  {"id":"8.4","phase":8,"title":"Final demo script + rehearsals","pri":"P0","est":1.2,"deps":["8.3"]},
+  {"id":"8.4","phase":8,"title":"Final demo script + rehearsals","pri":"P0","est":1.2,"deps":["8.3"],"status":"In Progress","actual":0.8,"notes":"DEMO_SCRIPT.md from a walk of the real demo (8 beats, 288 words, storyboard); walk found + fixed 2 preview defects; 2 rehearsals = owner"},
   {"id":"8.5","phase":8,"title":"Record, edit, caption, upload video (user records voice/screen)","pri":"P0","est":2.2,"deps":["8.4"],"owner":"user+claude"},
   {"id":"8.6","phase":8,"title":"Devpost text, Submission ID, opt-in prizes, links checked logged-out","pri":"P0","est":1.2,"deps":["8.5","PRE-1"],"owner":"user+claude","status":"In Progress","actual":0.3,"notes":"Draft in docs/SUBMISSION.md; placeholders for links, pilot n, owner's words"}
 ]

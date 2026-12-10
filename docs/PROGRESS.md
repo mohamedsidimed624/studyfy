@@ -1,6 +1,6 @@
 # Studyfy — Progress
 
-_Last updated: 2026-12-10 ~22:10 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
+_Last updated: 2026-12-10 ~23:30 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
 
 ## Current state
 - **Completed phases:** 0, 1, 3, 5 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**; Phase 5 likewise except **5.9 explain-back #2 (needs the owner)**.
@@ -18,7 +18,8 @@ _Last updated: 2026-12-10 ~22:10 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
   - 8.2 README and final AI_USAGE written. Licences checked against each bundled jar's POM or manifest. **Clean-clone run verified:** README one-command start builds and runs from a fresh clone; e2e 1/1 and the demo smoke test 20/20 against that container; backend tests 1028/1028 from the clone. Only the hosted link is still missing (8.1).
   - 8.3 judge sandbox: on demo-enabled servers, onboarding step 1 offers **Explore a demo week** (after consent). An empty demo Today offers **Go to tomorrow morning**. The judge path from sign-up passes 14/14 through the UI; the scripted run took under 20 seconds.
   - 8.6 Devpost text drafted: [SUBMISSION.md](SUBMISSION.md), with placeholders for links, the real pilot n and the owner's own words.
-- **Next:** 8.4 demo script (walk the demo week on screen and time each beat); 7.7 pilot (owner) whenever participants are available; 8.1 deploy once a hosting account exists. 6.6 (session screen) only if time allows.
+  - 8.4 demo script written from a beat-by-beat walk of the real demo week: [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (8 beats, 288 words, target 2:50, storyboard frames). The walk found two replan-preview defects, both fixed (decisions log).
+- **Next:** owner rehearsals ×2 and recording (8.4/8.5); 7.7 pilot (owner) whenever participants are available; 8.1 deploy once a hosting account exists. 6.6 (session screen) only if time allows.
 
 ## Test status
 | Suite | Result |
@@ -43,8 +44,8 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | Item | Needed by | Why |
 |---|---|---|
 | **Hosting account** (container host + managed PostgreSQL), or a decision to use the compose + video fallback | As soon as possible; at the latest before 8.1 | Task 2.5/8.1. The image is built and verified locally; I cannot create accounts or enter payment details |
-| **Explain-back #1** — read [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md) and restate the planner | Before the demo script (8.4) | Task 4.10; Ryze rules expect you to be able to explain AI-assisted work |
-| **Explain-back #2** — read [ADAPTATION_WALKTHROUGH.md](ADAPTATION_WALKTHROUGH.md) and restate reason → action and preview → apply | Before the demo script (8.4) | Task 5.9 |
+| **Explain-back #1** — read [ENGINE_WALKTHROUGH.md](ENGINE_WALKTHROUGH.md) and restate the planner | Before recording the video (8.5) | Task 4.10; Ryze rules expect you to be able to explain AI-assisted work |
+| **Explain-back #2** — read [ADAPTATION_WALKTHROUGH.md](ADAPTATION_WALKTHROUGH.md) and restate reason → action and preview → apply | Before recording the video (8.5) | Task 5.9 |
 | Demo mode on the hosted sandbox (`DEMO_ENABLED=true`) — yes/no | At deploy (8.1/8.3) | The judge path ("Explore a demo week" at onboarding) only appears with it on. It lets judges load a labelled made-up week and move simulated time; real accounts are never affected |
 | PRE-1 registration + Submission ID (kept outside the repo) | 8.6 | Submission validity |
 | Open the Devpost rules once in a browser | Before 8.6 | Agent cannot fetch Devpost (HTTP 403) |
