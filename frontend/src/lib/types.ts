@@ -176,7 +176,8 @@ export interface TodayView {
   noStudyAfter: string | null;
 }
 
-export type ChangeKind = 'ADDED' | 'MOVED' | 'SHORTER_BLOCKS' | 'STARTER_ADDED' | 'DEFERRED' | 'REMOVED' | 'LIGHTER_DAY';
+/** NEW_LENGTH: same start, different length (fromMinutes → minutes). MORE_TIME: existing blocks kept, minutes added after them. */
+export type ChangeKind = 'ADDED' | 'MOVED' | 'NEW_LENGTH' | 'MORE_TIME' | 'SHORTER_BLOCKS' | 'STARTER_ADDED' | 'DEFERRED' | 'REMOVED' | 'LIGHTER_DAY';
 export type ReplanTrigger = 'NEW_DAY' | 'MISS_REPORTED' | 'LOW_ENERGY' | 'NOT_LOGGED' | 'TASK_FINISHED' | 'NEW_WORK' | 'SETTINGS_CHANGED' | 'PLAN_INPUTS_CHANGED';
 export interface PlanChange {
   kind: ChangeKind;
@@ -186,6 +187,7 @@ export interface PlanChange {
   fromStart: string | null;
   toDate: string | null;
   toStart: string | null;
+  fromMinutes: number | null;
   minutes: number;
   reasons: PlanReason[];
 }

@@ -1,0 +1,376 @@
+{
+  "when": "2026-12-10T19:32:48.976Z",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "scans": [
+    {
+      "viewport": "desktop",
+      "screen": "sign in",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "sign in, field errors",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "create account",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "onboarding 1 consent",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "onboarding 2 about you",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "onboarding 3 what matters",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "onboarding 4 time and rest",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "onboarding 5 habits",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "onboarding 6 tasks",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "onboarding summary",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "today, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "plan, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "review, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "what matters, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "profile, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "today with check-in",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "today, log dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "replan preview dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "today after update",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "plan, week",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "plan, why here dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "plan, day",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "review",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "review, table views",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "what matters",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "what matters, add task dialog with errors",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "what matters, split dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "profile",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "profile, edit dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "profile, delete dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    }
+  ],
+  "results": [
+    [
+      "desktop · sign in",
+      true
+    ],
+    [
+      "desktop · sign in, field errors",
+      true
+    ],
+    [
+      "desktop · create account",
+      true
+    ],
+    [
+      "desktop · onboarding 1 consent",
+      true
+    ],
+    [
+      "desktop · onboarding 2 about you",
+      true
+    ],
+    [
+      "desktop · onboarding 3 what matters",
+      true
+    ],
+    [
+      "desktop · onboarding 4 time and rest",
+      true
+    ],
+    [
+      "desktop · onboarding 5 habits",
+      true
+    ],
+    [
+      "desktop · onboarding 6 tasks",
+      true
+    ],
+    [
+      "desktop · onboarding summary",
+      true
+    ],
+    [
+      "desktop · today, empty",
+      true
+    ],
+    [
+      "desktop · plan, empty",
+      true
+    ],
+    [
+      "desktop · review, empty",
+      true
+    ],
+    [
+      "desktop · what matters, empty",
+      true
+    ],
+    [
+      "desktop · profile, empty",
+      true
+    ],
+    [
+      "desktop · today with check-in",
+      true
+    ],
+    [
+      "desktop · today, log dialog",
+      true
+    ],
+    [
+      "desktop · replan preview dialog",
+      true
+    ],
+    [
+      "desktop · today after update",
+      true
+    ],
+    [
+      "desktop · plan, week",
+      true
+    ],
+    [
+      "desktop · plan, why here dialog",
+      true
+    ],
+    [
+      "desktop · plan, day",
+      true
+    ],
+    [
+      "desktop · review",
+      true
+    ],
+    [
+      "desktop · review, table views",
+      true
+    ],
+    [
+      "desktop · what matters",
+      true
+    ],
+    [
+      "desktop · what matters, add task dialog with errors",
+      true
+    ],
+    [
+      "desktop · what matters, split dialog",
+      true
+    ],
+    [
+      "desktop · profile",
+      true
+    ],
+    [
+      "desktop · profile, edit dialog",
+      true
+    ],
+    [
+      "desktop · profile, delete dialog",
+      true
+    ],
+    [
+      "first Tab stop is \"Skip to content\"",
+      true
+    ],
+    [
+      "skip link is visible when focused",
+      true
+    ],
+    [
+      "after the skip link, Tab continues inside the main content",
+      true
+    ],
+    [
+      "every Tab stop shows a focus indicator (42 stops on Plan)",
+      true
+    ],
+    [
+      "opening a dialog moves focus into it",
+      true
+    ],
+    [
+      "Escape closes the dialog and returns focus to its button",
+      true
+    ],
+    [
+      "reduced motion: no animation or transition longer than 1 ms in a dialog",
+      true
+    ],
+    [
+      "no page or console errors",
+      true
+    ]
+  ]
+}

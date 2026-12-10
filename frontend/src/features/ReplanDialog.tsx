@@ -19,19 +19,23 @@ const TRIGGER_TEXT: Record<ReplanTrigger, string> = {
 const KIND_LABEL: Record<ChangeKind, string> = {
   LIGHTER_DAY: 'Lighter day',
   MOVED: 'Moved',
+  NEW_LENGTH: 'Same time, new length',
+  MORE_TIME: 'More time planned',
   SHORTER_BLOCKS: 'Shorter blocks',
   STARTER_ADDED: 'Starts small',
   ADDED: 'Added',
   DEFERRED: 'Not planned this week',
   REMOVED: 'Taken out',
 };
-const KIND_ORDER: ChangeKind[] = ['LIGHTER_DAY', 'MOVED', 'SHORTER_BLOCKS', 'STARTER_ADDED', 'ADDED', 'DEFERRED', 'REMOVED'];
+const KIND_ORDER: ChangeKind[] = ['LIGHTER_DAY', 'MOVED', 'NEW_LENGTH', 'MORE_TIME', 'SHORTER_BLOCKS', 'STARTER_ADDED', 'ADDED', 'DEFERRED', 'REMOVED'];
 
 const slot = (date: string | null, start: string | null) => (date ? `${shortDay(date)}${start ? `, ${hhmm(start)}` : ''}` : '');
 
 function changeText(c: PlanChange): string {
   switch (c.kind) {
     case 'MOVED': return `${slot(c.fromDate, c.fromStart)} → ${slot(c.toDate, c.toStart)}`;
+    case 'NEW_LENGTH': return `${slot(c.toDate, c.toStart)}: ${c.fromMinutes != null ? `${duration(c.fromMinutes)} → ` : 'now '}${duration(c.minutes)}`;
+    case 'MORE_TIME': return `${duration(c.minutes)} more, starting ${slot(c.toDate, c.toStart)}`;
     case 'SHORTER_BLOCKS': return `In shorter blocks, starting ${slot(c.toDate, c.toStart)}`;
     case 'STARTER_ADDED': return `Begins with a 10-minute first step on ${slot(c.toDate, c.toStart)}`;
     case 'ADDED': return `${duration(c.minutes)} planned, starting ${slot(c.toDate, c.toStart)}`;

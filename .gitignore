@@ -35,3 +35,6 @@ pgdata/
 
 # Playwright
 playwright-report/
+
+# Pilot: the participant ID-to-name key and signed consent forms never go in the repo
+docs/pilot/private/

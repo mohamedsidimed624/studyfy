@@ -5,26 +5,25 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T18:29:49.854Z
+Generated: 2026-12-10T20:22:08.707Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 40 / 54 |
-| P0 estimated hours done / total | 56.1 / 75.7 |
-| Actual hours logged | 28.4 |
-| Work in progress | 0 |
+| P0 build tasks done | 43 / 54 |
+| P0 estimated hours done / total | 59.4 / 75.7 |
+| Actual hours logged | 31.2 |
+| Work in progress | 1 |
 
-## Backlog (5)
+## Backlog (4)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
-| 7.7 | Pilot: 3-5 classmates, think-aloud, notes (user recruits participants) (user+claude) | P0 | 3 |  | 7.6, 7.3 | Needs the user's classmates and their consent. |
 | 8.2 | README (run, tests, credits/licences), final AI_USAGE.md | P0 | 1.2 |  | 8.1 | |
 | 8.4 | Final demo script + rehearsals | P0 | 1.2 |  | 8.3 | |
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (13)
+## Ready (10)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -34,17 +33,16 @@ Generated: 2026-12-10T18:29:49.854Z
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 | 1.2 | 2.4 | Dockerfile + SPA routing verified in container (18/18 journey, dev secret rejected); hosted URL still needs a hosting account |
 | 6.6 | Study session screen + break prompt (conditional on P0 green) | P1 | 2 |  | 5.8, 1.3 | |
-| 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 |  | 5.8 | |
-| 7.4 | Accessibility pass | P0 | 1.5 |  | 5.5, 5.6 | |
-| 7.5 | Responsive pass (desktop + mobile) | P0 | 1 |  | 5.5, 5.6 | |
-| 7.6 | Pilot prep: consent form, script, pseudonymous IDs | P0 | 0.8 |  | 5.8 | |
+| 7.7 | Pilot: 3-5 classmates, think-aloud, notes (user recruits participants) (user+claude) | P0 | 3 |  | 7.6, 7.3 | Needs the user's classmates and their consent. |
 | 7.8 | Synthetic simulation harness (labelled synthetic) | P2 | 2.5 |  | 4.6, 5.3 | |
 | 8.1 | Final deploy + smoke test | P0 | 1.2 |  | 5.8 | |
 | 8.3 | Judge sandbox account + fake-data notice | P0 | 0.8 |  | 5.7 | |
 
-## In Progress (0)
+## In Progress (1)
 
-_empty_
+| ID | Task | Pri | Est h | Actual h | Depends on | Notes |
+|---|---|---|---|---|---|---|
+| 7.1 | Integration / bug-fix reserve (defects only) | P0 | 3 | 1 | 5.8 | Used for: overcommitted banner wording, replan NEW_LENGTH/MORE_TIME (no more Moved 09:00 -> 09:00) |
 
 ## Blocked (0)
 
@@ -57,7 +55,7 @@ _empty_
 | 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 | 0.2 | 4.7 | ENGINE_WALKTHROUGH.md written; owner explain-back pending |
 | 5.9 | Explain-back #2 (adaptation walkthrough for the user) | P0 | 0.5 | 0.2 | 5.3 | docs/ADAPTATION_WALKTHROUGH.md written; owner to read and restate reason->action |
 
-## Done (45)
+## Done (48)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -106,4 +104,7 @@ _empty_
 | 6.5 | Two Recharts charts with accessible fallback | P1 | 1.5 | 0.6 | 6.2 | Built as HTML/CSS (no Recharts): bullet bars planned vs logged, meters by time of day; table views, hover/focus/tap details; palette validated. |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 | 0.3 | 2.3 | History scan clean (no keys, no Submission ID, no personal emails in tracked files). CORS origins come from CORS_ORIGINS (empty = same-origin only in prod). 401/403/404 covered by Auth, Ownership and loop integration tests. Commit author email is an owner decision (PROGRESS). |
 | 7.3 | Playwright main journey | P0 | 2 | 0.6 | 5.8 | frontend/e2e/journey.spec.ts, 22 assertions; passed twice against the prod image on a fresh DB. |
+| 7.4 | Accessibility pass | P0 | 1.5 | 1 | 5.5, 5.6 | a11y-audit.mjs (axe-core, dev-only): 30 screens x 3 widths, 0 WCAG A/AA violations; fixed dialog focus return, link underline, label-in-name |
+| 7.5 | Responsive pass (desktop + mobile) | P0 | 1 | 0.4 | 5.5, 5.6 | No sideways scroll at 1280/768/360; reflow-320.mjs 10/10; goal chip wraps; 2-column tablet week |
+| 7.6 | Pilot prep: consent form, script, pseudonymous IDs | P0 | 0.8 | 0.4 | 5.8 | docs/pilot: CONSENT, SCRIPT (8 tasks, 25 min), NOTES_TEMPLATE; private/ gitignored |
 

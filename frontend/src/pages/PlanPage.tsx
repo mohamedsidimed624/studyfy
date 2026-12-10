@@ -89,7 +89,7 @@ function PlanBody({ plan }: { plan: Plan }) {
         <TabsRoot defaultValue="week" className="flex flex-col gap-4">
           <TabsList label="Plan view" tabs={[{ value: 'week', label: 'Week' }, { value: 'day', label: 'Day' }]} />
           <TabsContent value="week">
-            <div className="grid gap-3 lg:grid-cols-7">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
               {plan.days.map((d) => (
                 <DayColumn key={d.date} day={d} blocks={byDay.get(d.date) ?? []} plan={plan} isToday={d.date === today} onWhy={setWhy}
                   onOpen={() => setDay(d.date)} />
@@ -181,9 +181,17 @@ function Verdict({ plan }: { plan: Plan }) {
       </Banner>
     );
   }
+  // Week totals can hide the problem: time after the last deadline counts in "available" but can't help. Name the
+  // first deadline that doesn't fit instead (checks are cumulative: everything due by that day).
+  const short = checks.find((c) => c.verdict === 'OVERCOMMITTED');
+  const lead = short ? (
+    <>Work due by {shortDay(short.due)} needs about {duration(short.requiredMin)}, but your limits give {duration(short.availableMin)} before then.</>
+  ) : (
+    <>Your tasks need about {need} before their deadlines, but your limits give {have}.</>
+  );
   return (
     <Banner tone="over" role="status" title="More work than time this week">
-      Your tasks need about {need} before their deadlines, but your limits give {have}. Nothing extra was squeezed in.{byDeadline}{options}
+      {lead} Nothing extra was squeezed in.{byDeadline}{options}
     </Banner>
   );
 }
@@ -215,11 +223,12 @@ function DayColumn({ day, blocks, plan, isToday, onWhy, onOpen }: {
           <ul className="flex flex-col gap-1.5">
             {study.map((b) => (
               <li key={b.id}>
+                {/* The visible text is the button's name (WCAG 2.5.3), so speech users can say what they see. */}
                 <button type="button" onClick={() => onWhy(b)}
-                  className={cn('w-full rounded-md border px-2 py-1.5 text-left text-sm hover:bg-paper', b.status === 'DONE' ? 'border-sage/30 bg-sage-soft/50' : b.kind === 'REVIEW' ? 'border-accent/30 bg-accent-soft' : 'border-line bg-paper/60')}
-                  aria-label={`${b.title}, ${hhmm(b.start)} to ${hhmm(b.end)}${STATUS_TEXT[b.status] ? `, ${STATUS_TEXT[b.status]}` : ''}. Why here?`}>
+                  className={cn('w-full rounded-md border px-2 py-1.5 text-left text-sm hover:bg-paper', b.status === 'DONE' ? 'border-sage/30 bg-sage-soft/50' : b.kind === 'REVIEW' ? 'border-accent/30 bg-accent-soft' : 'border-line bg-paper/60')}>
                   <span className="block text-xs text-muted">{hhmm(b.start)} · {duration(b.minutes)}{b.kind === 'REVIEW' ? ' · review' : ''}{STATUS_TEXT[b.status] ? ` · ${STATUS_TEXT[b.status]}` : ''}</span>
                   <span className="line-clamp-2 font-medium">{b.title}</span>
+                  <span className="sr-only">. Why here?</span>
                 </button>
               </li>
             ))}

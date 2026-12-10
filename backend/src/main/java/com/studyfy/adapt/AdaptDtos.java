@@ -18,10 +18,10 @@ public final class AdaptDtos {
     }
 
     public record ChangeView(ChangeKind kind, Long taskId, String title, LocalDate fromDate, LocalTime fromStart,
-            LocalDate toDate, LocalTime toStart, int minutes, List<ReasonView> reasons) {
+            LocalDate toDate, LocalTime toStart, Integer fromMinutes, int minutes, List<ReasonView> reasons) {
         static ChangeView of(Change c) {
             return new ChangeView(c.kind(), c.taskId(), c.title(), c.fromDate(), c.fromStart(), c.toDate(),
-                    c.toStart(), c.minutes(), c.reasons().stream().map(PlanService::reasonView).toList());
+                    c.toStart(), c.fromMinutes(), c.minutes(), c.reasons().stream().map(PlanService::reasonView).toList());
         }
     }
 

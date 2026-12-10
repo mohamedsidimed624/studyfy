@@ -46,7 +46,7 @@ All 18 text pairs pass AA (≥ 4.5:1; lowest muted-on-sage-soft 5.25:1) and all 
 | `TextField`, `TextArea`, `SelectField` | Visible label, hint, error wired via `aria-describedby` and `aria-invalid`; "(optional)" marker |
 | `ChoiceGroup` | Pill choices on **native radio/checkbox inputs** (keyboard + screen reader), optional `max` for "pick two" |
 | `Card`, `Chip`, `Banner` | Banner tones: info, positive, tight, over, error |
-| `Dialog` | Radix dialog: focus trap, Escape, labelled title/description |
+| `Dialog` | Radix dialog: focus trap, Escape, labelled title/description. On close, focus returns to the control that opened it (our dialogs open from state, not a Radix Trigger) |
 | `TabsRoot/TabsList/TabsContent` | Radix tabs |
 | `ToastProvider` / `useToast` | `aria-live="polite"` region |
 | `Skeleton`, `EmptyState` | Real loading and empty states on every screen |
@@ -56,6 +56,13 @@ Sandbox: `/dev/kit` (development builds only). Screenshot: `design/screenshots/k
 
 ## 4. Accessibility baseline
 Keyboard operable; visible focus ring (`:focus-visible`, accent, 2 px); skip link; labelled landmarks; form errors announced next to fields; live regions for async status; `prefers-reduced-motion` disables animation; text alternatives for meters; colour is never the only signal; targets ≥ 32 px high.
+
+Added in the 7.4 pass:
+- **Links are underlined** everywhere (base style), so a link never depends on colour alone (WCAG 1.4.1). The main navigation opts out with `no-underline`; its current page is marked by a bar and colour.
+- **A control's accessible name starts from its visible text** (WCAG 2.5.3). Extra screen-reader text goes after it, for example a plan block reads "09:00 · 40 min Statistics problem set 5. Why here?".
+- **`Chip wrap`** for free text such as a goal title: it wraps instead of overflowing at 320 px. Short tags stay on one line.
+- **Reflow:** every screen works at 320 px wide (= 1280 px at 400 % zoom) without sideways scrolling.
+- **Week view:** one column on phones, two on tablets (≥ 640 px), seven on desktop (≥ 1024 px).
 
 ## 5. Copy tone
 Plain, neutral, non-clinical, no guilt. "Not logged" instead of "missed". "Lighter day" instead of "behind". Rest is described as part of the plan. Energy is "how you feel today", never a health measure.

@@ -100,7 +100,7 @@ function TaskRow({ task, steps, goal, onEdit }: { task: Task; steps: Task[]; goa
               <Chip>{duration(task.estimateMin)}</Chip>
               {task.dueDate && <Chip tone="amber">Due {shortDay(task.dueDate)}</Chip>}
               <Chip>Matters {task.importance}/5</Chip>
-              {goal && <Chip tone="accent">{goal.title}</Chip>}
+              {goal && <Chip tone="accent" wrap>{goal.title}</Chip>}
               {task.status === 'SPLIT' && <Chip tone="sage">{steps.length} steps</Chip>}
             </div>
             {task.firstStep && <p className="mt-2 text-sm text-muted">First step: {task.firstStep}</p>}

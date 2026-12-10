@@ -1,0 +1,348 @@
+{
+  "when": "2026-12-10T19:37:14.899Z",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "scans": [
+    {
+      "viewport": "mobile",
+      "screen": "sign in",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "sign in, field errors",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "create account",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "onboarding 1 consent",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "onboarding 2 about you",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "onboarding 3 what matters",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "onboarding 4 time and rest",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "onboarding 5 habits",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "onboarding 6 tasks",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "onboarding summary",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "today, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "plan, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "review, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "what matters, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "profile, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "today with check-in",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "today, log dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "replan preview dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "today after update",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "plan, week",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "plan, why here dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "plan, day",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "review",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "review, table views",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "what matters",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "what matters, add task dialog with errors",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "what matters, split dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "profile",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "profile, edit dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "mobile",
+      "screen": "profile, delete dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    }
+  ],
+  "results": [
+    [
+      "mobile · sign in",
+      true
+    ],
+    [
+      "mobile · sign in, field errors",
+      true
+    ],
+    [
+      "mobile · create account",
+      true
+    ],
+    [
+      "mobile · onboarding 1 consent",
+      true
+    ],
+    [
+      "mobile · onboarding 2 about you",
+      true
+    ],
+    [
+      "mobile · onboarding 3 what matters",
+      true
+    ],
+    [
+      "mobile · onboarding 4 time and rest",
+      true
+    ],
+    [
+      "mobile · onboarding 5 habits",
+      true
+    ],
+    [
+      "mobile · onboarding 6 tasks",
+      true
+    ],
+    [
+      "mobile · onboarding summary",
+      true
+    ],
+    [
+      "mobile · today, empty",
+      true
+    ],
+    [
+      "mobile · plan, empty",
+      true
+    ],
+    [
+      "mobile · review, empty",
+      true
+    ],
+    [
+      "mobile · what matters, empty",
+      true
+    ],
+    [
+      "mobile · profile, empty",
+      true
+    ],
+    [
+      "mobile · today with check-in",
+      true
+    ],
+    [
+      "mobile · today, log dialog",
+      true
+    ],
+    [
+      "mobile · replan preview dialog",
+      true
+    ],
+    [
+      "mobile · today after update",
+      true
+    ],
+    [
+      "mobile · plan, week",
+      true
+    ],
+    [
+      "mobile · plan, why here dialog",
+      true
+    ],
+    [
+      "mobile · plan, day",
+      true
+    ],
+    [
+      "mobile · review",
+      true
+    ],
+    [
+      "mobile · review, table views",
+      true
+    ],
+    [
+      "mobile · what matters",
+      true
+    ],
+    [
+      "mobile · what matters, add task dialog with errors",
+      true
+    ],
+    [
+      "mobile · what matters, split dialog",
+      true
+    ],
+    [
+      "mobile · profile",
+      true
+    ],
+    [
+      "mobile · profile, edit dialog",
+      true
+    ],
+    [
+      "mobile · profile, delete dialog",
+      true
+    ],
+    [
+      "no page or console errors",
+      true
+    ]
+  ]
+}

@@ -31,4 +31,11 @@ Same word list over `ReviewPage.tsx`, `ReviewCharts.tsx` and the backend `insigh
 ### What Studyfy has noticed (6.4, 2026-12-10)
 Same word list over `features/NoticedSection.tsx` and `insight/Noticed.java`: no hits. The section shows what the student said next to what their logs show, with no verdict words (no "better", "wrong" or "off"). Where there is too little logging it says what is still needed instead of guessing. When only one time of day has enough logs it says "Nothing to compare them with yet" rather than calling it the best. It repeats that nothing changes on its own and links to the weekly review.
 
+### Phase 7 copy changes (2026-12-10)
+- **"More work than time this week" banner.** It used week totals ("needs about 13 h 15 min, but your limits give 14 h"), which contradicted the headline when the shortfall was before one deadline. It now names that deadline: "Work due by Wed 16 Dec needs about 13 h 15 min, but your limits give 11 h 40 min before then." Week totals are still used when no single deadline is short.
+- **Replan preview.** A block that kept its start but changed length was listed as "Moved: Fri 09:00 → Fri 09:00". It is now "Same time, new length: Fri 11 Dec, 09:00: 40 min → 35 min", and unchanged blocks with more time added are "More time planned: 25 min more, starting Sat 12 Dec, 10:15".
+- **Pilot kit** ([pilot/](pilot/)). The consent form and script say the session tests the app, not the participant; no stress or wellbeing measurement; quotes only with consent.
+
+Word scan over the changed files: no hits.
+
 **Result: pass.** The screens were reviewed in `design/screenshots/phase6/` (including `profile-noticed-desktop.png` and `profile-noticed-mobile.png`) (review desktop, table view, mobile, accept → preview), `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).

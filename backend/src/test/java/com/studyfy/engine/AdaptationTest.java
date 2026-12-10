@@ -94,6 +94,71 @@ class AdaptationTest {
         assertThat(Adaptation.sessionCap(List.of())).isEqualTo(Integer.MAX_VALUE);
     }
 
+    private static PlannedBlock block(long taskId, LocalDate date, int hour, int minute, int minutes) {
+        java.time.LocalTime start = java.time.LocalTime.of(hour, minute);
+        return new PlannedBlock(taskId, "Task " + taskId, date, start, start.plusMinutes(minutes), minutes, BlockKind.WORK,
+                List.of(PlanModel.Reason.of(ReasonCode.DUE_DATE)));
+    }
+
+    private static PlanResult only(List<PlannedBlock> blocks) {
+        return new PlanResult(blocks, List.of(), null, List.of(), Map.of());
+    }
+
+    @Test
+    void aBlockThatKeepsItsStartButChangesLengthIsANewLengthNotAMove() {
+        // the preview used to show "Fri 09:00 → Fri 09:00" under "Moved"
+        List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 0, 40)), List.of(),
+                only(List.of(block(1, MON, 9, 0, 35))), Set.of(1L), List.of());
+        assertThat(changes).singleElement().satisfies(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.NEW_LENGTH);
+            assertThat(c.fromMinutes()).isEqualTo(40);
+            assertThat(c.minutes()).isEqualTo(35);
+            assertThat(c.toStart()).isEqualTo(c.fromStart());
+        });
+    }
+
+    @Test
+    void unchangedBlocksWithMoreAddedAfterThemShowAsMoreTime() {
+        PlannedBlock mon = block(1, MON, 9, 0, 40);
+        List<Change> changes = Adaptation.diff(List.of(mon), List.of(),
+                only(List.of(mon, block(1, MON.plusDays(1), 10, 0, 30))), Set.of(1L), List.of());
+        assertThat(changes).singleElement().satisfies(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.MORE_TIME);
+            assertThat(c.minutes()).as("only the extra time").isEqualTo(30);
+            assertThat(c.toDate()).isEqualTo(MON.plusDays(1));
+            assertThat(c.toStart()).isEqualTo(java.time.LocalTime.of(10, 0));
+            assertThat(c.fromMinutes()).isNull();
+        });
+    }
+
+    @Test
+    void aBlockThatStartsElsewhereIsStillAMove() {
+        List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 0, 40)), List.of(),
+                only(List.of(block(1, MON, 14, 0, 40))), Set.of(1L), List.of());
+        assertThat(changes).singleElement().satisfies(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.MOVED);
+            assertThat(c.fromStart()).isEqualTo(java.time.LocalTime.of(9, 0));
+            assertThat(c.toStart()).isEqualTo(java.time.LocalTime.of(14, 0));
+            assertThat(c.minutes()).isEqualTo(40);
+            assertThat(c.fromMinutes()).isNull();
+        });
+    }
+
+    @Test
+    void movedNeverShowsTheSameStartOnBothSides() {
+        // property over the randomised scenarios below: a MOVED change always names a different start
+        Random rnd = new Random(7);
+        for (int i = 0; i < 200; i++) {
+            int before = 20 + rnd.nextInt(5) * 5;
+            int after = 20 + rnd.nextInt(5) * 5;
+            int startAfter = 8 + rnd.nextInt(3);
+            List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 0, before)), List.of(),
+                    only(List.of(block(1, MON, startAfter, 0, after))), Set.of(1L), List.of());
+            changes.stream().filter(c -> c.kind() == ChangeKind.MOVED).forEach(c ->
+                    assertThat(c.fromDate() + " " + c.fromStart()).isNotEqualTo(c.toDate() + " " + c.toStart()));
+        }
+    }
+
     @Test
     void avoidedStartsWithATenMinuteFirstStepBeforeAnythingElse() {
         List<EngineTask> tasks = List.of(task(1, TaskType.WRITING, MON.plusDays(6), 3, 150),

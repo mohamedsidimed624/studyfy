@@ -34,7 +34,7 @@ export function NoticedSection() {
             From what you logged over the last 4 weeks (<span className="whitespace-nowrap">{shortDay(n.from)}</span> –{' '}
             <span className="whitespace-nowrap">{shortDay(n.to)}</span>). Blocks you didn't log aren't counted. Studyfy
             never changes a setting from this on its own: changes are only suggested in your{' '}
-            <Link to="/review" className="font-medium text-accent underline underline-offset-2">weekly review</Link>, and only happen if you accept.
+            <Link to="/review" className="font-medium">weekly review</Link>, and only happen if you accept.
           </p>
 
           {n.hasData ? <Comparison n={n} /> : (

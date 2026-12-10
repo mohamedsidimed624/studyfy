@@ -69,13 +69,15 @@ Guarantees (tested): no block on a rest day or non-study day, none after `noStud
 {
   "proposalId": 88, "basedOnVersion": 2, "upToDate": false, "noChanges": false, "welcomeBack": false,
   "triggers": ["NEW_DAY | MISS_REPORTED | LOW_ENERGY | NOT_LOGGED | TASK_FINISHED | NEW_WORK | SETTINGS_CHANGED | PLAN_INPUTS_CHANGED"],
-  "changes": [{ "kind": "LIGHTER_DAY | MOVED | SHORTER_BLOCKS | STARTER_ADDED | ADDED | DEFERRED | REMOVED",
+  "changes": [{ "kind": "LIGHTER_DAY | MOVED | NEW_LENGTH | MORE_TIME | SHORTER_BLOCKS | STARTER_ADDED | ADDED | DEFERRED | REMOVED",
                 "taskId": 7, "title": "Statistics problem set 5", "fromDate": "2026-12-14", "fromStart": "09:00:00",
-                "toDate": "2026-12-15", "toStart": "09:00:00", "minutes": 40,
+                "toDate": "2026-12-15", "toStart": "09:00:00", "fromMinutes": null, "minutes": 40,
                 "reasons": [{ "code": "SHORTER_BLOCKS_AFTER_TOO_BIG", "text": "You said this felt too big, so …" }] }],
   "proposal": { "...": "PlanView, version = basedOnVersion + 1" }
 }
 ```
+Change kinds for a task whose blocks differ: `MOVED` when its first changed block starts at another time; `NEW_LENGTH` when it starts at the same time but is longer or shorter (`fromMinutes` → `minutes`; the only kind that sets `fromMinutes`); `MORE_TIME` when its current blocks stay as they are and more are added after them (`minutes` = the extra time, starting `toDate`/`toStart`). A `MOVED` change never shows the same start on both sides (tested).
+
 Guarantees (tested): the proposal respects every plan guarantee above (no-cram); preview never changes the active plan; every change has ≥ 1 reason with text; preview copy never says "missed", "failed" or "behind".
 
 Triggers say why, as the student would: `MISS_REPORTED` only when a "didn't happen / partly done" log arrived after the current plan was made (each plan version stores how many it already handled); `SETTINGS_CHANGED` when the profile limits differ from the ones the current plan used; `NEW_WORK` only for tasks the current plan never had (a task that did not fit before is not new). A shorter session length shows as `SHORTER_BLOCKS` with the session-length reason first.

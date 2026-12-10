@@ -41,6 +41,8 @@ Every plan stores a **fingerprint** of what shaped it: tasks (including the adap
 2. `Adaptation.diff` compares the **remaining** part of the active plan (blocks not yet ended and not logged) with the proposal, task by task. Each change gets a kind and reasons:
    - *Lighter day* — a low-energy day now has fewer minutes planned.
    - *Moved* — same work, different time.
+   - *Same time, new length* — a block keeps its start but gets longer or shorter (for example 40 → 35 min).
+   - *More time planned* — the existing blocks stay; more time is added after them (for example when unlogged work returns).
    - *Shorter blocks* — after "too big".
    - *Starts small* — a 10-minute first step was added.
    - *Added* — new work, or not-logged work returning.

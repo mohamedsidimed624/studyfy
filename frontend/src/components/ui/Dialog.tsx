@@ -1,5 +1,5 @@
 import * as RD from '@radix-ui/react-dialog';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cn } from './cn';
 
 interface Props {
@@ -12,13 +12,30 @@ interface Props {
   wide?: boolean;
 }
 
-/** Radix dialog: focus trap, Escape to close, labelled by its title. */
+/**
+ * Radix dialog: focus trap, Escape to close, labelled by its title. Our dialogs open from state, not from a Radix
+ * Trigger, so Radix would drop focus on the page body when one closes; instead focus goes back to whatever opened it.
+ */
 export function Dialog({ open, onOpenChange, title, description, children, footer, wide }: Props) {
+  const returnTo = useRef<HTMLElement | null>(null);
   return (
     <RD.Root open={open} onOpenChange={onOpenChange}>
       <RD.Portal>
         <RD.Overlay className="fixed inset-0 z-40 bg-ink/30" />
         <RD.Content
+          onOpenAutoFocus={() => {
+            // Runs before focus moves into the dialog, so this is the control that opened it.
+            const el = document.activeElement;
+            returnTo.current = el instanceof HTMLElement && el !== document.body ? el : null;
+          }}
+          onCloseAutoFocus={(e) => {
+            const el = returnTo.current;
+            returnTo.current = null;
+            if (el?.isConnected) {
+              e.preventDefault();
+              el.focus();
+            }
+          }}
           className={cn(
             'fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto',
             'rounded-lg border border-line bg-surface p-5 shadow-card',

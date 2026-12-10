@@ -38,11 +38,19 @@ public final class Adaptation {
 
     public record PastBlock(long taskId, LocalDate date, int plannedMin, Outcome outcome, MissReason reason) {}
 
-    public enum ChangeKind { ADDED, MOVED, SHORTER_BLOCKS, STARTER_ADDED, DEFERRED, REMOVED, LIGHTER_DAY }
+    /**
+     * MOVED: the task's first changed block starts elsewhere. NEW_LENGTH: it starts at the same time but is longer or
+     * shorter (fromMinutes → minutes). MORE_TIME: its blocks are unchanged and more were added after them (minutes =
+     * the extra time, from toDate/toStart).
+     */
+    public enum ChangeKind { ADDED, MOVED, NEW_LENGTH, MORE_TIME, SHORTER_BLOCKS, STARTER_ADDED, DEFERRED, REMOVED, LIGHTER_DAY }
 
-    /** One explained difference between the current plan and a proposal. taskId is null for day-level changes. */
+    /**
+     * One explained difference between the current plan and a proposal. taskId is null for day-level changes.
+     * fromMinutes is set only for NEW_LENGTH (the block's old length); null otherwise.
+     */
     public record Change(ChangeKind kind, Long taskId, String title, LocalDate fromDate, LocalTime fromStart,
-            LocalDate toDate, LocalTime toStart, int minutes, List<Reason> reasons) {}
+            LocalDate toDate, LocalTime toStart, Integer fromMinutes, int minutes, List<Reason> reasons) {}
 
     /** Blocks for a task are kept at or under this after the student says it felt too big. */
     public static final int TOO_BIG_BLOCK = 25;
@@ -121,39 +129,49 @@ public final class Adaptation {
 
             if (bl.isEmpty()) {
                 PlannedBlock first = al.get(0);
-                changes.add(new Change(ChangeKind.ADDED, id, title, null, null, first.date(), first.start(), aMin,
+                changes.add(new Change(ChangeKind.ADDED, id, title, null, null, first.date(), first.start(), null, aMin,
                         reasons(al, notLogged.contains(id))));
                 continue;
             }
             if (al.isEmpty()) {
                 PlannedBlock first = bl.get(0);
                 if (u != null) {
-                    changes.add(new Change(ChangeKind.DEFERRED, id, title, first.date(), first.start(), null, null,
+                    changes.add(new Change(ChangeKind.DEFERRED, id, title, first.date(), first.start(), null, null, null,
                             bMin, List.of(Reason.of(u.reason()))));
                 } else {
-                    changes.add(new Change(ChangeKind.REMOVED, id, title, first.date(), first.start(), null, null,
+                    changes.add(new Change(ChangeKind.REMOVED, id, title, first.date(), first.start(), null, null, null,
                             bMin, List.of(Reason.of(ReasonCode.TASK_FINISHED))));
                 }
                 continue;
             }
             if (!signature(bl).equals(signature(al))) {
                 PlannedBlock from = firstDifferent(bl, al);
-                PlannedBlock to = al.get(Math.min(bl.indexOf(from), al.size() - 1));
+                // every current block is unchanged and the proposal adds more after them
+                boolean moreTime = al.size() > bl.size() && signature(al).subList(0, bl.size()).equals(signature(bl));
+                PlannedBlock to = moreTime ? al.get(bl.size()) : al.get(Math.min(bl.indexOf(from), al.size() - 1));
+                boolean sameStart = from.date().equals(to.date()) && from.start().equals(to.start());
                 boolean starterNow = has(al, ReasonCode.STARTER_STEP) && !has(bl, ReasonCode.STARTER_STEP);
                 boolean tooBig = has(al, ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG);
                 // the student's session length went down (e.g. a review suggestion they accepted)
                 boolean shorterSessions = sessionCap(al) < sessionCap(bl) && max(al) < max(bl);
                 boolean shorterNow = (tooBig && max(al) < max(bl)) || shorterSessions;
                 ChangeKind kind = starterNow ? ChangeKind.STARTER_ADDED
-                        : shorterNow ? ChangeKind.SHORTER_BLOCKS : ChangeKind.MOVED;
+                        : shorterNow ? ChangeKind.SHORTER_BLOCKS
+                        : moreTime ? ChangeKind.MORE_TIME
+                        : sameStart ? ChangeKind.NEW_LENGTH : ChangeKind.MOVED;
                 PlannedBlock target = starterNow ? first(al, ReasonCode.STARTER_STEP) : to;
                 List<Reason> why = reasons(al, notLogged.contains(id));
                 if (kind == ChangeKind.SHORTER_BLOCKS && !tooBig) why = sessionFirst(al, why);
+                int minutes = switch (kind) {
+                    case MOVED, NEW_LENGTH -> to.minutes();
+                    case MORE_TIME -> aMin - bMin;
+                    default -> aMin;
+                };
                 changes.add(new Change(kind, id, title, from.date(), from.start(), target.date(), target.start(),
-                        kind == ChangeKind.MOVED ? to.minutes() : aMin, why));
+                        kind == ChangeKind.NEW_LENGTH ? from.minutes() : null, minutes, why));
             }
             if (u != null && aMin < bMin) {
-                changes.add(new Change(ChangeKind.DEFERRED, id, title, null, null, null, null, bMin - aMin,
+                changes.add(new Change(ChangeKind.DEFERRED, id, title, null, null, null, null, null, bMin - aMin,
                         List.of(Reason.of(u.reason()))));
             }
         }
@@ -163,7 +181,7 @@ public final class Adaptation {
         for (DayLoad d : after.days()) {
             Integer was = beforePlanned.get(d.date());
             if (d.lowEnergy() && was != null && d.plannedMin() < was) {
-                changes.add(new Change(ChangeKind.LIGHTER_DAY, null, "A lighter day", d.date(), null, d.date(), null,
+                changes.add(new Change(ChangeKind.LIGHTER_DAY, null, "A lighter day", d.date(), null, d.date(), null, null,
                         was - d.plannedMin(), List.of(Reason.of(ReasonCode.LOW_ENERGY_DAY))));
             }
         }

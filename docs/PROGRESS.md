@@ -1,25 +1,34 @@
 # Studyfy — Progress
 
-_Last updated: 2026-12-10 ~19:45 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
+_Last updated: 2026-12-10 ~20:20 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
 
 ## Current state
 - **Completed phases:** 0, 1, 3, 5 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**; Phase 5 likewise except **5.9 explain-back #2 (needs the owner)**.
 - **Working now (milestone M4, the full loop):** onboarding → What matters → Plan → **Today** (check-in, ≤ 5 steps, first steps, breaks, log done/partly/didn't happen with a reason, "enough for today") → **replan preview** (lighter day, moved, shorter blocks, starts small, not planned — each with reasons) → accept or keep → Profile (edit, export incl. check-ins/logs/decisions, delete). **Demo mode:** a labelled demo week and simulated time for the video and the judge sandbox.
 - **Done since Phase 5:** 6.1 copy audit ([COPY_AUDIT.md](COPY_AUDIT.md)), 7.2 security hygiene, 7.3 Playwright main journey (green against the production image on a fresh database).
 - **P1 delivered (checkpoint #3, ahead of schedule):** 6.2 observed stats, 6.3 weekly review (`/review`: planned vs logged, not logged kept apart, rest days kept, daily limit, estimate accuracy, one suggestion the student accepts or keeps), 6.5 two accessible HTML charts with table views, **6.4 "What Studyfy has noticed" on the profile** (what you said next to what your logs show, with source tags; shown only with enough logging). Report: [phase-6.md](phase-reports/phase-6.md). Found and fixed on the way: replan previews blamed old, already-handled misses (now exact, V7).
-- **Next:** 7.4 accessibility and 7.5 responsive passes, then 7.6 pilot prep; 6.6 (session screen) only if time allows.
+- **Phase 7 (report: [phase-7.md](phase-reports/phase-7.md)):** 7.4 accessibility pass and 7.5 responsive pass done. An automated axe-core audit covers 30 screens and dialogs at 3 widths with zero WCAG A/AA violations, plus keyboard, focus-return, reduced-motion and 320 px reflow checks. 7.6 pilot kit ready for the owner: [pilot/](pilot/) (consent form, session script, notes template). Defects found and fixed from the 7.1 reserve:
+  - dialogs dropped focus on close;
+  - links relied on colour;
+  - plan block names didn't match their visible text;
+  - a long goal chip overflowed at 320 px;
+  - the overcommitted banner contradicted itself;
+  - the replan preview showed "Moved 09:00 → 09:00".
+- **Next:** 7.7 pilot (owner) whenever participants are available; e2e rerun once memory allows (see Test status); then Phase 8 preparation (README, sandbox, script). 6.6 (session screen) only if time allows.
 
 ## Test status
 | Suite | Result |
 |---|---|
-| Backend (`./mvnw test`) | **1024/1024** (engine 746 incl. adaptation 207, insight 27, integration 50, split distribution 201) |
-| Frontend unit (`npm test`) + `npm run build` | 7/7, build OK (Vitest now limited to `src/`) |
+| Backend (`./mvnw test`) | **1028/1028** (engine 750 incl. adaptation 211, insight 27, integration 50, split distribution 201) |
+| Frontend unit (`npm test`) + `npm run build` + `tsc -b` | 7/7, build OK, types OK (Vitest now limited to `src/`) |
+| Accessibility audit: `a11y-audit.mjs` (axe-core, WCAG 2.2 A/AA) | **100/100**: 90 screen scans (30 × 1280/768/360 px), 0 violations, 0 best-practice notes; keyboard, focus return, reduced motion |
+| Reflow: `reflow-320.mjs` | **10/10** at 320 px (after the goal-chip fix) |
 | Browser: `smoke-phase3.mjs` | 18/18 (dev; container verified in Phase 3) |
 | Browser: `smoke-plan.mjs` | 14/14 (now through the replan preview) |
 | Browser: `smoke-today.mjs` (Phase 5 loop on a demo account) | 20/20 |
 | Browser: `smoke-review.mjs` (weekly review, keep/accept → preview) | 28/28 |
 | Browser: `smoke-profile.mjs` ("What Studyfy has noticed") | 20/20 |
-| **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied) |
+| **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied); 1/1 again on dev after the dialog focus fix. **Not yet rerun after the replan change-kind fix** (the test runner ran out of memory; see risks). The same flow passed in `smoke-today` and `smoke-plan` after that fix |
 
 ## Time to deadline
 Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milestones (IMPLEMENTATION_PLAN §4): M1 (Dec 11 12:00) — met except the hosted URL; M2 (Dec 12 12:00) — met; M3 first plan in UI (Dec 13 18:00) — met on Dec 10; **M4 working adaptive loop (Dec 15) — met on Dec 10**. Well ahead of plan: P1 items (weekly review, charts, session screen) can be considered at checkpoint #3 without touching the protected buffer.
@@ -66,6 +75,10 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | 2026-12-10 | Review suggestions: at most one, fixed thresholds, never more work, 7 quiet days after an answer; accepting changes one profile setting and the plan only via a previewed replan | Agent (wellbeing rule, "student decides") |
 | 2026-12-10 | Demo seed includes a logged past week (plan version 1) so the review has data | Agent (demo data stays labelled and made up) |
 | 2026-12-10 | Replan "you reported a miss" trigger based on a stored miss count (V7); new "you changed a setting" trigger | Agent (D16; honesty fix found in browser review) |
+| 2026-12-10 | `@axe-core/playwright` added as a **dev-only** dependency for the accessibility audit (not shipped in the app) | Agent (7.4; standard WCAG checker) |
+| 2026-12-10 | `npm audit` reviewed. vitest/tinypool advisories are test tooling only. The react-router 6 advisories (open redirect through `<Link>`/`navigate` with attacker-controlled paths; SSR hydration) don't apply: every navigation target is a fixed internal path, `state.from` is never navigated to, and there is no SSR. Upgrading to v7 is a breaking change, so it is deferred and recorded here | Agent (security note; revisit if a redirect-from-URL feature is added) |
+| 2026-12-10 | Replan diff gains `NEW_LENGTH` (same start, different length) and `MORE_TIME` (existing blocks kept, more added); "Moved" now always means a different start | Agent (7.1 defect: "Moved 09:00 → 09:00" in the demo's next-morning preview) |
+| 2026-12-10 | Overcommitted banner names the first deadline that doesn't fit instead of week totals | Agent (7.1 defect: the banner contradicted its own headline) |
 
 ## Technical debt
 - `GET /api/plan` recomputes the input fingerprint on every read (cheap now; revisit if task lists get large).
@@ -74,12 +87,14 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 - `GET /api/today` rebuilds the planner inputs on every read (same cost as `GET /api/plan`).
 - The review covers only the 7 days before today (no picker for earlier weeks).
 - Plan versions made before V7 have no stored miss count; their previews still infer misses from block reasons.
+- react-router 6 → 7 upgrade deferred (see decisions log); dev-only vitest/tinypool advisories open.
+- No screen-reader session has been run (the agent can't operate NVDA or VoiceOver). Semantics are checked by axe and by role-based test selectors. An owner spot check with NVDA would add confidence.
 
 ## Critical risks (live)
 | Risk | Status |
 |---|---|
 | No hosted URL yet | Open — waiting for a hosting account; fallback R10 (compose + video) is ready |
-| Dev machine memory | Mitigated (capped heaps, one JVM at a time); slows builds |
+| Dev machine memory | **Open.** A VirtualBox VM (≈ 6.3 GB) and the Docker/WSL VM (≈ 5 GB) leave under 1 GB of commit memory. Node, Playwright and Maven runs crash at random (`0xC0000409`, "Zone Allocation failed"), and two sessions ended during such crashes. Capped heaps and one process at a time keep most checks running; the e2e rerun is pending. Closing the VirtualBox VM while testing fixes it (owner's choice) |
 | Devpost rules unverifiable by the agent | Open — owner to confirm once in a browser |
 | Owner-dependent steps late (registration, pilot, recording) | Open — listed above |
 | Git history contains the configured git name/email once public | Open — owner decision before Phase 8 |

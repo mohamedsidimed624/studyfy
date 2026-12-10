@@ -1,0 +1,348 @@
+{
+  "when": "2026-12-10T19:35:03.310Z",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "scans": [
+    {
+      "viewport": "tablet",
+      "screen": "sign in",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "sign in, field errors",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "create account",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "onboarding 1 consent",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "onboarding 2 about you",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "onboarding 3 what matters",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "onboarding 4 time and rest",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "onboarding 5 habits",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "onboarding 6 tasks",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "onboarding summary",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "today, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "plan, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "review, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "what matters, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "profile, empty",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "today with check-in",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "today, log dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "replan preview dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "today after update",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "plan, week",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "plan, why here dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "plan, day",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "review",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "review, table views",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "what matters",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "what matters, add task dialog with errors",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "what matters, split dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "profile",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "profile, edit dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "profile, delete dialog",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    }
+  ],
+  "results": [
+    [
+      "tablet · sign in",
+      true
+    ],
+    [
+      "tablet · sign in, field errors",
+      true
+    ],
+    [
+      "tablet · create account",
+      true
+    ],
+    [
+      "tablet · onboarding 1 consent",
+      true
+    ],
+    [
+      "tablet · onboarding 2 about you",
+      true
+    ],
+    [
+      "tablet · onboarding 3 what matters",
+      true
+    ],
+    [
+      "tablet · onboarding 4 time and rest",
+      true
+    ],
+    [
+      "tablet · onboarding 5 habits",
+      true
+    ],
+    [
+      "tablet · onboarding 6 tasks",
+      true
+    ],
+    [
+      "tablet · onboarding summary",
+      true
+    ],
+    [
+      "tablet · today, empty",
+      true
+    ],
+    [
+      "tablet · plan, empty",
+      true
+    ],
+    [
+      "tablet · review, empty",
+      true
+    ],
+    [
+      "tablet · what matters, empty",
+      true
+    ],
+    [
+      "tablet · profile, empty",
+      true
+    ],
+    [
+      "tablet · today with check-in",
+      true
+    ],
+    [
+      "tablet · today, log dialog",
+      true
+    ],
+    [
+      "tablet · replan preview dialog",
+      true
+    ],
+    [
+      "tablet · today after update",
+      true
+    ],
+    [
+      "tablet · plan, week",
+      true
+    ],
+    [
+      "tablet · plan, why here dialog",
+      true
+    ],
+    [
+      "tablet · plan, day",
+      true
+    ],
+    [
+      "tablet · review",
+      true
+    ],
+    [
+      "tablet · review, table views",
+      true
+    ],
+    [
+      "tablet · what matters",
+      true
+    ],
+    [
+      "tablet · what matters, add task dialog with errors",
+      true
+    ],
+    [
+      "tablet · what matters, split dialog",
+      true
+    ],
+    [
+      "tablet · profile",
+      true
+    ],
+    [
+      "tablet · profile, edit dialog",
+      true
+    ],
+    [
+      "tablet · profile, delete dialog",
+      true
+    ],
+    [
+      "no page or console errors",
+      true
+    ]
+  ]
+}
