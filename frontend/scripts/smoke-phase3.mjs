@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const out = process.argv[2] ?? '.';
-const base = 'http://localhost:5173';
+const base = process.env.BASE_URL ?? 'http://localhost:5173';
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, acceptDownloads: true });
 const errors = [];

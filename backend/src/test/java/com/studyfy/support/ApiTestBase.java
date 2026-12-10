@@ -6,9 +6,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -19,15 +21,24 @@ import org.springframework.web.context.WebApplicationContext;
  * (docker compose, database studyfy_test). Each test uses fresh random accounts, so tests never collide.
  */
 @SpringBootTest
+@Import(TestClockConfig.class)
 public abstract class ApiTestBase {
     @Autowired
     protected WebApplicationContext context;
+
+    @Autowired
+    protected MutableClock clock;
 
     protected MockMvc mvc;
 
     @BeforeEach
     void setUpMockMvc() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+    }
+
+    @AfterEach
+    void resetClock() {
+        clock.reset();
     }
 
     protected static String uniqueEmail() {

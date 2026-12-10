@@ -108,7 +108,7 @@ public class ProfileService {
                 .map(Enum::name).collect(Collectors.joining(","));
     }
 
-    static <T> List<T> parse(String csv, Function<String, T> fn) {
+    public static <T> List<T> parse(String csv, Function<String, T> fn) {
         if (csv == null || csv.isBlank()) return List.of();
         return Arrays.stream(csv.split(",")).map(String::trim).map(fn).toList();
     }

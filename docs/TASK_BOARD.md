@@ -5,22 +5,19 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T14:04:18.114Z
+Generated: 2026-12-10T14:29:48.989Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 26 / 54 |
-| P0 estimated hours done / total | 32.3 / 75.7 |
-| Actual hours logged | 14.1 |
+| P0 build tasks done | 27 / 54 |
+| P0 estimated hours done / total | 33.8 / 75.7 |
+| Actual hours logged | 16.3 |
 | Work in progress | 0 |
 
-## Backlog (29)
+## Backlog (26)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
-| 4.9 | Plan UI: week/day, load-vs-capacity, feasibility banner, protected time, Why here? | P0 | 3.5 |  | 4.8, 1.3 | |
-| 5.1 | Daily check-in API + UI (time, energy, focus) | P0 | 1.5 |  | 4.8 | |
-| 5.2 | Session log: done / actual minutes / reason / not logged | P0 | 2 |  | 4.8 | |
 | 5.3 | Adaptation engine: reason->action, no-cram, lighter day, gap reset (+property tests) | P0 | 3 |  | 5.2, 4.6 | |
 | 5.4 | Replan preview/accept API (+adaptation_event) | P0 | 1.5 |  | 5.3 | |
 | 5.5 | Replan diff UI (moved/split/deferred + reasons; accept/reject) | P0 | 2.5 |  | 5.4, 1.3 | |
@@ -48,7 +45,7 @@ Generated: 2026-12-10T14:04:18.114Z
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (9)
+## Ready (11)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -56,10 +53,12 @@ Generated: 2026-12-10T14:04:18.114Z
 | PRE-2 | Hands-on check of Shovel / My Study Life / Motion trial; correct RESEARCH.md competitor table (user) | P1 | 1.5 |  | - | Optional; competitor table is public-description-only until done. |
 | PRE-3 | Open abstracts for any warning-tagged evidence row before citing it (user) | P1 | 1.5 |  | - | |
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
-| 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 |  | 2.4 | Needs a hosting account; fallback R10 (compose + video). |
+| 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 | 1.2 | 2.4 | Dockerfile + SPA routing verified in container (18/18 journey, dev secret rejected); hosted URL still needs a hosting account |
 | 2.6 | ARCHITECTURE / API_SPEC / DATABASE_SCHEMA kept in sync; AI_USAGE draft | P0 | 0.7 |  | 2.3 | |
-| 4.8 | Plan API + persistence (plan_block versions) | P0 | 1.5 |  | 4.6, 3.5 | |
+| 4.9 | Plan UI: week/day, load-vs-capacity, feasibility banner, protected time, Why here? | P0 | 3.5 |  | 4.8, 1.3 | |
 | 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 |  | 4.7 | |
+| 5.1 | Daily check-in API + UI (time, energy, focus) | P0 | 1.5 |  | 4.8 | |
+| 5.2 | Session log: done / actual minutes / reason / not logged | P0 | 2 |  | 4.8 | |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 |  | 2.3 | |
 
 ## In Progress (0)
@@ -74,7 +73,7 @@ _empty_
 
 _empty_
 
-## Done (27)
+## Done (28)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -105,4 +104,5 @@ _empty_
 | 4.5 | Feasibility analysis + >=2 options (+scenarios) | P0 | 2 | 1 | 4.2, 4.3, 4.4 | Prefix-sum feasibility per deadline; verdict + >=2 options (defer, reduce scope, spare non-rest day, extension, keep). |
 | 4.6 | Scheduler: sessions, windows, breaks, spaced reviews (>=25 tests) | P0 | 3 | 2 | 4.5 | EDF + least-loaded spreading, steady pace for later/undated work, breaks, spaced review; 21 scenarios + 300-seed property test. |
 | 4.7 | Explanation generator (reason codes -> text) | P0 | 1.2 | 0.4 | 4.6 | Explainer: neutral English per reason code; banned-word check in property test. |
+| 4.8 | Plan API + persistence (plan_block versions) | P0 | 1.5 | 1 | 4.6, 3.5 | V3 plan_run/plan_block; PlanInputs (tz-aware), idempotent generate, stale flag, export; 5 integration tests |
 
