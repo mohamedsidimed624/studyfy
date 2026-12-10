@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Logo } from '../components/AppShell';
 import { Banner, Button, Card, TextField } from '../components/ui';
@@ -38,6 +38,7 @@ function AuthLayout({ title, intro, children }: { title: string; intro: string; 
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const deleted = (useLocation().state as { deleted?: boolean } | null)?.deleted === true;
   const [error, setError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
   const onSubmit = form.handleSubmit(async ({ email, password }) => {
@@ -52,6 +53,7 @@ export function LoginPage() {
   return (
     <AuthLayout title="Welcome back" intro="Sign in to see today's plan.">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        {deleted && <Banner tone="positive" role="status">Your account and all its data were deleted.</Banner>}
         {error && <Banner tone="error" role="alert">{error}</Banner>}
         <TextField label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register('email')} />
         <TextField label="Password" type="password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register('password')} />

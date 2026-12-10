@@ -17,5 +17,20 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  # Full stack in one command (judge fallback): docker compose --profile full up --build
+  app:
+    profiles: ["full"]
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/studyfy
+      DB_USER: studyfy
+      DB_PASSWORD: studyfy
+      JWT_SECRET: local-compose-secret-change-me-0123456789abcdef  # local fallback only; hosted deploys set their own secret
+      STUDYFY_DEMO_ENABLED: "true"
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   studyfy-pgdata:

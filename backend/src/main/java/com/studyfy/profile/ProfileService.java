@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -101,8 +102,10 @@ public class ProfileService {
         return s.isBlank() ? null : s.trim();
     }
 
+    /** Stored in declaration order (Mon..Sun for days) so every reader sees a stable, natural order. */
     private static String csv(Collection<? extends Enum<?>> values) {
-        return values.isEmpty() ? null : values.stream().distinct().map(Enum::name).collect(Collectors.joining(","));
+        return values.isEmpty() ? null : values.stream().distinct().sorted(Comparator.comparingInt(e -> e.ordinal()))
+                .map(Enum::name).collect(Collectors.joining(","));
     }
 
     static <T> List<T> parse(String csv, Function<String, T> fn) {

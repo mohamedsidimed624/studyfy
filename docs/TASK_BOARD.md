@@ -5,20 +5,19 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T11:24:48.613Z
+Generated: 2026-12-10T14:04:18.114Z
 
 | Metric | Value |
 |---|---|
-| P0 build tasks done | 21 / 54 |
-| P0 estimated hours done / total | 24.0 / 75.7 |
-| Actual hours logged | 11.9 |
-| Work in progress | 3 (**over WIP limit**) |
+| P0 build tasks done | 26 / 54 |
+| P0 estimated hours done / total | 32.3 / 75.7 |
+| Actual hours logged | 14.1 |
+| Work in progress | 0 |
 
-## Backlog (30)
+## Backlog (29)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
-| 4.8 | Plan API + persistence (plan_block versions) | P0 | 1.5 |  | 4.6, 3.5 | |
 | 4.9 | Plan UI: week/day, load-vs-capacity, feasibility banner, protected time, Why here? | P0 | 3.5 |  | 4.8, 1.3 | |
 | 5.1 | Daily check-in API + UI (time, energy, focus) | P0 | 1.5 |  | 4.8 | |
 | 5.2 | Session log: done / actual minutes / reason / not logged | P0 | 2 |  | 4.8 | |
@@ -49,7 +48,7 @@ Generated: 2026-12-10T11:24:48.613Z
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
 | 8.6 | Devpost text, Submission ID, opt-in prizes, links checked logged-out (user+claude) | P0 | 1.2 |  | 8.5, PRE-1 | |
 
-## Ready (10)
+## Ready (9)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -59,18 +58,13 @@ Generated: 2026-12-10T11:24:48.613Z
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 |  | 2.4 | Needs a hosting account; fallback R10 (compose + video). |
 | 2.6 | ARCHITECTURE / API_SPEC / DATABASE_SCHEMA kept in sync; AI_USAGE draft | P0 | 0.7 |  | 2.3 | |
-| 3.3 | Onboarding wizard (<=12 items, skippable, consent, fake-data notice) | P0 | 2.5 |  | 3.2, 1.3 | |
-| 3.7 | Profile page (self-reported vs observed tags) | P0 | 1 |  | 3.2 | |
+| 4.8 | Plan API + persistence (plan_block versions) | P0 | 1.5 |  | 4.6, 3.5 | |
 | 4.10 | Explain-back #1 (planner walkthrough for the user) | P0 | 0.5 |  | 4.7 | |
 | 7.2 | Security hygiene: secrets scan, CORS, auth tests | P0 | 0.8 |  | 2.3 | |
 
-## In Progress (3)
+## In Progress (0)
 
-| ID | Task | Pri | Est h | Actual h | Depends on | Notes |
-|---|---|---|---|---|---|---|
-| 3.4 | Goals CRUD API + UI ('What matters this term') (+tests) | P0 | 1.5 |  | 3.1, 1.3 | API + tests done (CRUD, validation, ownership). UI pending component kit. |
-| 3.5 | Tasks CRUD API + UI + split (estimate preserved) (+tests) | P0 | 2.5 |  | 3.4 | API + split (estimate preserved, 200-run property test) done. UI pending. |
-| 3.8 | Export + delete account (+cascade test) | P0 | 0.8 |  | 3.5 | Export + delete API done; cascade verified in DB. UI button pending (profile page). |
+_empty_
 
 ## Blocked (0)
 
@@ -80,7 +74,7 @@ _empty_
 
 _empty_
 
-## Done (22)
+## Done (27)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
@@ -98,7 +92,12 @@ _empty_
 | 2.4 | Auth frontend: screens, token handling, route guard, API client | P0 | 1.5 | 0.6 | 2.3, 1.3 | Login/register (RHF+zod), token store, route guards, onboarding gate; browser smoke: redirects, validation, wrong password, login. |
 | 3.1 | Flyway V2: student_profile, goal, task (+parent_task_id); flat entities | P0 | 1 | 0.4 | 2.2 | V2: student_profile, goal, task (+parent_task_id), INTEGER cols for Hibernate validate. |
 | 3.2 | Profile/assessment API + validation + consent flags (+tests) | P0 | 1 | 0.5 | 3.1 | PATCH/GET /api/profile, partial saves, consent timestamp, rest/study day conflict, tz validation; 3 tests. |
+| 3.3 | Onboarding wizard (<=12 items, skippable, consent, fake-data notice) | P0 | 2.5 | 0.6 | 3.2, 1.3 | 6-step wizard + summary; consent gate; browser smoke |
+| 3.4 | Goals CRUD API + UI ('What matters this term') (+tests) | P0 | 1.5 | 0.4 | 3.1, 1.3 | Goals by horizon on What matters; CRUD UI |
+| 3.5 | Tasks CRUD API + UI + split (estimate preserved) (+tests) | P0 | 2.5 | 0.6 | 3.4 | Task form (zod), split dialog, optimistic done; smoke 18/18 |
 | 3.6 | Authorization/ownership + validation integration tests | P0 | 1 | 0.3 | 3.5 | Ownership: B cannot read/modify/split/link A's data (404). |
+| 3.7 | Profile page (self-reported vs observed tags) | P0 | 1 | 0.3 | 3.2 | Self-reported vs observed sections; editor; days normalised to week order (+test) |
+| 3.8 | Export + delete account (+cascade test) | P0 | 0.8 | 0.3 | 3.5 | JSON export download + typed-confirm delete; verified in browser |
 | 4.1 | Domain model + engine interfaces (pure Java) | P0 | 0.7 | 0.3 | 3.1 | |
 | 4.2 | Estimate calibration (shrinkage, clamp) (+tests) | P0 | 1 | 0.3 | 4.1 | |
 | 4.3 | Capacity model: hours, energy, rest, hard caps (+property tests) | P0 | 1.2 | 0.5 | 4.1 | |

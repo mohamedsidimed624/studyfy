@@ -47,6 +47,19 @@ class ProfileIntegrationTest extends ApiTestBase {
     }
 
     @Test
+    void daysAreReturnedInWeekOrderWhateverTheInputOrder() throws Exception {
+        String token = registerAndGetToken();
+        mvc.perform(patch("/api/profile").header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"studyDays":["FRIDAY","MONDAY","MONDAY"],"restDays":["SUNDAY","SATURDAY"]}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.studyDays.length()").value(2))
+                .andExpect(jsonPath("$.studyDays[0]").value("MONDAY"))
+                .andExpect(jsonPath("$.restDays[0]").value("SATURDAY"))
+                .andExpect(jsonPath("$.restDays[1]").value("SUNDAY"));
+    }
+
+    @Test
     void rejectsOutOfRangeAndConflicts() throws Exception {
         String token = registerAndGetToken();
         mvc.perform(patch("/api/profile").header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
