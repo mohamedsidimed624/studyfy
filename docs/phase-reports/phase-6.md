@@ -130,15 +130,39 @@ Both were applied to the dev database. The production image applies them to a fr
 | 6.3 planned vs actual, estimate accuracy, rest honoured, one suggestion accept/reject; never auto-applied | ✅ `ReviewIntegrationTest` (keep changes nothing; accept changes one setting and the plan only via preview) and browser |
 | 6.5 two charts with accessible labels and a table fallback | ✅ browser: table views, focusable rows with labels, `role="meter"` with value text |
 | 6.4 stated vs observed on the profile, shown with source tags | ✅ `NoticedTest` (thresholds, ties, nothing compared), `ReviewIntegrationTest` (demo numbers, empty account) and `smoke-profile.mjs` (tags: Self-reported, Observed, System-estimated) |
-| 6.6 study session screen + break prompt (conditional) | ⏳ not started |
+| 6.6 study session screen + break prompt (conditional) | ✅ built after M4, 5.8 and the P0 Phase 7 checks were green; see the addendum below |
 
 ## Known issues / limits
 - The review always covers the 7 days before today. There is no picker for earlier weeks.
 - "Rest days kept free" and "the daily limit" reflect what was planned and logged. Studyfy cannot know about study that was never logged, and the UI says the numbers come "from what you logged".
 - The thresholds are design choices, not validated research values. They are documented and tested, and they only ever propose a lighter or better-placed week.
 
+## Addendum: 6.6 study session + break prompt (2026-12-10)
+Built once M4, 5.8, the Phase 7 P0 checks and Phase 8.2–8.4 were done, with the reserve untouched by it.
+
+**What was built**
+- `frontend/src/lib/session.ts`: a pure state machine (ready → focus ⇄ paused → break → finished). It holds the focus time done, the minutes to log (rounded, at least 1 once started), the clock text, and validated restore from storage. A session that is in progress turns Today's **Start** into **Resume**.
+- `frontend/src/pages/SessionPage.tsx` at `/session/:blockId`. The student picks the focus length (as planned, 25, 45 or 50 min) and the break length (5, 10 or 15 min, or the break the plan has next). Then: countdown, Pause/Resume, stop early, break prompt, "Log this block" with the minutes pre-filled, back to Today.
+- `LogDialog` takes optional `suggestedMin` and `onSaved`; nothing else in the log changed.
+- Client-only by design (ARCHITECTURE D17). No new table, endpoint or dependency.
+
+**Tests**
+| Check | Result |
+|---|---|
+| `session.test.ts` (10: focus counting, pause, time up → break at the right moment, stop early, finish, minutes, clock text, restore, in-progress) + `format.test.ts` | 17 / 17 |
+| `tsc -b`, production build | OK |
+| `smoke-session.mjs` (simulated clock: 25:00 → 15:00 after 10 min, pause stops the clock, time up → break prompt announced, Resume from Today keeps the break, break over, log pre-filled with 25, saved → Today shows done, session cleared, phone no sideways scroll) | 18 / 18, no console errors |
+| Regressions with the new Today button: smoke today 20, judge 14, plan 14, review 28, phase3 18; e2e | all pass; 1 / 1 |
+| a11y audit with the five session screens (setup, focus, paused, break, finished) | desktop 43/43, tablet 36/36, mobile 36/36: 105 scans, 0 violations, 0 notes |
+| 320 px reflow | pages 10/10 (3 session screens), dialogs 3/3 |
+
+**Defect found in self-review:** on Today, the `useNavigate` hook sat after the early return for break rows. It caused no error, because a row never changes kind, but it broke the rules of hooks. It now runs first. `sessionInProgress` moved from the page into `lib/session.ts`, so Today no longer imports a page module.
+
+**Screens:** `design/screenshots/phase6/session-setup.png`, `session-focus.png`, `session-paused.png`, `session-break.png`, `session-focus-mobile.png`, `today-start-session-mobile.png`. Copy: [COPY_AUDIT](../COPY_AUDIT.md) "Study session copy".
+
+**Limits:** no notifications or sound, so the prompt is seen only on the page or in the tab title. Closing the tab ends the session, and the timer counts real time, not demo time.
+
 ## Remaining tasks
-- 6.6 (session screen) only if time allows after the P0 Phase 7 passes.
 - Phase 7: 7.4 accessibility pass, 7.5 responsive pass, 7.6 pilot prep. Owner items: 7.7 pilot, explain-backs.
 - Phase 8.
 

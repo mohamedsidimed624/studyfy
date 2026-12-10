@@ -1,12 +1,12 @@
 # Studyfy — Progress
 
-_Last updated: 2026-12-10 ~23:30 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
+_Last updated: 2026-12-10 ~22:55 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Phase reports: [phase-reports/](phase-reports/).
 
 ## Current state
 - **Completed phases:** 0, 1, 3, 5 (reports written). Phase 2 is complete except **2.5 hosted URL (needs a hosting account)**. Phase 4 is complete except **4.10 explain-back (needs the owner)**; Phase 5 likewise except **5.9 explain-back #2 (needs the owner)**.
 - **Working now (milestone M4, the full loop):** onboarding → What matters → Plan → **Today** (check-in, ≤ 5 steps, first steps, breaks, log done/partly/didn't happen with a reason, "enough for today") → **replan preview** (lighter day, moved, shorter blocks, starts small, not planned — each with reasons) → accept or keep → Profile (edit, export incl. check-ins/logs/decisions, delete). **Demo mode:** a labelled demo week and simulated time for the video and the judge sandbox.
 - **Done since Phase 5:** 6.1 copy audit ([COPY_AUDIT.md](COPY_AUDIT.md)), 7.2 security hygiene, 7.3 Playwright main journey (green against the production image on a fresh database).
-- **P1 delivered (checkpoint #3, ahead of schedule):** 6.2 observed stats, 6.3 weekly review (`/review`: planned vs logged, not logged kept apart, rest days kept, daily limit, estimate accuracy, one suggestion the student accepts or keeps), 6.5 two accessible HTML charts with table views, **6.4 "What Studyfy has noticed" on the profile** (what you said next to what your logs show, with source tags; shown only with enough logging). Report: [phase-6.md](phase-reports/phase-6.md). Found and fixed on the way: replan previews blamed old, already-handled misses (now exact, V7).
+- **P1 delivered (checkpoint #3, ahead of schedule):** 6.2 observed stats, 6.3 weekly review (`/review`: planned vs logged, not logged kept apart, rest days kept, daily limit, estimate accuracy, one suggestion the student accepts or keeps), 6.5 two accessible HTML charts with table views, **6.4 "What Studyfy has noticed" on the profile** (what you said next to what your logs show, with source tags; shown only with enough logging), **6.6 study session + break prompt** (Start/Resume on Today → focus length and break of the student's choosing → break prompt → log with the minutes pre-filled; client-only, no new API). Report: [phase-6.md](phase-reports/phase-6.md). Found and fixed on the way: replan previews blamed old, already-handled misses (now exact, V7).
 - **Phase 7 (report: [phase-7.md](phase-reports/phase-7.md)):** 7.4 accessibility pass and 7.5 responsive pass done. An automated axe-core audit covers 30 screens and dialogs at 3 widths with zero WCAG A/AA violations, plus keyboard, focus-return, reduced-motion and 320 px reflow checks. 7.6 pilot kit ready for the owner: [pilot/](pilot/) (consent form, session script, notes template). Defects found and fixed from the 7.1 reserve:
   - dialogs dropped focus on close;
   - links relied on colour;
@@ -19,21 +19,22 @@ _Last updated: 2026-12-10 ~23:30 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
   - 8.3 judge sandbox: on demo-enabled servers, onboarding step 1 offers **Explore a demo week** (after consent). An empty demo Today offers **Go to tomorrow morning**. The judge path from sign-up passes 14/14 through the UI; the scripted run took under 20 seconds.
   - 8.6 Devpost text drafted: [SUBMISSION.md](SUBMISSION.md), with placeholders for links, the real pilot n and the owner's own words.
   - 8.4 demo script written from a beat-by-beat walk of the real demo week: [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (8 beats, 288 words, target 2:50, storyboard frames). The walk found two replan-preview defects, both fixed (decisions log).
-- **Next:** owner rehearsals ×2 and recording (8.4/8.5); 7.7 pilot (owner) whenever participants are available; 8.1 deploy once a hosting account exists. 6.6 (session screen) only if time allows.
+- **Next:** owner rehearsals ×2 and recording (8.4/8.5); 7.7 pilot (owner) whenever participants are available; 8.1 deploy once a hosting account exists. P1 is complete; 7.8 (P2) only if time allows, after the owner items.
 
 ## Test status
 | Suite | Result |
 |---|---|
 | Backend (`./mvnw test`) | **1034/1034** (engine 756 incl. adaptation 217, insight 27, integration 50, split distribution 201) |
-| Frontend unit (`npm test`) + `npm run build` + `tsc -b` | 7/7, build OK, types OK (Vitest now limited to `src/`) |
-| Accessibility audit: `a11y-audit.mjs` (axe-core, WCAG 2.2 A/AA) | **100/100**: 90 screen scans (30 × 1280/768/360 px), 0 violations, 0 best-practice notes; keyboard, focus return, reduced motion. Rerun on the final code (634c41f + log-dialog fallback): same |
-| Reflow: `reflow-320.mjs` | **10/10** at 320 px (after the goal-chip fix) |
+| Frontend unit (`npm test`) + `npm run build` + `tsc -b` | 17/17 (incl. study session 10), build OK, types OK |
+| Accessibility audit: `a11y-audit.mjs` (axe-core, WCAG 2.2 A/AA) | **115/115**: 105 screen scans (35 × 1280/768/360 px, incl. 5 study-session screens), 0 violations, 0 best-practice notes; keyboard, focus return, reduced motion |
+| Reflow: `reflow-320.mjs` | **13/13** at 320 px: pages 10 (incl. 3 study-session screens), dialogs 3 |
 | Browser: `smoke-phase3.mjs` | 18/18 (dev; container verified in Phase 3) |
 | Browser: `smoke-plan.mjs` | 14/14 (now through the replan preview) |
 | Browser: `smoke-today.mjs` (Phase 5 loop on a demo account) | 20/20 |
 | Browser: `smoke-review.mjs` (weekly review, keep/accept → preview) | 28/28 |
 | Browser: `smoke-profile.mjs` ("What Studyfy has noticed") | 20/20 |
 | Browser: `smoke-judge.mjs` (judge path from sign-up, UI only) | 14/14 |
+| Browser: `smoke-session.mjs` (study session, simulated clock) | 18/18 |
 | **Clean clone** (fresh `git clone` of 896429f) | `docker compose --profile full up --build` builds and starts; health OK; e2e 1/1 and `smoke-today` 20/20 against it on :8081; `./mvnw test` from the clone 1028/1028 |
 | **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied); 1/1 again on dev after the dialog focus fix, and **1/1 after the replan change-kind fix** (`634c41f`); 1/1 after the 8.3 judge-path changes |
 
@@ -91,6 +92,7 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | 2026-12-10 | Judge path: onboarding step 1 offers "Explore a demo week" when demo mode is on, enabled only after consent; it seeds the labelled demo and opens Today. An empty demo Today offers "Go to tomorrow morning". No new API | Agent (8.3; success criterion 1 "a judge sees the full loop in under three minutes". Demo on the hosted site is still the owner's DEMO_ENABLED decision) |
 | 2026-12-10 | Replan previews explain what changed, not the task's history: miss/"too big"/"starts small" reasons only for tasks reported against the current plan (or new to the task); moves off a lighter day say so (`MOVED_OFF_LIGHTER_DAY`); "didn't happen" → "didn't go as planned" (also covers *Partly*) | Agent (7.1 defect found while walking the demo for the script: the lighter-day preview blamed an old miss for moves caused by low energy) |
 | 2026-12-10 | A new task that gets no time at all is listed in the replan preview as *Not planned this week* with its reason, and the trigger says "Your tasks changed" (it used to be missing, and the preview said "nothing needs to move") | Agent (7.1 defect found in the demo walk: adding a quiz that didn't fit produced an empty preview, a silent overbooking in the preview) |
+| 2026-12-10 | 6.6 built (P1 conditional; the gate was met: M4, 5.8 and the Phase 7 P0 checks green). The study session is client-only: lengths are the student's choice, with no "right" length claimed; it ends in the usual log with the minutes pre-filled; no notifications, sounds or session counts | Agent (plan §8 Phase 6; D17) |
 | 2026-12-10 | Audit and reflow scripts no longer depend on the time of day: they reach the log dialog and "Why here?" from the next simulated morning when the real evening has no blocks | Agent (test reliability; found when a late run skipped a screen) |
 
 ## Technical debt

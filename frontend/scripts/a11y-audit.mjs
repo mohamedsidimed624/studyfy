@@ -189,6 +189,30 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
     if (!logScanned) logScanned = await scanLogDialog();
     if (!logScanned) check(`${vp.name} · today, log dialog`, false, 'no block to log, so it was not scanned');
 
+    // Study session (6.6): setup, focus, break, finished
+    const startSession = page.getByRole('button', { name: /^Start a session: / }).first();
+    if (await startSession.count()) {
+      await startSession.click();
+      await page.getByRole('group', { name: 'Focus for' }).waitFor();
+      await scan(page, vp, 'session setup');
+      await page.getByRole('button', { name: 'Start', exact: true }).click();
+      await page.getByRole('timer', { name: 'Focus time left' }).waitFor();
+      await scan(page, vp, 'session focus');
+      await page.getByRole('button', { name: 'Pause' }).click();
+      await page.getByRole('button', { name: 'Resume' }).waitFor();
+      await scan(page, vp, 'session paused');
+      await page.getByRole('button', { name: 'Stop here and take the break' }).click();
+      await page.getByRole('timer', { name: 'Break time left' }).waitFor();
+      await scan(page, vp, 'session break');
+      await page.getByRole('button', { name: 'End the break' }).click();
+      await page.getByRole('heading', { name: "Break's over" }).waitFor();
+      await scan(page, vp, 'session finished');
+      await page.getByRole('link', { name: 'Back to Today' }).click();
+      await page.getByRole('heading', { level: 1, name: 'Today' }).waitFor();
+    } else {
+      check(`${vp.name} · session screens`, false, 'no block to start a session on, so they were not scanned');
+    }
+
     await page.goto(`${base}/plan`);
     await page.getByRole('tab', { name: 'Week' }).waitFor();
     await scan(page, vp, 'plan, week');

@@ -15,6 +15,7 @@ Students plan more than they can sustainably do. When a day goes wrong, many pla
 - **Checks feasibility first.** Before scheduling, Studyfy says whether the week fits, is tight, or holds more work than time. If it doesn't fit, it names the deadline that doesn't fit and offers ways to make room. It never quietly overbooks.
 - **Plans inside your limits.** Blocks never go past your daily maximum, rest days stay empty, evenings after your cut-off stay free, and breaks sit between blocks. Every block answers "Why here?".
 - **Today.** Up to five small steps, a 10-minute first step for hard tasks, breaks shown, and "You've done enough for today".
+- **Study session (optional).** Start a step from Today, choose how long to focus and how long to break, and the screen tells you when it's break time. There's no "right" length and nothing is enforced; the minutes you did are filled in when you log the block.
 - **Adapts, with your approval.**
   - A three-tap check-in (time, energy, focus) can offer a lighter day.
   - Logging a block with a reason ("It felt too big", "Ran out of time"…) produces a replan preview: moved, shorter blocks, starts small, not planned this week. Each change has its reason.
@@ -35,7 +36,7 @@ Or run it locally with one command: `docker compose --profile full up --build`, 
 - **Frontend:** React 18 + TypeScript, Vite, Tailwind, TanStack Query, Radix dialogs and tabs.
 - **Backend:** Spring Boot 4 on Java 21, one deployable container serving the built frontend, PostgreSQL with Flyway migrations.
 - **Planning and adaptation engine:** plain Java with no framework code. It is deterministic, and its rules are tested as properties: never over the daily cap, rest days empty, nothing crammed, same input → same plan, estimate calibration bounded.
-- **Tests:** [[1034]] backend tests (unit, property and integration against a real database), a Playwright end-to-end journey (register → onboard → plan → a block that didn't happen → preview → accept), and an axe-core accessibility audit of 30 screens and dialogs at three widths with zero WCAG 2.2 A/AA violations.
+- **Tests:** [[1034]] backend tests (unit, property and integration against a real database), a Playwright end-to-end journey (register → onboard → plan → a block that didn't happen → preview → accept), and an axe-core accessibility audit of 35 screens and dialogs at three widths with zero WCAG 2.2 A/AA violations.
 
 ## Challenges
 - Making "don't overbook" a rule the scheduler can't break, and still giving useful options when the week doesn't fit.
@@ -51,7 +52,7 @@ Or run it locally with one command: `docker compose --profile full up --build`, 
 [[Owner, in your own words: 2–3 sentences.]]
 
 ## What's next
-A longer, properly designed study with more students before claiming any effect; calendar import; optional study-session timer with user-set breaks.
+A longer, properly designed study with more students before claiming any effect; calendar import; optional break notifications for when the study session is in another tab.
 
 ## Evidence and honesty
 - Energy and focus are self-reported planning inputs, not health measurements. Studyfy does not diagnose anything.

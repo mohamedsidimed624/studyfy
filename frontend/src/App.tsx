@@ -10,6 +10,7 @@ import { MattersPage } from './pages/MattersPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PlanPage } from './pages/PlanPage';
 import { ReviewPage } from './pages/ReviewPage';
+import { SessionPage } from './pages/SessionPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { TodayPage } from './pages/TodayPage';
 
@@ -54,6 +55,7 @@ export default function App() {
         <Route index element={<TodayPage />} />
         <Route path="plan" element={<PlanPage />} />
         <Route path="review" element={<ReviewPage />} />
+        <Route path="session/:blockId" element={<SessionPage />} />
         <Route path="matters" element={<MattersPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Banner, Button, Card, Chip, Dialog, EmptyState, ProtectedBlock, Skeleton, cn } from '../components/ui';
 import { CheckInCard } from '../features/CheckInCard';
 import { DemoTomorrowButton, TryDemoButton } from '../features/DemoBar';
@@ -7,6 +7,7 @@ import { LogDialog, OUTCOME_LABEL, REASON_LABEL } from '../features/LogDialog';
 import { ReplanDialog } from '../features/ReplanDialog';
 import { SplitDialog } from '../features/SplitDialog';
 import { duration, hhmm, longDay, shortDay } from '../lib/format';
+import { sessionInProgress } from '../lib/session';
 import { useTasks, useToday } from '../lib/queries';
 import type { Outcome, TodayItem, TodayView } from '../lib/types';
 
@@ -166,6 +167,7 @@ const STATUS_TONE: Record<Outcome, 'sage' | 'amber' | 'neutral'> = { DONE: 'sage
 function ItemRow({ item, onLog, onWhy, onSplit }: {
   item: TodayItem; onLog: (i: TodayItem) => void; onWhy: (i: TodayItem) => void; onSplit: (taskId: number) => void;
 }) {
+  const navigate = useNavigate();
   if (item.kind === 'BREAK') {
     return (
       <li className="flex items-center gap-3 px-1 text-sm text-muted">
@@ -177,6 +179,7 @@ function ItemRow({ item, onLog, onWhy, onSplit }: {
   }
   const logged = item.status === 'DONE' || item.status === 'PARTIAL' || item.status === 'MISSED';
   const outcome = logged ? (item.status as Outcome) : null;
+  const resumable = !logged && sessionInProgress(item.blockId);
   return (
     <li className={cn('flex flex-col gap-2 rounded-lg border p-4', item.status === 'DONE' ? 'border-sage/30 bg-sage-soft/40' : 'border-line bg-surface')}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -204,6 +207,12 @@ function ItemRow({ item, onLog, onWhy, onSplit }: {
           aria-label={`${logged ? 'Change log for' : 'Log'} ${item.title}`}>
           {logged ? 'Change' : 'Log'}
         </Button>
+        {!logged && (
+          <Button size="sm" variant="secondary" onClick={() => navigate(`/session/${item.blockId}`)}
+            aria-label={`${resumable ? 'Resume' : 'Start'} a session: ${item.title}`}>
+            {resumable ? 'Resume' : 'Start'}
+          </Button>
+        )}
         <Button size="sm" variant="ghost" onClick={() => onWhy(item)}>Why now?</Button>
         {item.suggestSplit && item.taskId !== null && !logged && (
           <Button size="sm" variant="ghost" onClick={() => onSplit(item.taskId!)}>Split into steps</Button>

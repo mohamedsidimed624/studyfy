@@ -17,8 +17,13 @@ export const REASON_LABEL: Record<MissReason, string> = {
 const REASONS = (Object.keys(REASON_LABEL) as MissReason[]).map((r) => ({ value: r, label: REASON_LABEL[r] }));
 const OUTCOMES = (Object.keys(OUTCOME_LABEL) as Outcome[]).map((o) => ({ value: o, label: OUTCOME_LABEL[o] }));
 
-/** Log what happened to one block: done, partly (minutes) or didn't happen, with an optional reason. */
-export function LogDialog({ item, open, onOpenChange }: { item: TodayItem | null; open: boolean; onOpenChange: (o: boolean) => void }) {
+/**
+ * Log what happened to one block: done, partly (minutes) or didn't happen, with an optional reason.
+ * From a study session, `suggestedMin` pre-fills the minutes and `onSaved` runs after a successful save.
+ */
+export function LogDialog({ item, open, onOpenChange, suggestedMin, onSaved }: {
+  item: TodayItem | null; open: boolean; onOpenChange: (o: boolean) => void; suggestedMin?: number; onSaved?: () => void;
+}) {
   const log = useLogSession();
   const undo = useUndoSession();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -30,7 +35,8 @@ export function LogDialog({ item, open, onOpenChange }: { item: TodayItem | null
     if (!item || !open) return;
     const logged = item.status === 'DONE' || item.status === 'PARTIAL' || item.status === 'MISSED';
     setOutcome(logged ? (item.status as Outcome) : null);
-    setMinutes(item.status === 'PARTIAL' && item.actualMin ? String(item.actualMin) : String(Math.round(item.minutes / 2)));
+    setMinutes(item.status === 'PARTIAL' && item.actualMin ? String(item.actualMin)
+      : String(suggestedMin && suggestedMin > 0 ? suggestedMin : Math.round(item.minutes / 2)));
     setReason(item.missReason);
     setFinishes(false);
     log.reset();
@@ -59,7 +65,7 @@ export function LogDialog({ item, open, onOpenChange }: { item: TodayItem | null
         reason: outcome === 'DONE' ? undefined : reason ?? undefined,
         finishesTask: outcome === 'MISSED' ? undefined : finishes,
       },
-      { onSuccess: () => onOpenChange(false) },
+      { onSuccess: () => { onSaved?.(); onOpenChange(false); } },
     );
   };
 

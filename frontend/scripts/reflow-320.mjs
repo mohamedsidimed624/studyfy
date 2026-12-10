@@ -61,6 +61,18 @@ if (part !== 'dialogs') for (const [path, name] of [['/', 'today'], ['/plan', 'p
   await page.getByRole('main').waitFor();
   await measure(name);
 }
+if (part !== 'dialogs') {
+  // study session (6.6): setup, focus, break
+  await page.goto(`${base}/`);
+  await page.getByRole('button', { name: /^Start a session: / }).first().click();
+  await page.getByRole('group', { name: 'Focus for' }).waitFor();
+  await measure('session setup');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await measure('session focus');
+  await page.getByRole('button', { name: 'Stop here and take the break' }).click();
+  await page.getByRole('timer', { name: 'Break time left' }).waitFor();
+  await measure('session break');
+}
 if (part !== 'pages') {
 await page.goto(`${base}/plan`);
 await page.getByRole('tab', { name: 'Day' }).click();

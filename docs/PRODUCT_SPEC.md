@@ -17,7 +17,7 @@ Status: living document. Priorities: **P0** must ship · **P1** only after P0 is
 | 9 | Adaptive Engine | Recalculate on change/miss; old-vs-new diff; the student decides | P0 | 5 |
 | 10 | Weekly Review | Planned vs actual, estimate accuracy, rest honoured, one suggestion | P1 | 6 |
 | — | Basic analytics | Two charts | P1 | 6 |
-| — | Study session + break prompt | Timer with user-set break prompt; feeds the session log | P1 (conditional) | 6 |
+| — | Study session + break prompt | Timer with user-set break prompt; feeds the session log | P1 — shipped (6.6) | 6 |
 | — | Optional AI recommendations | Gated; deterministic fallback; no PII | P2 | — |
 
 ## 2. User journey
@@ -81,6 +81,14 @@ Hours/commitments/days off/max hours → capacity caps · session length/time of
 - Respects capacity and **protected rest** — nothing extra appears inside protected time.
 - **"You've done enough for today"** when completed minutes >= 90% of today's planned minutes (extras stay collapsed and opt-in).
 - Copy contains no psychological or clinical framing.
+
+### Study session (P1, task 6.6) — as built
+- **Start** (or **Resume**) on every step of Today that isn't logged yet opens `/session/:blockId`.
+- The student chooses the focus length (the planned length, 25, 45 or 50 min) and the break (5, 10 or 15 min, or the break the plan has after this block). The hint says there's no single right length; nothing is enforced.
+- Focus counts down with **Pause / Resume** and **Stop here and take the break**. When focus time is up, the screen switches to the break prompt ("Time for a 5 min break", "Step away from the screen if you can"), announced politely to screen readers, with the time left in the tab title.
+- **Log this block** opens the usual log with the focus minutes pre-filled; saving returns to Today. Logging is never automatic.
+- The running session is kept in the tab's `sessionStorage` so leaving and coming back resumes it; it is never sent to the server, and it is cleared once the block is logged.
+- Not built: browser notifications, sounds, streaks or session counts.
 
 ## 6. Assessment (≈12 items, ≈3 min, skippable, **unvalidated**, no scores shown)
 - **A Context:** 1. study level · 2. fixed weekly commitments (classes, work) · 3. upcoming deadlines (become tasks).

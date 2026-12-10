@@ -46,6 +46,8 @@ Narration doubles as the captions. Speak at about 150 words a minute: 288 words 
 2. In beat 3, skip the "Why here?" dialog: the replan beats show reasons anyway.
 3. In beat 8, drop the end card.
 
+**Optional insert (only if both rehearsals come in under 2:40):** the study session, which shows the track's "break reminders". In beat 5, instead of **Log** on the one block, press **Start**, choose **5 min** under "Then a break of", **Start**, wait about 3 seconds, **Stop here and take the break** ("Time for a 5 min break"), then **Log this block**: **Done**, **Save**. Narration (about 8 s): "If it helps, start a focus session. You choose the lengths; when it's time, it reminds you to take your break." The session timer counts real time, not the demo clock, so don't wait for it to run out on camera; the break screen will say "You did 1 min of focus", which is accurate. Make no claim that any length is best.
+
 **If pilot sessions happened**, replace the first sentence of beat 8 with one sentence of real findings: "In a small pilot with N classmates, …" Use the actual n and real words only. Never add a pilot line otherwise.
 
 ## What must be visible (check each take)

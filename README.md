@@ -12,6 +12,7 @@ Students routinely plan more than they can sustainably do, and rigid planners tu
 - **Checks feasibility before scheduling.** The plan says whether your week fits, is tight, or holds more work than time. When it doesn't fit, it names the deadline that doesn't fit and offers ways to make room. Nothing extra is squeezed in.
 - **Plans the week.** It schedules blocks inside your limits, with breaks and protected time. Every block has a "Why here?" explanation.
 - **Today.** Up to five small steps, a 10-minute first step for hard tasks, scheduled breaks, and "You've done enough for today".
+- **Study session (optional).** Start any step from Today. You choose how long to focus and how long a break to take; no length is presented as the right one. You can pause or stop early, the screen tells you when it's time for the break, and the minutes you did are filled in when you log the block. Nothing is enforced or scored.
 - **Adapts with your approval.**
   - A three-tap check-in (time, energy, focus) can offer a lighter day.
   - Logging a block as partly done or not done, with a reason ("it felt too big"), leads to a **replan preview**: moved, same time with a new length, shorter blocks, starts small, not planned this week. Each change has its reason.
@@ -59,10 +60,10 @@ Development defaults match `docker-compose.yml`, so no `.env` is needed locally.
 | What | Command | Result at last run |
 |---|---|---|
 | Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1034 / 1034 |
-| Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 7 / 7 |
+| Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 17 / 17 |
 | End-to-end: register → onboard → plan → a block that didn't happen → preview → accept | `cd frontend && npm run e2e` (both servers running) | 1 / 1 |
-| Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge}.mjs <dir>` | 114 checks pass |
-| Accessibility (axe-core, WCAG 2.2 A/AA) and responsive audit at 1280 / 768 / 360 px, plus 320 px reflow | `node frontend/scripts/a11y-audit.mjs <dir>`, `node frontend/scripts/reflow-320.mjs` | 0 violations on 90 screen scans |
+| Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge,session}.mjs <dir>` | 132 checks pass |
+| Accessibility (axe-core, WCAG 2.2 A/AA) and responsive audit at 1280 / 768 / 360 px, plus 320 px reflow | `node frontend/scripts/a11y-audit.mjs <dir>`, `node frontend/scripts/reflow-320.mjs` | 0 violations on 105 screen scans |
 
 More detail: [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
@@ -87,6 +88,7 @@ React 18 + TypeScript + Vite + Tailwind, React Router and TanStack Query. Spring
 ## Privacy
 - Studyfy stores your profile answers, goals, tasks, plans, check-ins and what you log. Nothing else is collected.
 - There are no analytics, no third-party services and no sharing.
+- A study session's timer stays in your browser tab and is never sent to the server; only the log you choose to save is.
 - You can export or delete everything from your profile.
 - Demo accounts hold only made-up data and are labelled as such on every screen.
 

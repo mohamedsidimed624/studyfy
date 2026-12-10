@@ -49,4 +49,14 @@ Word scan over the changed files: no hits.
 
 Word scan over the new UI lines: no hits. Screens reviewed: `design/screenshots/phase8/judge-consent.png`, `judge-today.png`.
 
+### Study session copy (6.6, 2026-12-10)
+- **Today.** Every step that isn't logged yet gets **Start** (or **Resume** if a session is under way), named "Start a session: {task}" for screen readers.
+- **Setup.** "Focus for" (the planned length is marked "(as planned)"), "Then a break of", and the hint "Pick what suits you. There's no single right length, and nothing is enforced." No length is called best or recommended, and break timing makes no evidence claims (rule 7; PROJECT_BRIEF §6 lists "proven" break timing as a claim we can't make).
+- **Focus.** "Focus" / "Paused", "{n} min of {m} min · then a {b} min break", **Pause**, **Resume**, **Stop here and take the break**. Stopping early is offered as an ordinary choice, never as giving up.
+- **Break.** "Time for a {b} break", "Step away from the screen if you can. You did {n} of focus.", **Log this block**, **End the break**. Then "Break's over" and "You did {n} of focus on this block. Log how it went when you're ready."
+- **Screen reader.** One polite status line per change: "Focus started: 25 min.", "Paused.", "Time for a 5 min break.", "Break's over. Log how it went when you're ready."
+- No counts of sessions, no streaks, no sounds or notifications, and nothing is logged automatically.
+
+Word scan over `SessionPage.tsx`, `session.ts` and the Today and log-dialog changes, with the list above plus optimal, pomodoro, productive, best: the only hits are the `MISSED` enum (never shown) and "no single right length" (a disclaimer). Screens reviewed: `design/screenshots/phase6/session-setup.png`, `session-focus.png`, `session-paused.png`, `session-break.png`, `session-focus-mobile.png`, `today-start-session-mobile.png`.
+
 **Result: pass.** The screens were reviewed in `design/screenshots/phase6/` (including `profile-noticed-desktop.png` and `profile-noticed-mobile.png`) (review desktop, table view, mobile, accept → preview), `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).

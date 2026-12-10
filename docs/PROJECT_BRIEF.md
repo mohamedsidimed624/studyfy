@@ -28,8 +28,8 @@ Sustainable productivity, not maximum workload · protect rest · respect user-d
 | planners that fit student life | Strong |
 | balanced | Strong |
 | on top of their work | Strong |
-| healthy study habits and break reminders | Partial — breaks are scheduled and shown; active reminders only if the P1 session screen ships |
-| stay focused / focus tools | Weak — we are not a focus tool and claim nothing here |
+| healthy study habits and break reminders | Good — breaks are scheduled and shown; the optional study session (6.6) prompts the break on screen and in the tab title, at a length the student chooses. No browser notifications, and no claim about a "best" break length |
+| stay focused / focus tools | Partial — an optional, simple focus timer per block; we claim nothing about it improving focus |
 | reduce exam stress in small daily steps | Indirect — small steps + 10-minute first step; **no stress-reduction claim is supportable** |
 
 Pitch leads with **sustainable workload + protected rest**, not "growth".
