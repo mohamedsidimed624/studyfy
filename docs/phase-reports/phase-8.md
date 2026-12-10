@@ -77,16 +77,18 @@ I walked the demo week beat by beat at 1280×720 to write the script. The script
 |---|---|
 | After a low-energy check-in, the preview listed "Moved: Chemistry lab report, Fri → Sat" with the reasons **"Placed again because an earlier block didn't happen"** and "felt too big". The block moved because Friday got lighter. Those reasons came from a report made against an older plan (the demo's past week, where that block was only *partly* done) | Changes now show only reasons that are news. Miss, "too big" and "starts small" reasons appear only if the task was reported against the **current** plan (`reportedNow`, from current-plan blocks logged *Partly* or *Didn't happen*) or if the reason is new to its blocks. A block moved off a lighter day leads with **"Moved off Fri 11 Dec, which is planned lighter because you reported low energy."** The main reason is the first non-adaptive one (for example the due date). "Didn't happen" became **"didn't go as planned"**, because the reason also covers *Partly* |
 
+| Adding a new quiz that didn't fit anywhere produced a preview that said "Nothing in the rest of your plan needs to move". `Adaptation.diff` only compared tasks with blocks in either plan, so new work that got no time at all was silently missing from the preview. This broke the "never silently overbook" rule at the moment the student decides | A task left without any time that wasn't already listed as not fitting in the current plan (`unscheduledBefore`, passed by the service) is now listed as **Not planned this week** with its reason ("3 h doesn't fit this week within your limits"), and the trigger reads "Your tasks changed". New `AdaptationTest` case; backend 1034/1034 |
+
 **After the fix**, in the same demo:
 - The lighter-day preview explains each move by the lighter day.
 - The "too big" preview keeps "didn't go as planned" and "felt too big" on the block that was reported, while blocks that only shifted show their due date.
 
 Tests:
 - 5 new `AdaptationTest` cases: carried-over reason not shown; new report shown; report against an older plan not news; reason new to the task shown; move off a lighter day.
-- Backend **1033/1033**.
+- Backend **1033/1033**, then **1034/1034** after the second fix.
 - Smoke today 20/20, plan 14/14, review 28/28, judge 14/14, profile 20/20; e2e 1/1.
 
-Reserve used in Phase 8: about 0.7 h.
+Reserve used in Phase 8: about 1.1 h.
 
 ## 8.6 Devpost text (draft)
 [SUBMISSION.md](../SUBMISSION.md):

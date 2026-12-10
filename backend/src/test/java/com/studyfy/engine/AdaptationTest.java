@@ -203,6 +203,23 @@ class AdaptationTest {
     }
 
     @Test
+    void newWorkThatGetsNoTimeAtAllIsListedNotDroppedSilently() {
+        // the demo's "new quiz" preview said "nothing needs to move" when the new task didn't fit anywhere
+        PlannedBlock kept = block(1, MON, 9, 40, ReasonCode.DUE_DATE);
+        PlanResult after = new PlanResult(List.of(kept), List.of(), null,
+                List.of(new Unscheduled(2, "Quiz revision", 180, ReasonCode.OVER_CAPACITY)), Map.of());
+        List<Change> changes = Adaptation.diff(List.of(kept), List.of(), after, Set.of(1L, 2L), List.of(), Set.of(), Set.of());
+        assertThat(changes).singleElement().satisfies(c -> {
+            assertThat(c.kind()).isEqualTo(ChangeKind.DEFERRED);
+            assertThat(c.taskId()).isEqualTo(2L);
+            assertThat(c.minutes()).isEqualTo(180);
+            assertThat(c.reasons()).extracting(r -> r.code()).containsExactly(ReasonCode.OVER_CAPACITY);
+        });
+        assertThat(Adaptation.diff(List.of(kept), List.of(), after, Set.of(1L, 2L), List.of(), Set.of(), Set.of(2L)))
+                .as("already listed as not fitting in the current plan: not news").isEmpty();
+    }
+
+    @Test
     void aReasonThatIsNewToTheTaskExplainsTheChange() {
         List<Change> changes = Adaptation.diff(List.of(block(1, MON, 9, 40, ReasonCode.DUE_DATE)), List.of(),
                 only(List.of(block(1, MON, 9, 25, ReasonCode.SHORTER_BLOCKS_AFTER_TOO_BIG, ReasonCode.DUE_DATE),

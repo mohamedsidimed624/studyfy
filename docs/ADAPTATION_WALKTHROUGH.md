@@ -46,7 +46,7 @@ Every plan stores a **fingerprint** of what shaped it: tasks (including the adap
    - *Shorter blocks* — after "too big".
    - *Starts small* — a 10-minute first step was added.
    - *Added* — new work, or not-logged work returning.
-   - *Not planned this week* — doesn't fit within the limits, with the planner's reason.
+   - *Not planned this week* — doesn't fit within the limits, with the planner's reason. This includes **new work that gets no time at all**: the service passes the tasks the current plan already listed as not fitting, and any other task left without time is listed, with the "Your tasks changed" trigger.
    - *Taken out* — the task was finished.
 
    **Which reasons a change shows.** A change shows why it differs from the current plan, not the task's whole history:

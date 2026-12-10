@@ -116,14 +116,24 @@ public final class Adaptation {
         return diff(before, beforeDays, after, openTaskIds, past, reported);
     }
 
+    /** As below, treating work that has no blocks in either plan as already known. */
+    public static List<Change> diff(List<PlannedBlock> before, List<DayLoad> beforeDays, PlanResult after,
+            Set<Long> openTaskIds, List<PastBlock> past, Set<Long> reportedNow) {
+        Set<Long> known = new TreeSet<>();
+        after.unscheduled().forEach(u -> known.add(u.taskId()));
+        return diff(before, beforeDays, after, openTaskIds, past, reportedNow, known);
+    }
+
     /**
      * As above, when {@code past} also holds older history.
      *
      * @param reportedNow tasks with a block reported as partly done or not done against the current plan: only for
      *                    them is a miss reason news; for the rest it is carried over from an older plan
+     * @param unscheduledBefore tasks the current plan already listed as not fitting; any other task that gets no
+     *                    time at all is new work that doesn't fit, and is listed as such (never dropped silently)
      */
     public static List<Change> diff(List<PlannedBlock> before, List<DayLoad> beforeDays, PlanResult after,
-            Set<Long> openTaskIds, List<PastBlock> past, Set<Long> reportedNow) {
+            Set<Long> openTaskIds, List<PastBlock> past, Set<Long> reportedNow, Set<Long> unscheduledBefore) {
         Map<Long, List<PlannedBlock>> b = byTask(before);
         Map<Long, List<PlannedBlock>> a = byTask(after.blocks());
         Map<Long, Unscheduled> unscheduled = new HashMap<>();
@@ -201,6 +211,11 @@ public final class Adaptation {
             }
         }
 
+        for (Unscheduled un : after.unscheduled()) {
+            if (b.containsKey(un.taskId()) || a.containsKey(un.taskId()) || unscheduledBefore.contains(un.taskId())) continue;
+            changes.add(new Change(ChangeKind.DEFERRED, un.taskId(), un.title(), null, null, null, null, null, un.minutes(),
+                    List.of(Reason.of(un.reason()))));
+        }
         for (DayLoad d : lighterDays) {
             changes.add(new Change(ChangeKind.LIGHTER_DAY, null, "A lighter day", d.date(), null, d.date(), null, null,
                     beforePlanned.get(d.date()) - d.plannedMin(), List.of(Reason.of(ReasonCode.LOW_ENERGY_DAY))));

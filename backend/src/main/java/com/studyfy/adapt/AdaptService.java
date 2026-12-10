@@ -87,10 +87,12 @@ public class AdaptService {
                 .filter(b -> PlanBlock.Status.MISSED.name().equals(b.getStatus())
                         || PlanBlock.Status.PARTIAL.name().equals(b.getStatus()))
                 .forEach(b -> reportedNow.add(b.getTaskId()));
-        List<Change> changes = Adaptation.diff(ahead, plans.summary(active).days(), result, built.openTaskIds(),
-                built.past(), reportedNow);
-        boolean welcomeBack = welcomeBack(built.past(), built.today());
         Summary activeSummary = plans.summary(active);
+        Set<Long> unscheduledBefore = new HashSet<>();
+        activeSummary.unscheduled().forEach(u -> unscheduledBefore.add(u.taskId()));
+        List<Change> changes = Adaptation.diff(ahead, activeSummary.days(), result, built.openTaskIds(),
+                built.past(), reportedNow, unscheduledBefore);
+        boolean welcomeBack = welcomeBack(built.past(), built.today());
         Set<Long> knownTasks = new HashSet<>();
         activeBlocks.forEach(b -> knownTasks.add(b.getTaskId()));
         activeSummary.unscheduled().forEach(u -> knownTasks.add(u.taskId()));
@@ -193,6 +195,9 @@ public class AdaptService {
             if (c.kind() == ChangeKind.ADDED && !codes.contains(ReasonCode.NOT_LOGGED_RETURNED)
                     && !knownTasks.contains(c.taskId())) {
                 t.add(Trigger.NEW_WORK);
+            }
+            if (c.kind() == ChangeKind.DEFERRED && c.taskId() != null && !knownTasks.contains(c.taskId())) {
+                t.add(Trigger.NEW_WORK); // new work that doesn't fit at all
             }
         }
         if (t.isEmpty()) t.add(Trigger.PLAN_INPUTS_CHANGED);
