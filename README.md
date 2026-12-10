@@ -2,15 +2,71 @@
 
 A student-aware planner that **checks whether your week is sustainable before you commit**, protects the rest you choose, and reshapes the plan — with clear reasons and your approval — when real life changes.
 
-Built solo for **Ryze Hacks 2026** · track **Wellbeing & Productivity**.
-
-> Status: in development during the hackathon window (Dec 10–17, 2026). See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/TASK_BOARD.md](docs/TASK_BOARD.md).
+Built solo for **Ryze Hacks 2026**, track **Wellbeing & Productivity**, inside the hackathon window (Dec 10–17, 2026). Built with AI assistance, disclosed in [docs/AI_USAGE.md](docs/AI_USAGE.md).
 
 ## Why
-Students routinely plan more than they can sustainably do; rigid planners turn missed tasks into guilt instead of a better plan. Studyfy treats your limits as **hard constraints inside the scheduler**, never crams missed work, and explains every decision.
+Students routinely plan more than they can sustainably do, and rigid planners turn a missed task into guilt instead of a better plan. Studyfy treats your limits as **hard constraints inside the scheduler**: it never squeezes missed work into your rest, and it explains every decision. Most planners optimise how full your calendar is. Studyfy optimises for work you can sustain.
 
-## Core loop
-Understand → Define goals → Plan (with a feasibility check) → Execute (Today screen) → Reflect → Adapt (replan preview you accept or reject).
+## What it does
+- **Understands your limits.** A short, skippable onboarding covers study days, a protected rest day, the most you'll study in one day, no study after a set time, session length, and what gets in the way. Your profile labels every fact by where it came from: *what you told Studyfy*, *what your logs show*, or *what Studyfy estimates*.
+- **Checks feasibility before scheduling.** The plan says whether your week fits, is tight, or holds more work than time. When it doesn't fit, it names the deadline that doesn't fit and offers ways to make room. Nothing extra is squeezed in.
+- **Plans the week.** It schedules blocks inside your limits, with breaks and protected time. Every block has a "Why here?" explanation.
+- **Today.** Up to five small steps, a 10-minute first step for hard tasks, scheduled breaks, and "You've done enough for today".
+- **Adapts with your approval.**
+  - A three-tap check-in (time, energy, focus) can offer a lighter day.
+  - Logging a block as partly done or not done, with a reason ("it felt too big"), leads to a **replan preview**: moved, same time with a new length, shorter blocks, starts small, not planned this week. Each change has its reason.
+  - You accept or keep your current plan. Nothing changes until you choose.
+- **Weekly review.**
+  - Planned vs logged time, with blocks you didn't log kept separate (never assumed missed).
+  - Rest days kept free, your daily limit, and how long your tasks really take compared with your estimates.
+  - At most **one** suggestion, which never adds work, and which you accept or keep.
+- **What Studyfy has noticed.** What you said next to what your logs show, shown only once there is enough logging to say anything.
+- **Your data.** Download everything as JSON, or delete your account, at any time.
+
+## Try it
+- **Hosted demo:** the link is added at submission (see the Devpost entry).
+- **Demo week:** on an empty Today screen, choose **"Try it with a demo week"**. You get made-up, clearly labelled data with simulated time. Use **Next morning** or **+3 hours** in the demo bar to see the plan adapt.
+
+## Run it locally
+You need Docker Desktop. For development you also need JDK 21 and Node 20.19+ or 22.12+ (required by Vite 7).
+
+### One command (judges)
+```bash
+docker compose --profile full up --build
+```
+Open http://localhost:8081. This builds the single production container (the React build served by Spring Boot) next to PostgreSQL 16, with demo accounts enabled.
+
+### Development
+Run each line from the repository root, the last two in their own terminals:
+```bash
+docker compose up -d db                     # PostgreSQL on localhost:5433 (dev + test databases)
+cd backend && ./mvnw spring-boot:run        # API on http://localhost:8080 (Windows: mvnw.cmd)
+cd frontend && npm ci && npm run dev        # UI on http://localhost:5173 (proxies /api to 8080)
+```
+Development defaults match `docker-compose.yml`, so no `.env` is needed locally. See [.env.example](.env.example) for the variables.
+
+| Variable | Purpose |
+|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | PostgreSQL connection |
+| `JWT_SECRET` | Token signing key (≥ 32 random bytes). **Required in production;** the development default is refused under the `prod` profile |
+| `CORS_ORIGINS` | Allowed browser origins (empty = same origin only in production) |
+| `DEMO_ENABLED` | Labelled demo accounts and simulated time (on in development, off in production unless set) |
+| `SPRING_PROFILES_ACTIVE` | `prod` in the container |
+| `PORT` | HTTP port (default 8080) |
+
+## Tests
+| What | Command | Result at last run |
+|---|---|---|
+| Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1028 / 1028 |
+| Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 7 / 7 |
+| End-to-end: register → onboard → plan → a block that didn't happen → preview → accept | `cd frontend && npm run e2e` (both servers running) | 1 / 1 |
+| Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile}.mjs <dir>` | 100 checks pass |
+| Accessibility (axe-core, WCAG 2.2 A/AA) and responsive audit at 1280 / 768 / 360 px, plus 320 px reflow | `node frontend/scripts/a11y-audit.mjs <dir>`, `node frontend/scripts/reflow-320.mjs` | 0 violations on 90 screen scans |
+
+More detail: [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
+
+## How it's built
+React 18 + TypeScript + Vite + Tailwind, React Router and TanStack Query. Spring Boot 4 (Java 21) as a single monolith, with PostgreSQL and Flyway migrations. The planning and adaptation engine is **pure Java with no framework code**: deterministic and property-tested. Authentication uses BCrypt password hashes and HS256 tokens that expire after 24 hours. Architecture and decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Documentation
 | Doc | Contents |
@@ -18,18 +74,45 @@ Understand → Define goals → Plan (with a feasibility check) → Execute (Tod
 | [PROJECT_BRIEF](docs/PROJECT_BRIEF.md) | Problem, positioning, rules, scoring, claims we can and cannot make |
 | [PRODUCT_SPEC](docs/PRODUCT_SPEC.md) | Modules, journey, wellbeing rules, engine, Today screen, assessment |
 | [RESEARCH](docs/RESEARCH.md) | Evidence table with verification status, competitors, impact evaluation |
-| [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Design direction, tokens, components |
+| [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Design direction, tokens, components, accessibility |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Stack, packages, data flow, decisions |
 | [API_SPEC](docs/API_SPEC.md) · [DATABASE_SCHEMA](docs/DATABASE_SCHEMA.md) | Contracts |
+| [ENGINE_WALKTHROUGH](docs/ENGINE_WALKTHROUGH.md) · [ADAPTATION_WALKTHROUGH](docs/ADAPTATION_WALKTHROUGH.md) | How the planner and the replanning work, step by step |
 | [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md) · [TEST_PLAN](docs/TEST_PLAN.md) | Phases, critical path, tests |
-| [PROGRESS](docs/PROGRESS.md) · [TASK_BOARD](docs/TASK_BOARD.md) | Live status |
+| [PROGRESS](docs/PROGRESS.md) · [TASK_BOARD](docs/TASK_BOARD.md) · [phase reports](docs/phase-reports/) | Status and what was verified |
+| [COPY_AUDIT](docs/COPY_AUDIT.md) | Wording rules: no guilt, no diagnosis, no streaks |
 | [AI_USAGE](docs/AI_USAGE.md) | AI disclosure |
 
-## Running locally
-Requirements: JDK 21, Node 20+, Docker Desktop. Run instructions are added in Phase 2.
+## Privacy
+- Studyfy stores your profile answers, goals, tasks, plans, check-ins and what you log. Nothing else is collected.
+- There are no analytics, no third-party services and no sharing.
+- You can export or delete everything from your profile.
+- Demo accounts hold only made-up data and are labelled as such on every screen.
 
 ## Honesty notes
-Energy and focus are self-reported planning inputs, not health measurements. Studyfy does not diagnose anything and makes no stress-reduction or efficacy claims. Any pilot results reported are qualitative, from a small consented group, with the actual n stated.
+- Energy and focus are self-reported planning inputs, not health measurements.
+- Studyfy does not diagnose anything and makes no claims that it reduces stress or improves grades.
+- The weekly review's suggestion rules are documented design choices, not validated research thresholds.
+- Any pilot findings are qualitative, from a small consented group, with the actual number of participants stated.
 
-## Credits
-Third-party libraries and licences are listed here as they are added.
+## Credits and licences
+Studyfy is built on these open-source libraries (licences as declared by each package):
+
+**Frontend:**
+- React, React DOM, React Router, TanStack Query, React Hook Form (+ resolvers), Zod, Radix UI (Dialog, Tabs), Tailwind CSS, Vite, Vitest — MIT.
+- TypeScript, Playwright — Apache-2.0.
+- axe-core for Playwright — MPL-2.0 (development only).
+
+Fonts are the system fonts of your device; none are bundled.
+
+**Backend** (the jars bundled in the server, checked against each package's POM or jar manifest):
+- Spring Boot, Spring Framework, Spring Security, Spring Data JPA, embedded Apache Tomcat, Hibernate ORM and Validator, Flyway, HikariCP, Jackson, Nimbus JOSE + JWT, Micrometer, Byte Buddy, ClassMate, JBoss Logging, Apache Commons Logging, Log4j API (bridge only), SnakeYAML, JSpecify, Jakarta Validation and Inject APIs — Apache-2.0.
+- PostgreSQL JDBC driver — BSD-2-Clause. ANTLR runtime (used by Hibernate) — BSD.
+- Logback — EPL-2.0 or LGPL-2.1. SLF4J — MIT. Checker Framework qualifiers — MIT.
+- Jakarta Persistence, Annotations and Transactions APIs — EPL-2.0 (with GPL-2.0 + Classpath Exception or EDL-1.0 alternatives). Jakarta XML Binding and its runtime (JAXB, TXW2, istack), Jakarta Activation, Angus Activation — EDL-1.0 (BSD-3-Clause style). AspectJ weaver — EPL-2.0.
+
+Tests only (not bundled): JUnit — EPL-2.0; AssertJ — Apache-2.0; Mockito — MIT; Hamcrest — BSD-3-Clause.
+
+**Container images:** `eclipse-temurin` (OpenJDK 21, GPL-2.0 with Classpath Exception), `node` (build stage only), `postgres:16-alpine` (PostgreSQL Licence).
+
+These are summaries; each library's own licence file is the authority.

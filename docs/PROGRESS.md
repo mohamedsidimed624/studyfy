@@ -14,21 +14,21 @@ _Last updated: 2026-12-10 ~20:20 UTC._ Board: [TASK_BOARD.md](TASK_BOARD.md). Pl
   - a long goal chip overflowed at 320 px;
   - the overcommitted banner contradicted itself;
   - the replan preview showed "Moved 09:00 → 09:00".
-- **Next:** 7.7 pilot (owner) whenever participants are available; e2e rerun once memory allows (see Test status); then Phase 8 preparation (README, sandbox, script). 6.6 (session screen) only if time allows.
+- **Next:** 7.7 pilot (owner) whenever participants are available; Phase 8 preparation (README, sandbox, script). 6.6 (session screen) only if time allows.
 
 ## Test status
 | Suite | Result |
 |---|---|
 | Backend (`./mvnw test`) | **1028/1028** (engine 750 incl. adaptation 211, insight 27, integration 50, split distribution 201) |
 | Frontend unit (`npm test`) + `npm run build` + `tsc -b` | 7/7, build OK, types OK (Vitest now limited to `src/`) |
-| Accessibility audit: `a11y-audit.mjs` (axe-core, WCAG 2.2 A/AA) | **100/100**: 90 screen scans (30 × 1280/768/360 px), 0 violations, 0 best-practice notes; keyboard, focus return, reduced motion |
+| Accessibility audit: `a11y-audit.mjs` (axe-core, WCAG 2.2 A/AA) | **100/100**: 90 screen scans (30 × 1280/768/360 px), 0 violations, 0 best-practice notes; keyboard, focus return, reduced motion. Rerun on the final code (634c41f + log-dialog fallback): same |
 | Reflow: `reflow-320.mjs` | **10/10** at 320 px (after the goal-chip fix) |
 | Browser: `smoke-phase3.mjs` | 18/18 (dev; container verified in Phase 3) |
 | Browser: `smoke-plan.mjs` | 14/14 (now through the replan preview) |
 | Browser: `smoke-today.mjs` (Phase 5 loop on a demo account) | 20/20 |
 | Browser: `smoke-review.mjs` (weekly review, keep/accept → preview) | 28/28 |
 | Browser: `smoke-profile.mjs` ("What Studyfy has noticed") | 20/20 |
-| **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied); 1/1 again on dev after the dialog focus fix. **Not yet rerun after the replan change-kind fix** (the test runner ran out of memory; see risks). The same flow passed in `smoke-today` and `smoke-plan` after that fix |
+| **E2E: `npm run e2e`** (register → onboard → plan → miss → preview → accept) | **1/1**, twice, against the prod image (`prod` profile, fresh DB, V1–V5 applied); 1/1 again on dev after the dialog focus fix, and **1/1 after the replan change-kind fix** (`634c41f`) |
 
 ## Time to deadline
 Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milestones (IMPLEMENTATION_PLAN §4): M1 (Dec 11 12:00) — met except the hosted URL; M2 (Dec 12 12:00) — met; M3 first plan in UI (Dec 13 18:00) — met on Dec 10; **M4 working adaptive loop (Dec 15) — met on Dec 10**. Well ahead of plan: P1 items (weekly review, charts, session screen) can be considered at checkpoint #3 without touching the protected buffer.
@@ -44,6 +44,8 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | Open the Devpost rules once in a browser | Before 8.6 | Agent cannot fetch Devpost (HTTP 403) |
 | Pilot participants (3–5 classmates, consented) | 7.7 | Qualitative evidence |
 | Git identity (real email vs noreply) before the repo goes public | 8.6 | Privacy |
+| Project licence (for example MIT), or none, before the repo goes public | 8.6 | There is no LICENSE file yet; third-party credits are in the README |
+| Pilot kit review: [pilot/CONSENT.md](pilot/CONSENT.md) and [pilot/SCRIPT.md](pilot/SCRIPT.md) | Before 7.7 | The consent wording is yours to approve (plan task 7.6: "consent reviewed by you") |
 
 ## Task 0.1 — rules review (2026-12-10)
 | Check | Result |
@@ -94,7 +96,7 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | Risk | Status |
 |---|---|
 | No hosted URL yet | Open — waiting for a hosting account; fallback R10 (compose + video) is ready |
-| Dev machine memory | **Open.** A VirtualBox VM (≈ 6.3 GB) and the Docker/WSL VM (≈ 5 GB) leave under 1 GB of commit memory. Node, Playwright and Maven runs crash at random (`0xC0000409`, "Zone Allocation failed"), and two sessions ended during such crashes. Capped heaps and one process at a time keep most checks running; the e2e rerun is pending. Closing the VirtualBox VM while testing fixes it (owner's choice) |
+| Dev machine memory | Mitigated. With a VirtualBox VM running, under 1 GB of commit memory was left and runs crashed at random. The owner closes the VM while testing (≈ 5.8 GB free then). Capped heaps and one JVM at a time remain the rule |
 | Devpost rules unverifiable by the agent | Open — owner to confirm once in a browser |
 | Owner-dependent steps late (registration, pilot, recording) | Open — listed above |
 | Git history contains the configured git name/email once public | Open — owner decision before Phase 8 |

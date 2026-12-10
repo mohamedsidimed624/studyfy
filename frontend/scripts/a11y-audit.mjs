@@ -164,13 +164,18 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
     await page.goto(`${base}/`);
     await page.getByRole('heading', { name: "How's today looking?" }).waitFor({ timeout: 8000 }).catch(() => {});
     await scan(page, vp, 'today with check-in');
-    const logBtn = page.getByRole('button', { name: /^Log / }).first();
-    if (await logBtn.count()) {
+    // The demo clock follows the real one, so late in the day there may be
+    // nothing left to log; then the log dialog is scanned after "Next morning".
+    const scanLogDialog = async () => {
+      const logBtn = page.getByRole('button', { name: /^Log / }).first();
+      if (!(await logBtn.count())) return false;
       await logBtn.click();
       await page.getByRole('dialog', { name: 'How did it go?' }).waitFor();
       await scan(page, vp, 'today, log dialog');
       await closeDialog(page);
-    }
+      return true;
+    };
+    let logScanned = await scanLogDialog();
     await page.getByRole('button', { name: 'Next morning' }).click();
     const update = page.getByRole('button', { name: 'See the update' });
     if (await update.first().waitFor({ timeout: 8000 }).then(() => true, () => false)) {
@@ -181,6 +186,8 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
       await page.getByRole('dialog').waitFor({ state: 'hidden' }).catch(() => {});
     }
     await scan(page, vp, 'today after update');
+    if (!logScanned) logScanned = await scanLogDialog();
+    if (!logScanned) check(`${vp.name} · today, log dialog`, false, 'no block to log, so it was not scanned');
 
     await page.goto(`${base}/plan`);
     await page.getByRole('tab', { name: 'Week' }).waitFor();

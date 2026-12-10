@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-10T19:32:48.976Z",
+  "when": "2026-12-10T20:37:40.673Z",
   "tags": [
     "wcag2a",
     "wcag2aa",
@@ -122,13 +122,6 @@
     },
     {
       "viewport": "desktop",
-      "screen": "today, log dialog",
-      "violations": [],
-      "advisories": [],
-      "overflowPx": 0
-    },
-    {
-      "viewport": "desktop",
       "screen": "replan preview dialog",
       "violations": [],
       "advisories": [],
@@ -137,6 +130,13 @@
     {
       "viewport": "desktop",
       "screen": "today after update",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "desktop",
+      "screen": "today, log dialog",
       "violations": [],
       "advisories": [],
       "overflowPx": 0
@@ -285,15 +285,15 @@
       true
     ],
     [
-      "desktop · today, log dialog",
-      true
-    ],
-    [
       "desktop · replan preview dialog",
       true
     ],
     [
       "desktop · today after update",
+      true
+    ],
+    [
+      "desktop · today, log dialog",
       true
     ],
     [
@@ -353,7 +353,7 @@
       true
     ],
     [
-      "every Tab stop shows a focus indicator (42 stops on Plan)",
+      "every Tab stop shows a focus indicator (40 stops on Plan)",
       true
     ],
     [

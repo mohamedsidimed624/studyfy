@@ -39,7 +39,7 @@
 
 **Keyboard and motion checks (desktop):**
 - the skip link is the first Tab stop, it is visible, and Tab continues inside the main content;
-- all 42 Tab stops on Plan show a focus indicator;
+- every Tab stop on Plan shows a focus indicator (42 stops in the first run, 40 in the final one: the demo week follows the clock, so Plan has fewer blocks late in the day);
 - opening a dialog moves focus into it, and Escape returns focus to the button that opened it;
 - with reduced motion on, nothing in a dialog animates for more than 1 ms.
 
@@ -51,7 +51,9 @@
 | Plan week blocks had an `aria-label` ("Title, 09:00 to 09:45…") that didn't contain their visible text ("09:00 · 45 min Title"): WCAG 2.5.3 Label in Name (axe `label-content-name-mismatch`) | The visible text is the name; "Why here?" is added after it as screen-reader text |
 | **Every dialog dropped focus on the page body when it closed.** Our dialogs open from state, not from a Radix `Trigger`, so Radix had nothing to return focus to | `Dialog` remembers the focused element when it opens (`onOpenAutoFocus`, before focus moves) and returns focus there on close if it still exists |
 
-**Result:** 100/100 checks; 90 screen scans with 0 violations and 0 best-practice notes.
+**Result:** 100/100 checks; 90 screen scans with 0 violations and 0 best-practice notes. Rerun on the final code (after the `Chip` and change-kind fixes) with the same result.
+
+**Audit fix:** a full run at 21:28 scanned 87 screens, not 90, because the demo clock was past the protected evening and Today had nothing to log, so the log dialog was skipped without a failure. The script now opens the log dialog after "Next morning" when it can't earlier, and reports a FAIL if it still can't.
 
 **Not covered:** a screen-reader session (the agent can't operate NVDA or VoiceOver); this is recorded as technical debt. Colour contrast is covered by axe's `color-contrast` rule on every rendered screen, and by `scripts/contrast.mjs` for the tokens.
 
@@ -95,12 +97,12 @@ Not started; it needs 3–5 consenting classmates. The kit above is ready. Findi
 |---|---|
 | Backend `./mvnw test` | **1028/1028** (AdaptationTest 211, +4) |
 | Frontend `tsc -b`, `vite build`, `vitest` | OK, OK, 7/7 |
-| `a11y-audit.mjs` (desktop, tablet, mobile) | 38/38, 31/31, 31/31 |
+| `a11y-audit.mjs` (desktop, tablet, mobile) | 38/38, 31/31, 31/31; same on the final code with the log-dialog fallback (90 scans, 0 violations, 0 notes) |
 | `reflow-320.mjs` (pages, dialogs) | 7/7, 3/3 |
 | Smoke scripts after the dialog fix | plan 14/14, today 20/20, phase3 18/18, review 28/28, profile 20/20 |
 | Smoke scripts after the change-kind fix | today 20/20, plan 14/14, review 28/28 |
 | Replan dialog rendering of the new kinds | Checked in the browser (phone width): a real preview with one `NEW_LENGTH` and one `MORE_TIME` entry added. Screenshot reviewed |
-| E2E `npm run e2e` | 1/1 after the dialog fix. **Not rerun after the change-kind fix:** the test runner ran out of memory (see Known issues) |
+| E2E `npm run e2e` | 1/1 after the dialog fix; 1/1 after the change-kind fix (rerun once memory was freed) |
 
 ## Visual evidence
 `design/screenshots/phase7/`:
@@ -111,12 +113,11 @@ Not started; it needs 3–5 consenting classmates. The kit above is ready. Findi
 - `replan-new-kinds-mobile.png`.
 
 ## Known issues / limits
-- **Memory.** While a VirtualBox VM is running, the machine has under 1 GB of commit memory. Node, Playwright and Maven runs crash at random (`0xC0000409`, "Zone Allocation failed"). Checks were run one at a time with capped heaps; the e2e rerun is pending.
+- **Memory.** While a VirtualBox VM is running, the machine has under 1 GB of commit memory, and Node, Playwright and Maven runs crash at random (`0xC0000409`, "Zone Allocation failed"). Checks were run one at a time with capped heaps, and the e2e was rerun after the owner closed the VM.
 - **No screen-reader session.**
 - **Pilot not run yet** (owner).
 
 ## Remaining tasks
-- E2E rerun (as soon as memory allows).
 - 7.7 pilot (owner).
 - 7.8 (P2) only if everything else is done.
 - Phase 8: deploy (needs a hosting account), README, sandbox, script, video, Devpost.

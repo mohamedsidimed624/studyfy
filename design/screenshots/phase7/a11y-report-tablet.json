@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-10T19:35:03.310Z",
+  "when": "2026-12-10T20:40:10.263Z",
   "tags": [
     "wcag2a",
     "wcag2aa",
@@ -122,13 +122,6 @@
     },
     {
       "viewport": "tablet",
-      "screen": "today, log dialog",
-      "violations": [],
-      "advisories": [],
-      "overflowPx": 0
-    },
-    {
-      "viewport": "tablet",
       "screen": "replan preview dialog",
       "violations": [],
       "advisories": [],
@@ -137,6 +130,13 @@
     {
       "viewport": "tablet",
       "screen": "today after update",
+      "violations": [],
+      "advisories": [],
+      "overflowPx": 0
+    },
+    {
+      "viewport": "tablet",
+      "screen": "today, log dialog",
       "violations": [],
       "advisories": [],
       "overflowPx": 0
@@ -285,15 +285,15 @@
       true
     ],
     [
-      "tablet · today, log dialog",
-      true
-    ],
-    [
       "tablet · replan preview dialog",
       true
     ],
     [
       "tablet · today after update",
+      true
+    ],
+    [
+      "tablet · today, log dialog",
       true
     ],
     [
