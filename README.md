@@ -109,7 +109,9 @@ Studyfy is built on these open-source libraries (licences as declared by each pa
 - TypeScript, Playwright — Apache-2.0.
 - axe-core for Playwright — MPL-2.0 (development only).
 
-Fonts are the system fonts of your device; none are bundled.
+**Fonts** (self-hosted from `frontend/public/fonts/`, unmodified as released, each with its licence file beside it; the app makes no request to a font service):
+- [Newsreader](https://github.com/productiontype/Newsreader) by Production Type — SIL Open Font License 1.1. "Copyright 2020 The Newsreader Project Authors". Variable TTF files from the project's repository.
+- [Source Sans 3](https://github.com/adobe-fonts/source-sans) by Adobe — SIL Open Font License 1.1, with Reserved Font Name 'Source'. "Copyright 2010-2022 Adobe". The variable WOFF2 file from release 3.052R.
 
 **Backend** (the jars bundled in the server, checked against each package's POM or jar manifest):
 - Spring Boot, Spring Framework, Spring Security, Spring Data JPA, embedded Apache Tomcat, Hibernate ORM and Validator, Flyway, HikariCP, Jackson, Nimbus JOSE + JWT, Micrometer, Byte Buddy, ClassMate, JBoss Logging, Apache Commons Logging, Log4j API (bridge only), SnakeYAML, JSpecify, Jakarta Validation and Inject APIs — Apache-2.0.

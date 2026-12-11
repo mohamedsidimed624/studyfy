@@ -1,36 +1,72 @@
 @import 'tailwindcss';
 
-/* Studyfy design tokens — direction A "Calm Paper". Contrast verified by scripts/contrast.mjs (WCAG AA). */
+/* Self-hosted fonts (DD-04). The files are the official releases, unmodified, with their licence files beside them
+   in public/fonts/. Newsreader: SIL OFL 1.1, no Reserved Font Name. Source Sans 3: SIL OFL 1.1, Reserved Font
+   Name 'Source'. No request goes to a third-party font host.
+   The Newsreader file names contain [ and ], which are percent-encoded here (some servers reject them raw). */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/newsreader/Newsreader%5Bopsz,wght%5D.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/newsreader/Newsreader-Italic%5Bopsz,wght%5D.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/source-sans-3/SourceSans3VF-Upright.ttf.woff2') format('woff2');
+}
+
+/* Studyfy design tokens: direction "Margin" (approved 2026-12-11). Contrast: docs/design/DESIGN_SYSTEM.md §2.3,
+   checked by scripts/contrast.mjs. Calm Paper names are kept as aliases so existing classes keep working. */
 @theme {
-  --color-paper: #f7f4ee;
-  --color-surface: #fffdf9;
-  --color-ink: #1f2a37;
-  --color-muted: #59616e;
-  --color-line: #e4ded3;
-  --color-line-strong: #8a8272;
-  --color-sage: #3b6a51;
-  --color-sage-soft: #e3eee6;
-  --color-amber: #7e5210;
-  --color-amber-soft: #f6ead3;
-  --color-accent: #2b5a87;
-  --color-accent-soft: #e6eef6;
+  --color-paper: #f8f6f1;
+  --color-sheet: #fffefa;
+  --color-surface: #fffefa; /* alias of sheet */
+  --color-ink: #1a2230;
+  --color-graphite: #545c68;
+  --color-muted: #545c68; /* alias of graphite */
+  --color-rule: #e2ddd2;
+  --color-line: #e2ddd2; /* alias of rule */
+  --color-rule-strong: #8a8374;
+  --color-line-strong: #8a8374; /* alias of rule-strong */
+  --color-pencil: #2148b0; /* Studyfy's voice: notes, links, focus */
+  --color-pencil-wash: #e9eefa;
+  --color-accent: #2148b0; /* alias of pencil */
+  --color-accent-soft: #e9eefa; /* alias of pencil-wash */
+  --color-highlight: #f5e7a1; /* the current step only */
+  --color-sage: #3a6a52;
+  --color-sage-wash: #e3eee6;
+  --color-sage-soft: #e3eee6; /* alias of sage-wash */
+  --color-amber: #85550f;
+  --color-amber-wash: #f7ebd3;
+  --color-amber-soft: #f7ebd3; /* alias of amber-wash */
   --color-danger: #a3332a;
   --color-danger-soft: #f8e4e1;
-  /* Charts (validated with the dataviz palette checker: chroma, lightness band, ≥ 3:1 on surface).
-     The brand sage reads as grey in a chart, so logged time uses a stronger step of the same green. */
+  /* Charts: unchanged from Calm Paper (validated with the dataviz palette checker: chroma, lightness band,
+     ≥ 3:1 on surface). The brand sage reads as grey in a chart, so logged time uses a stronger step of the same green. */
   --color-chart-logged: #2a7a4f;
   --color-chart-track: #d6e8dd;
   --color-chart-planned: #ddd6ca;
   --color-chart-marker: #8a8272;
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
-  --shadow-card: 0 1px 2px rgb(31 42 55 / 0.04), 0 2px 8px rgb(31 42 55 / 0.04);
+  --shadow-card: none; /* Margin groups with rules and space, not shadows */
 }
 
 @layer base {
@@ -42,24 +78,25 @@
   }
   body {
     min-height: 100vh;
-    font-size: 15px;
-    line-height: 1.55;
+    font-size: 16px;
+    line-height: 1.5;
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-serif);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.01em;
   }
+  /* The ring sits 3 px outside the control, so it is always measured against paper or sheet (7.4:1),
+     never against an ink button (1.99:1). Don't draw it inset on dark controls. */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px solid var(--color-pencil);
+    outline-offset: 3px;
   }
   /* Links are underlined so they never depend on colour alone (WCAG 1.4.1); the nav opts out with no-underline. */
   a {
-    color: var(--color-accent);
+    color: var(--color-pencil);
     text-decoration-line: underline;
     text-underline-offset: 2px;
   }
@@ -67,7 +104,21 @@
 
 /* Protected time: diagonal sage hatching (also labelled in text — colour is never the only signal). */
 @utility protected-hatch {
-  background-image: repeating-linear-gradient(135deg, var(--color-sage-soft) 0 8px, var(--color-surface) 8px 16px);
+  background-image: repeating-linear-gradient(135deg, var(--color-sage-wash) 0 7px, var(--color-sheet) 7px 10px);
+}
+
+/* The current step's title only: a highlighter swipe behind the text. */
+@utility highlight-swipe {
+  background: linear-gradient(transparent 52%, var(--color-highlight) 52% 92%, transparent 92%);
+  padding: 0 2px;
+}
+
+/* Studyfy's voice in the margin: pencil italic serif. */
+@utility margin-note {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-pencil);
+  line-height: 1.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
