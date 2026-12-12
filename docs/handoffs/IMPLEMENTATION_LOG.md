@@ -313,6 +313,7 @@ The `a11y-audit` copy now waits for the demo bar to show the simulated time befo
 
 ## Step 5.5: Log dialog
 **Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
+**Update 2026-12-12:** approved by the owner and committed as `591d804` (3 files). The owner explicitly approved both behaviour changes: the `ChoiceGroup` radio Tab stop, and resetting the form while rendering on open. The status line above is kept as it was written before the review.
 
 ### Files
 | File | Change |
@@ -409,3 +410,99 @@ All runs below are on the final 5.5 code. The demo clock was Saturday 12 Dec, ab
 ### Not done in 5.5 (by design)
 - The four board items above (minute chips, effect line, "Not now", header) and "tapping again clears".
 - COPY_AUDIT, PROGRESS and the board wait for the owner's documentation authorisation.
+
+## Step 5.6: Replan dialog
+**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
+
+### Files
+| File | Change |
+|---|---|
+| `features/ReplanDialog.tsx` | Restyled to handoff §5.6 (details below). Unchanged: state, the preview request, Keep / Use and their requests, the outdated retry, the title, the summary line, `TRIGGER_TEXT`, `KIND_LABEL`, `KIND_ORDER`, the verdict line and every error, loading and empty text. One internal change: focus goes to "Keep my current plan" explicitly once the choices appear (see "Keyboard") |
+| `lib/replan.ts` (new) | The dialog's wording, moved out of the component so it can be unit-tested:<br>- `changeLine`: a change as a tracked pair (`was` / `now`, with an optional `lead`) for MOVED and NEW_LENGTH, or as one sentence for the other kinds. The words are the ones the dialog showed before 5.6;<br>- `changeSpoken`: the screen-reader form "was ‹old›, now ‹new›";<br>- `stillTrue`: the "Still true after this change" lines, built from the proposal's limits |
+| `lib/replan.test.ts` (new) | 8 tests:<br>- the visible text of all 13 change cases (every kind) equals a copy of the `c6d61b2` `changeText`, so no wording changed;<br>- which kinds are tracked, and the lead slot for NEW_LENGTH;<br>- the spoken form;<br>- `stillTrue` for the demo limits, 2 and 3 rest days, unset limits, 2 h 30 min, and a 0 limit |
+
+No backend, database, migration, API or engine change. New strings are only the §6.2 ones: "Still true after this change", "No day goes over {max}", "Nothing after {time}", "{day} stays free" / "{days} stay free", and the spoken "was {old}, now {new}".
+
+### What the dialog shows
+- **"What changed":** the plain label (kept: `smoke-plan` reads it), then each trigger as a margin note, with its text unchanged (for example "You told Studyfy a block didn't go as planned.").
+- **One section per kind, in the same order:**
+  - a 15 px bold heading with the kind's glyph from handoff §4 (Shorter blocks, Starts small, Lighter day, Moved, More time) and a 1.5 px ink rule. The other kinds (Same time, new length; Added; Not planned this week; No longer needed) have no glyph in §4, so they have none here;
+  - one ruled row per change: the task title, then the change line and each of its reasons as a margin note, in full;
+  - from 560 px of section width, the row has two columns: title on the left, change and reasons on the right. Below that, it is one column.
+- **The change line (tracked-change treatment):**
+  - **Moved:** the old slot struck through in graphite (1.5 px line), an arrow, and the new slot in semibold pencil on pencil-wash. Example: ~~Mon 14 Dec, 09:45~~ → **Mon 14 Dec, 09:00**.
+  - **Same time, new length:** the slot, then the old length struck through and the new length. Example: Mon 14 Dec, 10:30: ~~25 min~~ → **15 min**. With no old length it stays the sentence "‹slot›: now ‹length›".
+  - **Every other kind:** the sentence it already had, set in the new-value style (pencil on pencil-wash), for example "In shorter blocks, starting Mon 14 Dec, 09:00", "Monday 14 December: 45 min less planned", "45 min doesn't fit this week within your limits".
+- **Why each change is proposed:** the engine's reasons for that change, as margin notes under its line (for example "You said this felt too big, so it is planned in shorter blocks of up to 25 min.", "Due Wed 16 Dec — this leaves 2 days of margin."). The text is the engine's, unchanged.
+- **The verdict line:** unchanged (the chip and "The updated plan keeps your daily limits — …").
+- **"Still true after this change":** a sage-bordered box after the verdict line, with the proposal's limits as a list: "No day goes over 3 h", "Nothing after 21:00", "Sunday stays free" for the demo. It is shown only when there are changes and at least one limit is set.
+- **Footer:** "Keep my current plan" then "Use the updated plan", in the shared dialog footer (pinned at the bottom of the sheet). Below 640 px the two buttons share the row at exactly the same width (a 2-column grid). From 640 px they take their own width.
+- **Not changed:** the outdated banner, the welcome-back paragraph, "already up to date", "nothing to move", the preview error with Try again, the loading skeleton and "Could not save your choice".
+
+### Behaviour: unchanged
+- **Opening the dialog applies nothing.** It asks for a preview (`POST /api/adapt/preview`) only.
+- **Only "Use the updated plan" applies**, with `POST /api/adapt/{id}/apply`. **"Keep my current plan" rejects**, with `POST /api/adapt/{id}/reject`.
+- **Closing without choosing** (Escape, ×, or Close) sends neither. The plan stays stale and "See the update" is still offered.
+- **Outdated preview** (409 `PREVIEW_OUTDATED`): the banner "Something changed while you were looking", a new preview, nothing applied, and the choice is offered again.
+- **A failed choice** shows "Could not save your choice" and the dialog stays open.
+
+### Keyboard and screen readers
+- **Opening:** while the preview loads, focus is on the footer's Close. When the choices replace it, focus goes to "Keep my current plan".
+  - Before 5.6 this happened by accident: React reused the Close button's DOM node for Keep. The 2-column grid wrapper broke that reuse, so focus fell back to the dialog itself. It is now set explicitly with a ref, and only when focus is on nothing, on the body or on the dialog.
+  - Keep is the safe target: Enter there never applies a plan.
+- **Tab:** Keep → Use → Close → Keep; Shift+Tab goes back the same way. Every control shows the 2 px pencil ring.
+- **Escape** closes without a choice, and focus returns to "See the update".
+- **What a screen reader gets:**
+  - the dialog "Update your plan?", described by the summary line (for example "Moved (2) · Shorter blocks (1)");
+  - headings (h3) for each kind and for "Still true after this change"; each section is named by its heading;
+  - a tracked change is read as one phrase: "was Mon 14 Dec, 10:30, now Mon 14 Dec, 10:40". The visible struck-through pair and arrow are hidden from it, so it is not read as "deleted … inserted …";
+  - triggers, each change's reasons and the "Still true" lines are lists;
+  - the glyphs are decorative (`aria-hidden`).
+
+### Design decisions and deviations
+- **"Show {n} more" after 3 items (optional in the handoff) not built.** Every change stays visible before the student decides.
+- **Board strings not built:** "Nothing applied yet", the "Because …" line under each group, "Either way, your log is saved.", "Everything due by … is still planned", and the desktop "Your week after this change" margin. They are illustrative in boards j09 / jd and not in §6.2.
+- **Footer order kept Keep → Use** and the buttons stay in the footer on desktop, as the handoff says ("keep the footer buttons and their order"). The board shows Use first, and header buttons on desktop.
+- **Old values are shown only for Moved and Same time, new length**, the two kinds whose change carries the old value. Shorter blocks, Starts small, More time, Added, Lighter day, Not planned this week and No longer needed keep their sentence. For these, the sentence is set in the new-value style as a plain span, not `<ins>`, because there is no old value to pair it with.
+- **"What changed" stays a plain label** (`smoke-plan` reads it).
+- **"Still true" placement:** after the verdict line, and only when there are changes. With "nothing to move" there is no change for it to qualify.
+- **The group rule is 1.5 px**, which Chromium draws as 1 px at device pixel ratio 1 and 1.5 px at 2.
+
+### Findings (not changed)
+- **"Still true" shows the limits; it does not re-check the plan.** The lines come from the proposal's own limits, which the engine says it keeps. This step adds no check of its own. The audit checked every previewed proposal against them: at most 140 of 180 min a day, latest end 11:50, nothing on Sunday.
+- **The baseline time-of-day issue reaches further after 21:00 on Saturday.** After 21:00 no step is left on Saturday, and "Next morning" is the Sunday rest day. So `a11y-audit` cannot open the Log dialog either (3 more failures than in 5.5), the Today screenshot script stops at its "earlier" state, and the shell audit's "tap on a control half behind the bar" needs a page long enough to scroll. The copies that start on Monday 14 Dec pass (below).
+
+### Tests (2026-12-12; HEAD `591d804` + the 5.6 working-tree changes)
+All runs below are on the final 5.6 code. The demo clock was Saturday 12 Dec, about 21:20–22:05 (Paris).
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 42/42 (34 + the 8 new `replan` tests) |
+| `npm run build` | OK, 203 modules. `dist/` still contains none of `/dev/kit`, `/dev/shell` or the kit's strings |
+| Replan dialog audit (scratchpad, new) | **530/530**, at 1280 (desktop), 768 (tablet), 390 (mobile) and 320. It covers:<br>- **12 states at each width:** 6 real previews (too big; low-energy check-in; new length; starts small; new day; welcome back) and 6 forced ones (up to date; nothing to move; preview error; loading; failed choice; outdated preview);<br>- **for each state:** axe 0; no sideways scroll; targets ≥ 44 px on phones and ≥ 24 px from 640; no guilt words; triggers, labels, titles and reasons unchanged; the visible change words equal to the `c6d61b2` text; the tracked style and its spoken form; glyphs and rules; 2 columns from 560 px; the "Still true" lines and that they hold for the proposal; footer order; equal phone buttons;<br>- **choices:** closing without choosing sends no apply or reject; Keep sends only reject (same version); Use sends only apply (version + 1); the outdated preview applies nothing and offers the choice again;<br>- **keyboard and screen reader:** at 1280 and 390, as listed above |
+| Log dialog audit (5.5) | 290/290 (the copy that starts on Monday 14 Dec) |
+| Today audit (5.4) | 409/409 |
+| Other scratchpad checks (5.4) | later-check, fold-focus, slow-plan: all PASS (copies that start on Monday). Today screenshots: the run on Saturday night stopped at its "earlier" state (no step left today); the Monday copy generated every shot, axe 0 and no sideways scroll on each |
+| Shell audit (5.3) | 262/265 on Saturday night: the 3 failures are "a tap on a control half behind the bar" at 768, 390 and 360, where the page was too short to put a control behind the bar. The Monday copy: 265/265 |
+| KitPage audit (5.2) | 35/35 |
+| `npm run e2e` (journey, unchanged; "See the update" → "Use the updated plan") | 10/10 (`--repeat-each=10`) |
+| `smoke-phase3` / `plan` / `review` / `profile` | 18 / 14 / 28 / 20, all pass |
+| `smoke-auth` | As before (only the expected 401) |
+| `smoke-today` | **FAIL (exit 1): 2 passed, 7 failed, stopped at line 56.** The baseline issue. The same as in 5.4 and 5.5 |
+| `smoke-judge` | **FAIL (exit 1): 8/10**, "Today has steps to log": the baseline issue. It has one check more than in 5.5 (7/9): "empty demo Today offers tomorrow morning", which runs only when Today is empty, and passed |
+| `smoke-session` | **FAIL (exit 1): 0/2**, "Today offers a session on each step": the baseline issue |
+| `a11y-audit` (all three viewports) | **FAIL (exit 1): 95/101**, 87 screens, 0 violations. The 6 failures, not scanned: the session screens and "today, log dialog" at each viewport (the baseline issue; after 21:00 "Next morning" is the Sunday rest day). "replan preview dialog" passed at all three viewports |
+| `reflow-320` | **FAIL (exit 1): 7 page checks passed, then stopped at line 67**: the baseline issue |
+| API log during all runs | 0 `ERROR`, 0 `WARN` |
+
+*Diagnostic only, not a pass of the failing checks:* the scratchpad copies that move past Sunday ran on the 5.6 code:
+- `smoke-today` 22/22 (including "See the update", then keeping the plan);
+- `smoke-judge` 14/14;
+- `smoke-session` 18/18;
+- `reflow-320` 13/13;
+- `a11y-audit` 113/113, 105 screens, including "replan preview dialog" and "today, log dialog" at all three viewports.
+
+### Not done in 5.6 (by design)
+- "Show {n} more" and the board items listed above.
+- COPY_AUDIT (§6.2 strings), PROGRESS and the board wait for the owner's documentation authorisation.

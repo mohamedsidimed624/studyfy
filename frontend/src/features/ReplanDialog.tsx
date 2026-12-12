@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Banner, Button, Chip, Dialog, Skeleton } from '../components/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Banner, Button, Chip, Dialog, KIND_GLYPH, MarginNote, Skeleton } from '../components/ui';
 import { ApiError } from '../lib/api';
-import { duration, hhmm, longDay, shortDay } from '../lib/format';
 import { useApplyReplan, usePreviewReplan, useRejectReplan } from '../lib/queries';
+import { changeLine, changeSpoken, stillTrue } from '../lib/replan';
 import type { ChangeKind, PlanChange, ReplanTrigger } from '../lib/types';
 
 const TRIGGER_TEXT: Record<ReplanTrigger, string> = {
@@ -29,22 +29,22 @@ const KIND_LABEL: Record<ChangeKind, string> = {
 };
 const KIND_ORDER: ChangeKind[] = ['LIGHTER_DAY', 'MOVED', 'NEW_LENGTH', 'MORE_TIME', 'SHORTER_BLOCKS', 'STARTER_ADDED', 'ADDED', 'DEFERRED', 'REMOVED'];
 
-const slot = (date: string | null, start: string | null) => (date ? `${shortDay(date)}${start ? `, ${hhmm(start)}` : ''}` : '');
+// Tracked change: the old value struck through in graphite, the new one in pencil on pencil-wash.
+const WAS = 'text-graphite line-through decoration-[1.5px]';
+const NOW = 'rounded-[3px] bg-pencil-wash px-1 font-semibold text-pencil no-underline box-decoration-clone';
 
-function changeText(c: PlanChange): string {
-  switch (c.kind) {
-    case 'MOVED': return `${slot(c.fromDate, c.fromStart)} → ${slot(c.toDate, c.toStart)}`;
-    case 'NEW_LENGTH': return `${slot(c.toDate, c.toStart)}: ${c.fromMinutes != null ? `${duration(c.fromMinutes)} → ` : 'now '}${duration(c.minutes)}`;
-    case 'MORE_TIME': return `${duration(c.minutes)} more, starting ${slot(c.toDate, c.toStart)}`;
-    case 'SHORTER_BLOCKS': return `In shorter blocks, starting ${slot(c.toDate, c.toStart)}`;
-    case 'STARTER_ADDED': return `Begins with a 10-minute first step on ${slot(c.toDate, c.toStart)}`;
-    case 'ADDED': return `${duration(c.minutes)} planned, starting ${slot(c.toDate, c.toStart)}`;
-    case 'DEFERRED': return c.reasons.some((r) => r.code === 'ESTIMATE_USED_UP')
-      ? 'No more time planned: its estimate is used up'
-      : `${duration(c.minutes)} doesn't fit this week within your limits`;
-    case 'REMOVED': return `${duration(c.minutes)} no longer needed`;
-    case 'LIGHTER_DAY': return `${c.toDate ? longDay(c.toDate) : 'Today'}: ${duration(c.minutes)} less planned`;
-  }
+/** The before → after line of one change. Screen readers get "was …, now …" in place of the struck-through pair. */
+function ChangeLineView({ change }: { change: PlanChange }) {
+  const line = changeLine(change);
+  if (!line.tracked) return <p className="text-[15px]"><span className={NOW}>{line.text}</span></p>;
+  return (
+    <p className="text-[15px]">
+      <span className="sr-only">{changeSpoken(line)}</span>
+      <span aria-hidden="true">
+        {line.lead && `${line.lead}: `}<del className={WAS}>{line.was}</del> → <ins className={NOW}>{line.now}</ins>
+      </span>
+    </p>
+  );
 }
 
 /**
@@ -89,6 +89,15 @@ export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const groups = KIND_ORDER.map((k) => ({ kind: k, items: (p?.changes ?? []).filter((c) => c.kind === k) })).filter((g) => g.items.length);
   const summary = groups.map((g) => `${KIND_LABEL[g.kind]} (${g.items.length})`).join(' · ');
   const decidable = p && !p.upToDate && p.proposalId !== null;
+  const ids = useId();
+  const keepRef = useRef<HTMLButtonElement>(null);
+  // While the update loads, the footer holds Close; when the choices replace it, focus would fall back to the dialog
+  // itself. Put it on "Keep my current plan" instead: a real control, and the safe one (Enter never applies a plan).
+  useEffect(() => {
+    if (!open || !decidable) return;
+    const active = document.activeElement;
+    if (!active || active === document.body || active.getAttribute('role') === 'dialog') keepRef.current?.focus();
+  }, [open, decidable]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} wide
@@ -96,10 +105,11 @@ export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChan
       description={decidable && !p.noChanges ? summary : undefined}
       footer={
         decidable ? (
-          <>
-            <Button variant="secondary" onClick={keep} loading={reject.isPending}>Keep my current plan</Button>
-            <Button onClick={accept} loading={apply.isPending}>Use the updated plan</Button>
-          </>
+          // Phones: the two choices share the pinned footer row at exactly the same size; from 640 px, their own width.
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+            <Button ref={keepRef} variant="secondary" className="text-center" onClick={keep} loading={reject.isPending}>Keep my current plan</Button>
+            <Button className="text-center" onClick={accept} loading={apply.isPending}>Use the updated plan</Button>
+          </div>
         ) : (
           <Button variant="secondary" onClick={close}>Close</Button>
         )
@@ -113,7 +123,7 @@ export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChan
       )}
       {p && p.upToDate && <p>Your plan is already up to date — nothing needs to change.</p>}
       {p && !p.upToDate && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           {outdated && (
             <Banner tone="info" role="status" title="Something changed while you were looking">
               Here is the update with the latest changes.
@@ -124,35 +134,55 @@ export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           )}
           <div>
             <p className="text-sm font-semibold">What changed</p>
-            <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-5 text-sm">
-              {p.triggers.map((t) => <li key={t}>{TRIGGER_TEXT[t]}</li>)}
+            <ul className="mt-1 flex flex-col gap-1">
+              {p.triggers.map((t) => <li key={t}><MarginNote clamp={false}>{TRIGGER_TEXT[t]}</MarginNote></li>)}
             </ul>
           </div>
           {p.noChanges ? (
             <p>Nothing in the rest of your plan needs to move.</p>
           ) : (
-            groups.map((g) => (
-              <section key={g.kind} aria-label={KIND_LABEL[g.kind]} className="flex flex-col gap-2">
-                <h3 className="text-lg">{KIND_LABEL[g.kind]}</h3>
-                <ul className="flex flex-col gap-2">
-                  {g.items.map((c, i) => (
-                    <li key={`${c.taskId ?? 'day'}-${i}`} className="rounded-md border border-line bg-paper/50 p-3">
-                      <p className="font-semibold">{c.title}</p>
-                      <p className="text-sm">{changeText(c)}</p>
-                      <ul className="mt-1 flex flex-col gap-0.5 text-sm text-muted">
-                        {c.reasons.map((r, j) => <li key={j}>{r.text}</li>)}
-                      </ul>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
+            groups.map((g) => {
+              const Glyph = KIND_GLYPH[g.kind];
+              return (
+                <section key={g.kind} aria-labelledby={`${ids}-${g.kind}`} className="@container flex flex-col">
+                  <h3 id={`${ids}-${g.kind}`}
+                    className="flex items-center gap-2 border-b-[1.5px] border-ink pb-1.5 font-sans text-[15px] font-bold leading-normal text-ink">
+                    {Glyph && <Glyph />}
+                    {KIND_LABEL[g.kind]}
+                  </h3>
+                  <ul>
+                    {g.items.map((c, i) => (
+                      <li key={`${c.taskId ?? 'day'}-${i}`}
+                        className="flex flex-col gap-1.5 border-b border-rule py-2.5 @min-[560px]:grid @min-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] @min-[560px]:gap-x-5">
+                        <p className="font-semibold">{c.title}</p>
+                        <div className="flex flex-col gap-1.5">
+                          <ChangeLineView change={c} />
+                          {c.reasons.length > 0 && (
+                            <ul className="flex flex-col gap-1">
+                              {c.reasons.map((r, j) => <li key={j}><MarginNote clamp={false}>{r.text}</MarginNote></li>)}
+                            </ul>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })
           )}
           {p.proposal && p.proposal.verdict !== 'ON_TRACK' && (
             <p className="text-sm">
               <Chip tone="amber">{p.proposal.verdict === 'TIGHT' ? 'Still tight' : 'Still more work than time'}</Chip>{' '}
               The updated plan keeps your daily limits — anything that doesn't fit is listed, not squeezed in.
             </p>
+          )}
+          {p.proposal && !p.noChanges && stillTrue(p.proposal.limits).length > 0 && (
+            <section aria-labelledby={`${ids}-kept`} className="flex flex-col gap-1.5 rounded-md border border-sage bg-sheet px-3.5 py-3">
+              <h3 id={`${ids}-kept`} className="font-sans text-sm font-bold leading-normal text-sage">Still true after this change</h3>
+              <ul className="list-disc pl-[18px] text-sm leading-relaxed">
+                {stillTrue(p.proposal.limits).map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </section>
           )}
           {(apply.isError && !outdated) || reject.isError ? (
             <Banner tone="error" role="alert" title="Could not save your choice">
