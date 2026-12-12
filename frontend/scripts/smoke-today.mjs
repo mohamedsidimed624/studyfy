@@ -45,6 +45,11 @@ const logButtons = await page.getByRole('button', { name: /^Log / }).count();
 check(`at most 5 steps shown (${logButtons})`, logButtons >= 1 && logButtons <= 5);
 check('a suggested 10-minute first step on a hard task', await seen(page.getByText('First step (10 min):')));
 check('protected evening shown', await seen(page.getByText('From 21:00 — protected')));
+// The goal behind each step (C2, task 9.4): a "For: ‹goal›" line outside the title and the buttons. The demo's
+// Chemistry lab report has no goal, so its step has no such line.
+check('a demo step names its goal', await seen(steps.getByText('For: Pass Statistics 201 with a B+')));
+const chemistry = steps.getByRole('listitem').filter({ hasText: 'Chemistry lab report' });
+check('"Chemistry lab report" (no goal) has no goal line', (await chemistry.count()) >= 1 && (await chemistry.first().getByText(/^For: /).count()) === 0);
 await page.screenshot({ path: `${out}/today-desktop.png`, fullPage: true });
 
 // Low-energy check-in -> a lighter day, previewed and accepted

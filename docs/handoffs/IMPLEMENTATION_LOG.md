@@ -227,3 +227,80 @@ Routes, link texts ("Today" PINNED), the skip link, the DemoBar and its labels, 
 ### Not done in 5.3 (by design)
 - No page fills the Notes column yet; Today, Plan and Review do so in 5.4, 5.7 and 5.8.
 - COPY_AUDIT ("Notes" aside label, §6.2), PROGRESS and the board wait for the owner's documentation authorisation.
+
+---
+
+## Step 5.4: Today (with C2 goal labels, task 9.4)
+**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
+
+### Files
+| File | Change |
+|---|---|
+| `pages/TodayPage.tsx` | Restyled to handoff §5.4, in this order: the "See the update" banner (unchanged); rest bands (`RestBand`, same labels); **room left** ("{left} left today", serif 25/28) over `RoomLine` (meter "Today's time" with "{done} done · {planned} planned · limit {limit}"); the check-in (through `MarginColumn`); "You've done enough for today" (unchanged); **"Your steps"** as a ruled eyebrow H2 over ruled rows; "More, if you want (n)" and "Earlier today" restyled; the evening `RestBand`. The **current step** ("Now") is the first non-break step still `PLANNED`, by start time: a sheet with the "Now" eyebrow, the title in `Highlight`, the meta line, the goal chip, first step and cue, a `MarginNote` with the first reason plus the existing **Why now?**, and Start (ink) / Log. Other rows: time and title, meta, goal line, first step and cue, the note with Why now?, and the same buttons. Breaks keep "{n} break" on a dashed line. Done rows: sage tick, graphite title, "Done" chip. Rows use a container query on the list's width: from 620 px a 96 px time column · step · margin note; below that, stacked |
+| `features/CheckInCard.tsx` | Phones (< 640 px): a new check-in starts folded to one row, the H2 "How's today looking?" and a "Check in ›" button whose target is the whole row (`aria-expanded`); opening it moves focus to the form's heading. In the Notes column (from 1180 px) it drops the sheet's frame (board d1). Save check-in comes first, then Skip for today / Cancel, the same width on phones. All labels, choices and the saved summary unchanged; the form is now `role="group"` named by its heading |
+| `features/DemoBar.tsx` | `TryDemoButton` is left-aligned like the (no longer centred) empty state. Labels and behaviour unchanged |
+| `lib/goals.ts` + `goals.test.ts` | **New (C2).** `goalTitleFor(taskId, tasks, goals)`: the goal's title for a task linked to a goal that isn't archived; `null` for breaks, unlinked tasks, archived or missing goals, and while either list is loading or failed. 7 tests: linked, split step, unlinked, archived, missing goal or task, no task id, lists not loaded |
+| `lib/room.ts` + `room.test.ts` | **New.** `todayRoom(...)`: the room line's planned, done, left and limit on one footing (see the first deviation). 6 tests |
+| `scripts/smoke-today.mjs` | **Two new checks only** (C2 §5.3): "For: Pass Statistics 201 with a B+" is visible on a demo step; the "Chemistry lab report" step (no goal) has no goal line. Nothing else changed |
+
+No backend, database, migration, API or engine change. Data read on Today: `useToday` (as before), plus `useTasks`, `useGoals`, `usePlan` and `useProfile`, all existing GET queries.
+
+### How the three Margin parts are used
+- **`RoomLine` (Vessel):** under the "left today" number. Its scale is the day's limit, and a 2 px ink tick marks the limit. The limit is the plan day's `capacityMin`, else the profile's daily limit, else none (no tick; scale = planned). It is a `meter` named "Today's time"; its value is the time done, and its words carry done, planned and limit. Until the plan and profile queries have answered, the line keeps its place but stays hidden, so its scale and tick don't jump on load. The old `progressbar` "Today's progress" is gone; no test referred to it.
+- **`RestBand`:** "Rest day — protected", "Not one of your study days" and "From 21:00 — protected" ("Your evening stays free."), with labels unchanged. Breaks keep their dashed line (handoff: "unchanged").
+- **Goal labels (C2):** "For: ‹goal›" from `/api/tasks` + `/api/goals`, on its own line under the meta line. It is outside the title element and every button, so `Log ‹title›` and `Start a session: ‹title›` are unchanged. On the current step it is the pill `Chip`; on other rows it is a graphite line. Both are clamped to 2 lines, with the full text kept in the DOM. If the goals or tasks fail to load, there is no goal line and no error, and the page works as before (checked with a forced 500 on `/api/goals`).
+
+### Design decisions and deviations
+- **Room line numbers after a mid-day update (deviation from the handoff's data mapping; `lib/room.ts`).**
+  - The handoff maps limit = `plan.days[today].capacityMin`. But `CapacityModel.capacity` documents that value as "already net of work completed today", and Today's `plannedMin` counts steps logged on an earlier plan version at their planned length.
+  - Seen in the app: log "partly, 20 min" on a 40-min step, then "See the update". With the literal mapping the line read "20 min done · 2 h 40 min planned · limit 2 h" and "2 h 20 min left today", although the steps left add up to 2 h. That looks like an overbooked day, in the demo's core loop.
+  - `todayRoom` counts earlier-version steps by the time actually spent and adds that time back to the capacity. It now reads "20 min done · 2 h 20 min planned · limit 2 h 20 min" and "2 h left today".
+  - With nothing logged before the current plan, both corrections are zero, so the handoff's mapping is unchanged on a fresh day. Reverting is a one-line change in `TodayPage` if the owner prefers the literal mapping.
+- **"due" is plain text in the meta line** ("40 min · due Mon 14 Dec"), as on boards j07 and d1; the handoff text says "due chip".
+- **First step and cue stay on every step not yet logged,** not only on Now. The handoff lists them for Now only, but in the demo "First step (10 min):" (PINNED in smoke-today) sits on later steps, not on the current one.
+- **Start is the ink button on Now and Log the outline button,** as on the boards (before, Log was the filled button). Other rows: both are outline `sm` buttons. Accessible names are unchanged.
+- **Now title 25 px on phones, 30 px from the 620 px row layout** (DESIGN_SYSTEM §3; board d1 shows 26).
+- **No glyph in the Now margin note.** Board j07 shows a reason glyph, but plan reasons are engine codes with no glyph mapping in the frontend.
+- **No new words beyond handoff §6.2.** The boards' "3 quick taps size today's plan", "Only you see this…", "Enough for today after these steps…" and "An empty day is not a missed day." are illustrative and are not used. New visible strings: "{left} left today", the meta line, "Now", "Check in ›" (§6.2), and "For: ‹goal›" (C2). New accessible name: meter "Today's time" (SCREEN_SPECIFICATIONS §7).
+- **Rows switch layout on the list's width (container query, 620 px), not the window's.** The Notes column narrows the main column, so at 1180–1279 px the rows use the stacked layout. 620 rather than 600 so the current step's bleed always has room: 16 px below 1024 px, 20 px from 1024 px (board 20 px), never closer than 8 px to the screen edge.
+- **"Nothing planned for the rest of today."** uses `EmptyState` (serif line) instead of a box. **"More, if you want"** is ruled, not boxed, with a "›" marker that turns when open. **"Earlier today"** rows are ruled, with a sage tick on Done.
+
+### Findings (not changed)
+- **Two scripts depend on the time of day as well as the date.** `smoke-today` and `reflow-320` start the demo on the next morning when the demo clock is at 15:00 or later. On a Saturday afternoon that is the Sunday rest day, from the very start. So today `smoke-today` stops after 2 checks (5.1–5.3 runs were before 15:00 and stopped after 14), and `reflow-320` stops after its 7 page checks. Same cause as the documented baseline; nothing was skipped, weakened, deleted or edited, beyond the two added checks.
+- **"More, if you want" never appears in the demo week** (it needs more than 5 work blocks in a day). Its look and behaviour were checked on an intercepted `/api/today` response that copies two real steps into `later` (a rendering check only).
+
+### Tests (2026-12-12; HEAD `fdaa593` + the 5.4 working-tree changes)
+All runs below are on the final 5.4 code. The demo clock was Saturday 12 Dec, about 15:30–18:30.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 34/34 (21 before + 7 `goals` + 6 `room`) |
+| `npm run build` | OK, 202 modules. `dist/` still contains none of `dev/shell`, `dev/kit`, `ShellPreviewPage`, "Shell preview", "Component kit", "A note sheet" |
+| Today audit (scratchpad, new) | **409/409**, at 11 widths (1440, 1280, 1180, 1179, 1024, 768, 640, 639, 390, 360, 320). It covers:<br>- **Room line:** order (room line before "Your steps"); one meter "Today's time" whose words and scale name the same limit, the plan day's; "left today".<br>- **Check-in:** in the Notes column from 1180 px; in the page between 640 and 1179; folded below 640, with a ≥ 52 px row, keyboard opening, and focus moving to its heading.<br>- **Now:** exactly one highlighter, on the first planned step, with the "Now" eyebrow, sheet, first-reason note, Why now?, and Start/Log names unchanged (the same width on phones).<br>- **Goal labels:** they match the demo goals, Chemistry has none, no button name contains "For:", and they clamp at 2 lines.<br>- **Also:** breaks; no sideways scroll; no overflowing text; keyboard focus never under the tab bar (45 stops); axe at every width.<br>- **States:** no plan (empty), rest day (Sunday), enough (all done: sage ticks, graphite titles, "Done" chips, "0 min left today"), a mid-day update (left = the steps still planned; planned never above the limit), and goals failing to load (no goal line, no error) |
+| Extra checks (scratchpad) | - Folded check-in: the keyboard ring is on the whole row (2 px pencil, offset 3).<br>- A slow `/api/plan`: the room line stays hidden (its 81 px kept) and then shows the plan's limit.<br>- "More, if you want" on an intercepted `/api/today` (rendering only): the marker turns, two more Log buttons, one highlighter, axe 0.<br>All PASS |
+| Report screenshots | 22 screens (Today at 1440/1280/1024/768/390/360/320; check-in open at 390; rest, empty, enough, "Earlier today", "Nothing planned" and "More" states), axe 0 and no sideways scroll on each |
+| Shell audit (5.3) | **265/265** + the 1.5 px note. The check "Notes column hidden on a page that doesn't fill it" was updated for 5.4: Today now fills it from 1180 px. The 5.3 copy of the script is kept |
+| KitPage audit (5.2) | 35/35 |
+| `npm run e2e` (journey, unchanged) | 10/10 (`--repeat-each=10`) |
+| `smoke-phase3` / `plan` / `review` / `profile` | 18 / 14 / 28 / 20, all pass |
+| `smoke-auth` | As before (only the expected 401) |
+| `smoke-today` | **FAIL (exit 1): 2 checks passed, 7 failed, then stopped at line 56.** The baseline issue, now from the start: after 15:00 the script begins on the next morning, Sunday 13 Dec, the rest day (DIAG: demo now 2026-12-13 09:00). The 7 failures include the 2 new goal checks |
+| `smoke-judge` | **FAIL (exit 1): 7/9**, "Today has steps to log": the baseline issue |
+| `smoke-session` | **FAIL (exit 1): 0/2**, "Today offers a session on each step": the baseline issue |
+| `a11y-audit` (one run, all three viewports) | **FAIL (exit 1): 98/101.** Desktop, tablet and mobile 30/31 each, plus 8/8 checks that don't depend on the viewport. 30 screens each, 0 axe violations, 0 advisories, no sideways scroll. The 3 failures are "session screens", not scanned: the baseline issue. (In 5.3 the audit ran once per viewport, so those 8 checks were counted inside each run) |
+| `reflow-320` | **FAIL (exit 1): 7 page checks passed, then stopped at line 67** (no step to start a session on). New today, same cause: after 15:00 it starts on the next morning, Sunday |
+| API log during all runs | 0 `ERROR`, 0 `WARN` |
+
+*Diagnostic only, not a pass of the failing checks:* the scratchpad copies that move one more morning past Sunday ran on the 5.4 code:
+- `smoke-today` 22/22 (the 20 earlier checks + the 2 new goal checks);
+- `smoke-judge` 13/13;
+- `smoke-session` 18/18;
+- `reflow-320` 13/13;
+- `a11y-audit` 113/113, 105 screens (35 per viewport), session screens included.
+
+The `a11y-audit` copy now waits for the demo bar to show the simulated time before reading the day. A first run read it too early on desktop.
+
+### Not done in 5.4 (by design)
+- `smoke-plan`'s C2 checks come with Plan's goal lines in 5.7 (the C2 handoff puts the Plan lines in the Plan restyle).
+- COPY_AUDIT (§6.2 strings, "Today's time", "For:"), PROGRESS and the board wait for the owner's documentation authorisation.

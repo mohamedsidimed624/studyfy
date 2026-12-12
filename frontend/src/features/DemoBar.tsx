@@ -55,7 +55,8 @@ export function TryDemoButton() {
   const seed = useSeedDemo();
   if (!demo.data?.enabled || demo.data.active) return null;
   return (
-    <div className="flex flex-col items-center gap-1">
+    // Left-aligned like Margin's empty state (5.4), which is no longer centred.
+    <div className="flex flex-col items-start gap-1">
       <Button variant="secondary" size="sm" loading={seed.isPending} onClick={() => seed.mutate()}>Try it with a demo week</Button>
       <span className="text-xs text-muted">Made-up tasks for a fictional student. Only for empty accounts.</span>
       {seed.isError && <span role="alert" className="text-xs text-danger">{seed.error.message}</span>}
