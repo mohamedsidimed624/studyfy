@@ -5,7 +5,12 @@ export interface Choice<T extends string | number> {
   value: T;
   label: ReactNode;
   description?: ReactNode;
+  /** Optional decorative icon before the label (for example a reason glyph); it is never the only label. */
+  icon?: ReactNode;
 }
+
+/** `pills` wrap (the default); `segments` share one row equally; `columns` is a 2-column grid of left-aligned tiles. */
+export type ChoiceLayout = 'pills' | 'segments' | 'columns';
 
 interface Props<T extends string | number> {
   legend: ReactNode;
@@ -17,10 +22,25 @@ interface Props<T extends string | number> {
   multiple?: boolean;
   max?: number;
   compact?: boolean;
+  layout?: ChoiceLayout;
 }
 
-/** Accessible pill choices built on native radio/checkbox inputs (keyboard and screen reader friendly). */
-export function ChoiceGroup<T extends string | number>({ legend, hint, choices, value, onChange, multiple, max, compact }: Props<T>) {
+const shapes: Record<ChoiceLayout, string> = {
+  pills: 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium sm:min-h-10',
+  segments: 'flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md px-2 py-1.5 text-center text-[15px] font-semibold',
+  columns: 'flex min-h-12 items-center gap-2 rounded-md px-3 py-2 text-left text-[15px] font-medium',
+};
+const rows: Record<ChoiceLayout, string> = {
+  pills: 'flex flex-wrap',
+  segments: 'flex',
+  columns: 'grid grid-cols-1 min-[360px]:grid-cols-2',
+};
+
+/**
+ * Accessible choices built on native radio/checkbox inputs inside a fieldset with a visible legend (keyboard and
+ * screen reader friendly). Selected = ink fill, never colour alone: the input's checked state is announced.
+ */
+export function ChoiceGroup<T extends string | number>({ legend, hint, choices, value, onChange, multiple, max, compact, layout = 'pills' }: Props<T>) {
   const name = useId();
   const selected = (v: T) => (Array.isArray(value) ? value.includes(v) : value === v);
   const toggle = (v: T) => {
@@ -34,7 +54,7 @@ export function ChoiceGroup<T extends string | number>({ legend, hint, choices, 
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-semibold text-ink">{legend}</legend>
       {hint && <p className="-mt-1 text-sm text-muted">{hint}</p>}
-      <div className={cn('flex flex-wrap gap-2', !compact && 'gap-2.5')}>
+      <div className={cn(rows[layout], compact ? 'gap-2' : 'gap-2.5')}>
         {choices.map((c) => {
           const on = selected(c.value);
           const atMax = multiple && !on && !!max && Array.isArray(value) && value.length >= max;
@@ -42,9 +62,10 @@ export function ChoiceGroup<T extends string | number>({ legend, hint, choices, 
             <label
               key={String(c.value)}
               className={cn(
-                'cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors',
-                'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
-                on ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-paper',
+                'cursor-pointer border transition-[color,background-color,border-color] duration-100 ease-out',
+                'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-pencil',
+                shapes[layout],
+                on ? 'border-ink bg-ink text-sheet' : 'border-rule-strong bg-sheet text-ink hover:bg-paper',
                 atMax && 'cursor-not-allowed opacity-50',
               )}
             >
@@ -56,8 +77,9 @@ export function ChoiceGroup<T extends string | number>({ legend, hint, choices, 
                 disabled={atMax}
                 onChange={() => toggle(c.value)}
               />
+              {c.icon && <span className="flex shrink-0">{c.icon}</span>}
               <span>{c.label}</span>
-              {c.description && <span className={cn('ml-1', on ? 'text-surface/80' : 'text-muted')}>{c.description}</span>}
+              {c.description && <span className={cn(on ? 'text-sheet/80' : 'text-muted')}>{c.description}</span>}
             </label>
           );
         })}

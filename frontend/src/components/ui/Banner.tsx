@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn';
 
-type Tone = 'info' | 'positive' | 'tight' | 'over' | 'error';
+/** `tight` and `over` are the feasibility tones used by the screens; both are the amber warning. */
+type Tone = 'info' | 'positive' | 'warning' | 'tight' | 'over' | 'error';
 const tones: Record<Tone, string> = {
-  info: 'bg-accent-soft text-ink border-accent/30',
-  positive: 'bg-sage-soft text-ink border-sage/30',
-  tight: 'bg-amber-soft text-ink border-amber/30',
-  over: 'bg-amber-soft text-ink border-amber',
-  error: 'bg-danger-soft text-ink border-danger/40',
+  info: 'border-l-pencil',
+  positive: 'border-l-sage',
+  warning: 'border-l-amber',
+  tight: 'border-l-amber',
+  over: 'border-l-amber',
+  error: 'border-l-danger',
 };
 
+/** A message on the sheet with a 3 px rule on its left; the tone colours the rule, the words carry the meaning. */
 export function Banner({ tone = 'info', title, children, className, role }: {
   tone?: Tone;
   title?: ReactNode;
@@ -18,7 +21,7 @@ export function Banner({ tone = 'info', title, children, className, role }: {
   role?: 'status' | 'alert';
 }) {
   return (
-    <div role={role} className={cn('rounded-md border px-4 py-3', tones[tone], className)}>
+    <div role={role} className={cn('rounded-r-md border-l-[3px] bg-sheet px-4 py-3 text-ink', tones[tone], className)}>
       {title && <p className="font-semibold">{title}</p>}
       {children && <div className={cn('text-sm', title ? 'mt-1' : '')}>{children}</div>}
     </div>

@@ -1,5 +1,5 @@
 import { duration } from '../../lib/format';
-import { cn } from './cn';
+import { RoomBar } from './RoomLine';
 
 interface Props {
   planned: number;
@@ -8,9 +8,13 @@ interface Props {
   compact?: boolean;
 }
 
-/** Planned load against the student's own capacity. Never shows more than 100%: the planner never overbooks. */
+/**
+ * Planned load against the student's own capacity. Never shows more than 100%: the planner never overbooks.
+ * @deprecated Kept for one release while the screens move to `RoomLine` (design steps 5.4 and 5.7). Its words,
+ * props and meter values are unchanged; only the bar is drawn as a room line (planned = hatch, limit = ink tick).
+ */
 export function LoadMeter({ planned, capacity, label = 'Planned load', compact }: Props) {
-  const pct = capacity > 0 ? Math.min(100, Math.round((planned / capacity) * 100)) : 0;
+  const pct = capacity > 0 ? Math.min(100, (planned / capacity) * 100) : 0;
   const text = capacity > 0 ? `${duration(planned)} of ${duration(capacity)}` : 'No study time';
   return (
     <div className="flex flex-col gap-1">
@@ -28,9 +32,8 @@ export function LoadMeter({ planned, capacity, label = 'Planned load', compact }
         aria-valuemax={capacity}
         aria-valuenow={planned}
         aria-valuetext={text}
-        className={cn('overflow-hidden rounded-full bg-line', compact ? 'h-1.5' : 'h-2.5')}
       >
-        <div className="h-full rounded-full bg-sage" style={{ width: `${pct}%` }} />
+        <RoomBar donePct={0} restPct={pct} hasLimit={capacity > 0} size={compact ? 'compact' : 'full'} />
       </div>
       {compact && <span className="text-xs text-muted">{text}</span>}
     </div>

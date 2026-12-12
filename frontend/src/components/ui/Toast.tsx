@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { cn } from './cn';
 
 type Tone = 'info' | 'positive' | 'error';
 interface ToastItem {
@@ -21,17 +20,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
-      <div aria-live="polite" role="status" className="pointer-events-none fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2">
+      <div
+        aria-live="polite"
+        role="status"
+        className="pointer-events-none fixed bottom-4 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col gap-2"
+      >
+        {/* Margin: every toast is ink on sheet text, whatever its tone; the words say what happened. No Undo. */}
         {items.map((t) => (
-          <div
-            key={t.id}
-            className={cn(
-              'pointer-events-auto rounded-full px-4 py-2 text-sm shadow-card',
-              t.tone === 'positive' && 'bg-sage text-white',
-              t.tone === 'error' && 'bg-danger text-white',
-              t.tone === 'info' && 'bg-ink text-surface',
-            )}
-          >
+          <div key={t.id} data-tone={t.tone} className="pointer-events-auto rounded-md bg-ink px-4 py-3 text-[15px] text-sheet">
             {t.message}
           </div>
         ))}

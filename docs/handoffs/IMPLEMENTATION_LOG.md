@@ -86,3 +86,81 @@
 ### Not done in 5.1 (by design)
 - Component restyles (5.2+), the shell (5.3), the screens (5.4–5.8).
 - `docs/DESIGN_SYSTEM.md` pointer, COPY_AUDIT, PROGRESS and the board: these wait for the owner's documentation authorisation. 5.1 adds no new user-facing strings.
+
+---
+
+## Step 5.2: primitives, icons and the component kit
+**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work dates 2026-12-11 to 2026-12-12.
+
+### Files
+| File | Change |
+|---|---|
+| `components/ui/icons.tsx` | **New.** The 12 icons of handoff §4 (5 nav, 5 reason glyphs, tick, logo mark), exact path data; `aria-hidden`, `focusable="false"`, `currentColor`. `REASON_GLYPH` (miss reason → glyph) and `KIND_GLYPH` (change kind → glyph, other kinds none) |
+| `components/ui/RoomLine.tsx` | **New.** Full width = the daily limit; done = ink, rest of planned = light hatch, room = sheet, 2 px ink tick at the limit. `role="meter"`, `aria-valuemin` 0, `aria-valuemax` = limit, `aria-valuenow` = done, `aria-valuetext` in words. Sizes `full` / `compact`. Pure helper `roomLineParts` |
+| `components/ui/RoomLine.test.ts` | **New.** 4 unit tests: scaling and words, no limit (undefined / null / 0), empty day, clamping |
+| `components/ui/RestBand.tsx` | **New.** Hatch + 1 px sage border; label and text sit on sheet chips, never on stripes. Callers keep their labels |
+| `components/ui/MarginNote.tsx` | **New.** `‸` (hidden from screen readers) + `margin-note`; `line-clamp-2` by default; optional inline action |
+| `components/ui/Highlight.tsx` | **New.** `highlight-swipe` wrapper, cloned across line breaks |
+| `components/ui/LoadMeter.tsx` | `@deprecated`. Same props, words and ARIA as before (`aria-valuenow` = planned, `aria-valuemax` = capacity, which `smoke-plan` reads); now draws the room-line bar |
+| `components/ui/ProtectedBlock.tsx` | `@deprecated` re-export of `RestBand` |
+| `components/ui/Button.tsx` | Primary ink / sheet; secondary 1.5 px ink outline on sheet; ghost pencil; positive sage; danger outline. 44 / 48 px tall on phones (sm / md). Radius md. Busy shows a static "…" (no spinner) |
+| `components/ui/Card.tsx` | Sheet + 1 px rule, no shadow |
+| `components/ui/Chip.tsx` | Pill, 1 px rule-strong; tones neutral (graphite), sage, amber, accent (pencil) |
+| `components/ui/ChoiceGroup.tsx` | Selected = ink fill. Native radios / checkboxes, `fieldset` + visible legend kept. Optional `icon` per choice; `layout` = `pills` (default), `segments`, `columns` (2 columns from 360 px) |
+| `components/ui/Dialog.tsx` | Below 640 px a full-height sheet (12 px top radius) with the footer pinned and the body scrolling; centred from 640 px; `wide` kept. Radix focus trap, Escape and focus return unchanged |
+| `components/ui/Banner.tsx` | 3 px left rule on sheet: info pencil, positive sage, warning / tight / over amber, error danger |
+| `components/ui/Skeleton.tsx` | Static ruled lines; no pulse |
+| `components/ui/EmptyState.tsx` | No box; serif one-liner, one action, optional margin note |
+| `components/ui/Toast.tsx` | Ink background, sheet text for every tone; no Undo |
+| `components/ui/index.ts` | Exports the new parts; keeps `LoadMeter` and `ProtectedBlock` |
+| `pages/KitPage.tsx` | `/dev/kit` rebuilt: every primitive in every state, both dialogs |
+
+`Tabs.tsx`, `Field.tsx` and `cn.ts` are unchanged; they pick up the 5.1 tokens through the aliases.
+
+### Design decisions and deviations
+- **`LoadMeter` stays a wrapper, not a bare re-export of `RoomLine`.** Its meaning differs (`aria-valuenow` planned vs done), `smoke-plan` asserts on it, and Today and Plan switch in 5.4 / 5.7.
+- **`aria-valuetext` uses the app's duration words:** "45 min done of 2 h 25 min planned; limit 3 h" (handoff example: "2 h 25 planned").
+- **No limit set:** the bar's full width is the planned time and there is no tick.
+- **Tick at the limit,** as the handoff says. The canvas board draws it at the end of planned time.
+- **Reason tiles use the ink fill** of the handoff table. The board and DESIGN_SYSTEM show pencil-wash for a selected reason: an open question for 5.5.
+- **Extra `ChoiceGroup` layout `segments`,** for the Done / Partly / Didn't happen row of the Log board (5.5). `columns` is one column below 360 px, so each tile keeps the full width at 320.
+- **Chip keeps the `accent` tone** (pencil) for existing callers; every tone has the rule-strong border; 13 px text.
+- **Banner keeps the `tight` and `over` tones** (amber) for existing callers.
+- **No motion added:** skeleton static, busy "…" static, no dialog animation. No motion tokens (`index.css` is outside 5.2).
+- **Rest band:** the ◐ glyph is gone (the label carries the meaning).
+- **Dialog title** is Newsreader 2xl / 500.
+- **Focus ring fix:** Tailwind 4's `transition-colors` also animates `outline-color`, so the ring faded in from the text colour. Button and ChoiceGroup transition only colour, background and border.
+
+### Tests (2026-12-12, after the machine's reboot; HEAD `8e728c7` + the 5.2 working-tree changes)
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 21/21 (17 before + 4 `RoomLine`) |
+| `npm run build` | OK, 198 modules |
+| KitPage audit (scratchpad script) | 35/35: 0 axe violations at 1280 / 768 / 360 / 320 with and without each dialog; no sideways scroll; footers pinned in view; full-height 12 px sheets below 640 px; Escape returns focus; all 26 Tab stops show the 2 px pencil ring at 3 px offset |
+| `npm run e2e` (journey, unchanged) | 20/20 (`--repeat-each=10`, twice) |
+| `smoke-phase3` / `plan` / `review` / `profile` | 18 / 14 / 28 / 20, all pass |
+| `smoke-auth` | As before (only the expected 401) |
+| `smoke-today` | **FAIL (exit 1)** at line 76 after 14 checks: the baseline issue |
+| `smoke-judge` | **FAIL (exit 1): 7/9.** "Today has steps to log" fails: the baseline issue |
+| `smoke-session` | **FAIL (exit 1): 0/2.** "Today offers a session on each step" fails: the baseline issue |
+| `a11y-audit` desktop / tablet / mobile | **FAIL (exit 1): 38/39, 31/32, 31/32.** 30 screens scanned each, 0 axe violations (WCAG 2.0–2.2 A/AA tags). The failing check is "session screens", not scanned: the baseline issue |
+| `reflow-320` pages / dialogs | 10/10 and 3/3 |
+| API log during all runs | 0 `ERROR`, 0 `WARN` |
+
+**Proof that the failures above are the date, not 5.2.** The API, with no UI involved, on a new demo account: after the seed it is Sat 12 Dec, a study day with 7 steps. After `NEXT_MORNING` it is **Sun 13 Dec, `dayStatus: REST_DAY`, 0 items**. The judge screenshot shows the same rest day.
+
+*Diagnostic only, not a pass of these checks:* scratchpad copies that move one more morning past the rest day (one inserted block each, nothing else changed) ran
+- `smoke-today` 20/20;
+- `smoke-judge` 13/13;
+- `smoke-session` 18/18;
+- `a11y-audit` 43/43, 36/36, 36/36, with 35 screens scanned each, session screens included.
+
+**E2E history in this step.** On 2026-12-12 before 09:57, the machine was low on memory. Of 10 repeats, 4 failed, at varying points while a dialog was open. Chromium's own log shows the browser crashing: `Received fatal exception 0xe0000008` (out of memory), "GPU process isn't usable. Goodbye.", and "Target page, context or browser has been closed". After the reboot, the same unchanged test on the same code ran 20 of 20. No A/B against HEAD was run, because nothing fails now to compare.
+
+### Baseline issue: wider than in 5.1
+On a Saturday, "Next morning" lands on Sunday 13 Dec, the rest day. So `smoke-judge`, `smoke-session` and the "session screens" check of all three `a11y-audit` viewports fail too, not only `smoke-today` and mobile. Same cause, same fix pending (owner decision 2026-12-11). No test was skipped, weakened, deleted or edited.
+
+### Not done in 5.2 (by design)
+- Screens still use their current layouts and call `LoadMeter` / `ProtectedBlock`; they move to the new parts in 5.3–5.8.
+- COPY_AUDIT, PROGRESS and the board wait for the owner's documentation authorisation. The only new visible words are on the dev-only `/dev/kit` page.

@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
+import { MarginNote } from './MarginNote';
 
-export function EmptyState({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
+/** A serif one-liner, the existing explanation, one action and an optional margin note. No box, no illustration. */
+export function EmptyState({ title, children, action, note }: { title: ReactNode; children?: ReactNode; action?: ReactNode; note?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-line-strong bg-surface/60 px-6 py-8 text-center">
-      <p className="font-serif text-lg font-semibold">{title}</p>
-      {children && <div className="mx-auto mt-1 max-w-md text-sm text-muted">{children}</div>}
-      {action && <div className="mt-4">{action}</div>}
+    <div className="flex flex-col items-start gap-2 py-4">
+      <p className="font-serif text-2xl font-medium leading-tight">{title}</p>
+      {children && <div className="max-w-prose text-[15px] text-muted">{children}</div>}
+      {action && <div className="mt-2">{action}</div>}
+      {note && <MarginNote className="mt-2">{note}</MarginNote>}
     </div>
   );
 }
