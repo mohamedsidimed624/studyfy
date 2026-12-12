@@ -232,6 +232,7 @@ Routes, link texts ("Today" PINNED), the skip link, the DemoBar and its labels, 
 
 ## Step 5.4: Today (with C2 goal labels, task 9.4)
 **Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
+**Update 2026-12-12:** approved by the owner and committed as `c6d61b2` (9 files). The status line above is kept as it was written before the review.
 
 ### Files
 | File | Change |
@@ -256,6 +257,11 @@ No backend, database, migration, API or engine change. Data read on Today: `useT
   - Seen in the app: log "partly, 20 min" on a 40-min step, then "See the update". With the literal mapping the line read "20 min done · 2 h 40 min planned · limit 2 h" and "2 h 20 min left today", although the steps left add up to 2 h. That looks like an overbooked day, in the demo's core loop.
   - `todayRoom` counts earlier-version steps by the time actually spent and adds that time back to the capacity. It now reads "20 min done · 2 h 20 min planned · limit 2 h 20 min" and "2 h left today".
   - With nothing logged before the current plan, both corrections are zero, so the handoff's mapping is unchanged on a fresh day. Reverting is a one-line change in `TodayPage` if the owner prefers the literal mapping.
+  - **Owner decision 2026-12-12 (after review of 5.4): `todayRoom` explicitly approved and kept; the literal mapping is not restored.** The owner's reason: the literal mapping compares remaining planned work with a daily capacity that already accounts for work completed before the plan was created, which gives misleading room-line numbers after a mid-day update. The approval is conditional on four points, which hold as committed in `c6d61b2`:
+    - done, remaining planned and remaining capacity use the same time basis;
+    - a fresh day still matches the approved design mapping;
+    - the 13 unit tests for goals and room calculations stay in place;
+    - there is no backend, API or planning-engine change.
 - **"due" is plain text in the meta line** ("40 min · due Mon 14 Dec"), as on boards j07 and d1; the handoff text says "due chip".
 - **First step and cue stay on every step not yet logged,** not only on Now. The handoff lists them for Now only, but in the demo "First step (10 min):" (PINNED in smoke-today) sits on later steps, not on the current one.
 - **Start is the ink button on Now and Log the outline button,** as on the boards (before, Log was the filled button). Other rows: both are outline `sm` buttons. Accessible names are unchanged.
@@ -304,3 +310,102 @@ The `a11y-audit` copy now waits for the demo bar to show the simulated time befo
 ### Not done in 5.4 (by design)
 - `smoke-plan`'s C2 checks come with Plan's goal lines in 5.7 (the C2 handoff puts the Plan lines in the Plan restyle).
 - COPY_AUDIT (§6.2 strings, "Today's time", "For:"), PROGRESS and the board wait for the owner's documentation authorisation.
+
+## Step 5.5: Log dialog
+**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
+
+### Files
+| File | Change |
+|---|---|
+| `features/LogDialog.tsx` | Restyled to handoff §5.5:<br>- **Outcome:** a 3-segment `ChoiceGroup` "This block was…" with Done / Partly / Didn't happen. The segments are equal width and ink-filled when chosen.<br>- **Reasons:** a 2-column `ChoiceGroup` (1 column below 360 px). Each reason has its glyph from the shared set (`REASON_GLYPH`, decorative, `aria-hidden`). Legend, "(optional)" and hint text are unchanged. They are shown in the screen-spec order: It felt too big, Hard to get started, Low energy, Something came up, Ran out of time.<br>- **Description:** the title is set in semibold ink; the text is unchanged.<br>- **Other details:** 20 px between sections; the minutes field is 48 px tall on phones (40 px from 640 px); "This finishes the whole task" is a 44 px row with a 20 px box.<br>- **Unchanged:** title, labels, prefill, validation, footer buttons, texts and request bodies. One internal change is described under "Behaviour" below |
+| `components/ui/ChoiceGroup.tsx` | Two small changes:<br>- **Segments:** side padding goes from 8 to 6 px. With the outcome row's 8 px gap, "Didn't happen" now fits on one line at 390 px (measured); before, it took two lines.<br>- **Tab stop:** once a radio is chosen, the other radios get `tabIndex=-1`. This is the browser's own Tab behaviour for radio groups, made explicit, so a dialog's focus trap sees the chosen radio as the group's only Tab stop (see "Keyboard" below). Arrow keys still reach every radio. Checkbox groups and groups with nothing chosen are unchanged |
+
+No backend, database, migration, API or engine change. No new strings: every visible word was already in the dialog.
+
+### Behaviour: unchanged, plus one internal change
+- **Unchanged:**
+  - the three outcomes and what each one shows;
+  - Partly pre-fills half the block, or the session's focus minutes, or the logged minutes;
+  - minutes must be 1–960, or "Enter the minutes, roughly." and Save is disabled;
+  - choosing Done clears the reason;
+  - "This finishes the whole task" starts ticked only for Done on the task's last block;
+  - Clear this log, Cancel and Save, and the request bodies.
+- **Request bodies checked in the browser:**
+  - Partly: `{blockId, outcome, actualMin, reason, finishesTask}`;
+  - Didn't happen: `{blockId, outcome, reason}`;
+  - Done: `{blockId, outcome, finishesTask}`;
+  - a reason is sent only when one is chosen;
+  - Clear this log sends `DELETE /api/sessions/{blockId}`.
+- **Internal change:** the form's reset when the dialog opens moved from an effect into render, with the same values and the same triggers (opening, or opening on another block). `log.reset()` and `undo.reset()` stay in the effect.
+  - Why: before, the first frame of a reopened dialog still held the previous block's choices. The dialog's focus trap picks its first control in that frame, so after the `ChoiceGroup` change focus could land on the previous block's outcome.
+  - Now a new log starts on "Done", and a logged block starts on its own chosen outcome.
+
+### Keyboard and screen readers
+- **Opening:** focus goes to the first outcome ("Done"), or to the chosen outcome when the block is already logged.
+- **Choosing:** Space chooses; arrow keys move between options and choose them. Tab moves on to the minutes field, the reasons and the checkbox, then Cancel → Save → Close.
+- **Closing:** Escape closes and focus returns to the Log button. After a save, focus returns to the same button, now named "Change log for ‹title›".
+- **Focus ring:** every option shows the 2 px pencil ring when focused.
+- **Fixed in this step (it was already there before 5.5):**
+  - Problem: with an outcome chosen, Shift+Tab from that outcome did nothing, and Tab from Close wrapped to the unchosen "Done". Cause: the focus trap counts every radio as a Tab stop.
+  - Checked on the committed `c6d61b2` code: Shift+Tab ×3 stayed on "Partly [checked]", and Tab from Close went to "Done".
+  - With 5.5: Shift+Tab goes to Close → Save → Cancel, and Tab from Close returns to the chosen outcome.
+- **What a screen reader gets:**
+  - the dialog "How did it go?", described by "‹title› · hh:mm–hh:mm, n min planned" (the same string as before);
+  - the group "This block was…" with radios Done / Partly / Didn't happen;
+  - the group "What got in the way? (optional)" with the 5 reason radios, named exactly by their labels (the glyphs are hidden);
+  - checked states;
+  - spinbutton "Minutes you did", which is invalid and described by "Enter the minutes, roughly." when the value is wrong;
+  - checkbox "This finishes the whole task";
+  - the "Could not save" alert.
+
+### Design decisions and deviations
+- **Selected reason = ink fill, like every `ChoiceGroup`** (handoff §4: "Selected = ink fill"). Board j08 and DESIGN_SYSTEM's `pencil-wash` row show a chosen reason as a pencil border on pencil-wash. That was not built: the handoff is the build guide, and one selected style keeps the dialog consistent.
+- **"Tapping again clears" (SCREEN_SPECIFICATIONS §8) not built.** The reasons are native radios, which cannot be unchosen. Adding it would change how an existing option behaves. As before, a reason can be changed, and choosing Done clears it.
+- **Not built (not in handoff §5.5, or new strings):**
+  - the minute chips 5/10/15/20 (handoff scope table: optional polish);
+  - the pencil effect line "Studyfy will find another time…";
+  - "Not now · leave it not logged" (Cancel stays);
+  - the board's "‹ Today" / "Log a block" header.
+- **The footer is the shared `Dialog` footer** (Clear this log on the left, Cancel and Save on the right; 48 px on phones). The board's full-width 50 px Save is not built.
+- **Wrapping at narrow widths:**
+  - At 320 px, "Didn't happen" takes 2 lines, and all three segments grow together (59 px).
+  - At 390 px, "Something came up" takes 2 lines, so that row is 63 px. Its text stays at 15 px (it needs 127 px; the tile has 120).
+  - Elsewhere, segments and tiles are 48 px.
+
+### Findings (not changed)
+- **The shared `TextField` is 40 px tall at every width.** DESIGN_SYSTEM asks for 44 px targets on phones. Only the minutes field is raised to 48 px here; the other forms are unchanged.
+- **The baseline scripts cannot open the Log dialog after 15:00 on a Saturday.** `smoke-today`, `smoke-judge`, `a11y-audit` and the e2e journey all log through this dialog. On the Sunday rest day there is no step to log, so only the e2e run (its own data) and the diagnostic copies reach it. The scratchpad Log audit below covers the dialog directly.
+
+### Tests (2026-12-12; HEAD `c6d61b2` + the 5.5 working-tree changes)
+All runs below are on the final 5.5 code. The demo clock was Saturday 12 Dec, about 18:40–19:40.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 34/34 |
+| `npm run build` | OK, 202 modules. `dist/` still contains none of `/dev/kit`, `/dev/shell` or the kit's strings |
+| Log dialog audit (scratchpad, new) | **290/290**, at 1280 (desktop), 768 (tablet), 390 (mobile) and 320. It covers:<br>- **7 states at each width:** opened, Done, Partly + reason, Partly with empty minutes, Didn't happen + "It felt too big", a failed save ("Could not save"), and a logged block reopened with Clear this log.<br>- **For each state:** axe 0; no sideways scroll; targets ≥ 44 px on phones and ≥ 24 px from 640; no guilt words; 3 equal segments; the chosen option (and only it) ink-filled; reasons in 2 columns (1 at 320) with glyphs.<br>- **Phone sheet:** at 390×844 Save stays in view, because the footer is sticky.<br>- **Keyboard and screen reader:** at 1280 and 390, the order and names listed above.<br>- **Request bodies:** every option, and Clear this log 3 times |
+| Today audit (5.4) | 409/409 |
+| Other scratchpad checks (5.4) | later-check, fold-focus, slow-plan: all PASS; Today screenshots: all generated |
+| Shell audit (5.3) | 265/265 + the 1.5 px note |
+| KitPage audit (5.2) | 35/35 (it includes the segments `ChoiceGroup`) |
+| `npm run e2e` (journey, unchanged; logs "Didn't happen" / "It felt too big") | 10/10 (`--repeat-each=10`) |
+| `smoke-phase3` / `plan` / `review` / `profile` | 18 / 14 / 28 / 20, all pass |
+| `smoke-auth` | As before (only the expected 401) |
+| `smoke-today` | **FAIL (exit 1): 2 passed, 7 failed, stopped at line 56.** The baseline issue (after 15:00 it starts on Sunday 13 Dec, the rest day). The same as in 5.4 |
+| `smoke-judge` | **FAIL (exit 1): 7/9**, "Today has steps to log": the baseline issue |
+| `smoke-session` | **FAIL (exit 1): 0/2**, "Today offers a session on each step": the baseline issue |
+| `a11y-audit` (all three viewports) | **FAIL (exit 1): 98/101**, 90 screens, 0 violations. The 3 failures are the session screens, not scanned: the baseline issue. Its "today, log dialog" screen is not reached on Sunday |
+| `reflow-320` | **FAIL (exit 1): 7 page checks passed, then stopped at line 67**: the baseline issue |
+| API log during all runs | 0 `ERROR`, 0 `WARN` |
+
+*Diagnostic only, not a pass of the failing checks:* the scratchpad copies that move past Sunday ran on the 5.5 code:
+- `smoke-today` 22/22 (it logs "Didn't happen" + "It felt too big", then Done for every step);
+- `smoke-judge` 13/13;
+- `smoke-session` 18/18 (the Session page's Log dialog, pre-filled with the 25 focus minutes);
+- `reflow-320` 13/13;
+- `a11y-audit` 113/113, 105 screens, including "today, log dialog" at all three viewports.
+
+### Not done in 5.5 (by design)
+- The four board items above (minute chips, effect line, "Not now", header) and "tapping again clears".
+- COPY_AUDIT, PROGRESS and the board wait for the owner's documentation authorisation.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Banner, Button, ChoiceGroup, Dialog, TextField } from '../components/ui';
+import { Banner, Button, ChoiceGroup, Dialog, REASON_GLYPH, TextField } from '../components/ui';
 import { ApiError } from '../lib/api';
 import { duration, hhmm } from '../lib/format';
 import { useLogSession, useUndoSession } from '../lib/queries';
@@ -14,7 +14,12 @@ export const REASON_LABEL: Record<MissReason, string> = {
   AVOIDED: 'Hard to get started',
   RAN_OUT_OF_TIME: 'Ran out of time',
 };
-const REASONS = (Object.keys(REASON_LABEL) as MissReason[]).map((r) => ({ value: r, label: REASON_LABEL[r] }));
+/** Shown in the order of the design (screen spec §8): two columns, each reason with its glyph from the shared set. */
+const REASON_ORDER: MissReason[] = ['TOO_BIG', 'AVOIDED', 'LOW_ENERGY', 'UNEXPECTED', 'RAN_OUT_OF_TIME'];
+const REASONS = REASON_ORDER.map((r) => {
+  const Glyph = REASON_GLYPH[r];
+  return { value: r, label: REASON_LABEL[r], icon: <Glyph /> };
+});
 const OUTCOMES = (Object.keys(OUTCOME_LABEL) as Outcome[]).map((o) => ({ value: o, label: OUTCOME_LABEL[o] }));
 
 /**
@@ -31,14 +36,24 @@ export function LogDialog({ item, open, onOpenChange, suggestedMin, onSaved }: {
   const [reason, setReason] = useState<MissReason | null>(null);
   const [finishes, setFinishes] = useState(false);
 
+  // Each time the dialog opens (or opens on another block) the form starts from that block's own log. This is set
+  // while rendering, not in an effect, so the dialog's first frame, and the control the dialog focuses on opening,
+  // already belong to this block rather than to the one logged before.
+  const openKey = open && item ? item.blockId : null;
+  const [shownKey, setShownKey] = useState<number | null>(null);
+  if (openKey !== shownKey) {
+    setShownKey(openKey);
+    if (item && open) {
+      const wasLogged = item.status === 'DONE' || item.status === 'PARTIAL' || item.status === 'MISSED';
+      setOutcome(wasLogged ? (item.status as Outcome) : null);
+      setMinutes(item.status === 'PARTIAL' && item.actualMin ? String(item.actualMin)
+        : String(suggestedMin && suggestedMin > 0 ? suggestedMin : Math.round(item.minutes / 2)));
+      setReason(item.missReason);
+      setFinishes(false);
+    }
+  }
   useEffect(() => {
     if (!item || !open) return;
-    const logged = item.status === 'DONE' || item.status === 'PARTIAL' || item.status === 'MISSED';
-    setOutcome(logged ? (item.status as Outcome) : null);
-    setMinutes(item.status === 'PARTIAL' && item.actualMin ? String(item.actualMin)
-      : String(suggestedMin && suggestedMin > 0 ? suggestedMin : Math.round(item.minutes / 2)));
-    setReason(item.missReason);
-    setFinishes(false);
     log.reset();
     undo.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -72,7 +87,7 @@ export function LogDialog({ item, open, onOpenChange, suggestedMin, onSaved }: {
   const error = log.error ?? undo.error;
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="How did it go?"
-      description={`${item.title} · ${hhmm(item.start)}–${hhmm(item.end)}, ${duration(item.minutes)} planned`}
+      description={<><span className="font-semibold text-ink">{item.title}</span>{` · ${hhmm(item.start)}–${hhmm(item.end)}, ${duration(item.minutes)} planned`}</>}
       footer={
         <>
           {logged && (
@@ -85,20 +100,20 @@ export function LogDialog({ item, open, onOpenChange, suggestedMin, onSaved }: {
           <Button onClick={submit} loading={log.isPending} disabled={!outcome || minutesInvalid}>Save</Button>
         </>
       }>
-      <div className="flex flex-col gap-4">
-        <ChoiceGroup legend="This block was…" choices={OUTCOMES} value={outcome} onChange={(v) => choose(v as Outcome)} />
+      <div className="flex flex-col gap-5">
+        <ChoiceGroup layout="segments" compact legend="This block was…" choices={OUTCOMES} value={outcome} onChange={(v) => choose(v as Outcome)} />
         {outcome === 'PARTIAL' && (
           <TextField label="Minutes you did" type="number" inputMode="numeric" min={1} max={960} value={minutes}
-            onChange={(e) => setMinutes(e.target.value)} error={minutesInvalid ? 'Enter the minutes, roughly.' : undefined} className="max-w-32" />
+            onChange={(e) => setMinutes(e.target.value)} error={minutesInvalid ? 'Enter the minutes, roughly.' : undefined} className="max-w-32 max-sm:h-12" />
         )}
         {(outcome === 'PARTIAL' || outcome === 'MISSED') && (
-          <ChoiceGroup compact legend={<>What got in the way? <span className="font-normal text-muted">(optional)</span></>}
+          <ChoiceGroup layout="columns" legend={<>What got in the way? <span className="font-normal text-muted">(optional)</span></>}
             hint="This only shapes the next plan — e.g. shorter blocks if it felt too big, or a small first step if it was hard to start."
             choices={REASONS} value={reason} onChange={(v) => setReason(v as MissReason)} />
         )}
         {(outcome === 'DONE' || outcome === 'PARTIAL') && item.taskId !== null && (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-[var(--color-sage)]" checked={finishes} onChange={(e) => setFinishes(e.target.checked)} />
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 self-start text-[15px]">
+            <input type="checkbox" className="size-5 shrink-0 accent-[var(--color-sage)]" checked={finishes} onChange={(e) => setFinishes(e.target.checked)} />
             This finishes the whole task
           </label>
         )}

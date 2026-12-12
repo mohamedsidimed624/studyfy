@@ -27,7 +27,7 @@ interface Props<T extends string | number> {
 
 const shapes: Record<ChoiceLayout, string> = {
   pills: 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium sm:min-h-10',
-  segments: 'flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md px-2 py-1.5 text-center text-[15px] font-semibold',
+  segments: 'flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md px-1.5 py-1.5 text-center text-[15px] font-semibold',
   columns: 'flex min-h-12 items-center gap-2 rounded-md px-3 py-2 text-left text-[15px] font-medium',
 };
 const rows: Record<ChoiceLayout, string> = {
@@ -39,10 +39,16 @@ const rows: Record<ChoiceLayout, string> = {
 /**
  * Accessible choices built on native radio/checkbox inputs inside a fieldset with a visible legend (keyboard and
  * screen reader friendly). Selected = ink fill, never colour alone: the input's checked state is announced.
+ *
+ * Once a radio is chosen, the others leave the Tab order (arrow keys still reach them). That is what the browser does
+ * on its own; it is spelled out so a dialog's focus trap, which reads tabIndex, also treats the chosen radio as the
+ * group's one stop. Otherwise Shift+Tab from a chosen first group stays put, and Tab from the last control lands on
+ * the group's first radio instead of the chosen one.
  */
 export function ChoiceGroup<T extends string | number>({ legend, hint, choices, value, onChange, multiple, max, compact, layout = 'pills' }: Props<T>) {
   const name = useId();
   const selected = (v: T) => (Array.isArray(value) ? value.includes(v) : value === v);
+  const chosen = !multiple && choices.some((c) => selected(c.value));
   const toggle = (v: T) => {
     if (!multiple) return onChange(v);
     const current = Array.isArray(value) ? value : [];
@@ -74,6 +80,7 @@ export function ChoiceGroup<T extends string | number>({ legend, hint, choices, 
                 name={name}
                 className="sr-only"
                 checked={on}
+                tabIndex={chosen && !on ? -1 : undefined}
                 disabled={atMax}
                 onChange={() => toggle(c.value)}
               />
