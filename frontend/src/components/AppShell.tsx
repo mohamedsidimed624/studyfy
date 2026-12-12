@@ -1,63 +1,108 @@
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { DemoBar } from '../features/DemoBar';
 import { useAuth } from '../lib/auth';
 import { useDemo } from '../lib/queries';
-import { Button, Chip, cn } from './ui';
+import { BottomTabBar, type NavItem } from './BottomTabBar';
+import { NotesSlotContext } from './MarginColumn';
+import { Button, Chip, cn, LogoMark, MattersIcon, PlanIcon, ProfileIcon, ReviewIcon, TodayIcon } from './ui';
 
-const links = [
-  { to: '/', label: 'Today', end: true },
-  { to: '/plan', label: 'Plan' },
-  { to: '/review', label: 'Review' },
-  { to: '/matters', label: 'What matters' },
-  { to: '/profile', label: 'Profile' },
+const links: NavItem[] = [
+  { to: '/', label: 'Today', end: true, icon: TodayIcon },
+  { to: '/plan', label: 'Plan', icon: PlanIcon },
+  { to: '/review', label: 'Review', icon: ReviewIcon },
+  { to: '/matters', label: 'What matters', icon: MattersIcon },
+  { to: '/profile', label: 'Profile', icon: ProfileIcon },
 ];
 
-export function Logo() {
+/** Width and side padding of the content column: 720 px of content below 1024 px. DemoBar's row repeats these classes. */
+const SHELL_CONTENT ='mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1240px] lg:px-10';
+
+/** The logo mark and wordmark. `compact`: below 360 px only the mark shows (the name stays for screen readers). */
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="flex items-center gap-2 font-serif text-xl font-bold text-ink">
-      <span aria-hidden="true" className="size-5 rounded-full" style={{ background: 'conic-gradient(var(--color-sage) 0 70%, var(--color-sage-soft) 70%)' }} />
-      Studyfy
+    <span className="flex items-center gap-2.5 font-serif text-2xl font-semibold leading-none text-ink">
+      <LogoMark />
+      <span className={cn(compact && 'max-[359px]:sr-only')}>Studyfy</span>
     </span>
   );
 }
 
+function RailLink({ item: { to, label, end, icon: Icon } }: { item: NavItem }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        cn(
+          'flex min-h-10 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-base leading-tight text-ink no-underline',
+          isActive ? 'bg-sheet font-semibold shadow-[inset_3px_0_0_var(--color-ink)]' : 'hover:bg-sheet',
+        )
+      }
+    >
+      <Icon />
+      {label}
+    </NavLink>
+  );
+}
+
+/**
+ * The signed-in layout.
+ * - Below 1024 px: a compact top bar (logo, Demo data, Sign out), the DemoBar, the page, and a bottom tab bar.
+ * - From 1024 px: an index rail on the left (logo, the five links, then Demo data and Sign out at the bottom).
+ * - From 1180 px: a notes column on the right, shown only when the page puts something in it (MarginColumn).
+ */
 export function AppShell() {
   const { user, logout } = useAuth();
   const demo = useDemo();
+  const [notes, setNotes] = useState<HTMLElement | null>(null);
   return (
-    <div className="min-h-screen">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
+    <div className="flex min-h-screen flex-col lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:items-start">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-rule focus:bg-sheet focus:px-3 focus:py-2"
+      >
         Skip to content
       </a>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
-          <Logo />
-          <nav aria-label="Main" className="order-3 flex w-full gap-5 overflow-x-auto sm:order-none sm:w-auto">
-            {links.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) =>
-                  cn('whitespace-nowrap border-b-2 py-1.5 text-[15px] no-underline', isActive ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink')
-                }
-              >
-                {l.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-3">
-            {(user?.demo || demo.data?.active) && <Chip tone="amber">Demo data</Chip>}
-            <Button variant="ghost" size="sm" onClick={logout}>
-              Sign out
-            </Button>
-          </div>
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule bg-sheet px-4 py-1.5 sm:px-6 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-6 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:bg-transparent lg:px-[18px] lg:py-7">
+        <div className="lg:px-2.5">
+          <Logo compact />
+        </div>
+        <nav aria-label="Main" className="hidden flex-col gap-0.5 lg:flex">
+          {links.slice(0, 3).map((l) => <RailLink key={l.to} item={l} />)}
+          <div aria-hidden="true" className="mx-2.5 my-2.5 h-px bg-rule" />
+          {links.slice(3).map((l) => <RailLink key={l.to} item={l} />)}
+        </nav>
+        <div className="ml-auto flex flex-wrap items-center gap-x-2 gap-y-1 lg:ml-0 lg:mt-auto lg:flex-col lg:items-start lg:gap-3">
+          {(user?.demo || demo.data?.active) && (
+            <span className="lg:px-2.5">
+              <Chip tone="amber">Demo data</Chip>
+            </span>
+          )}
+          <Button variant="ghost" size="sm" onClick={logout}>
+            Sign out
+          </Button>
         </div>
       </header>
-      <DemoBar />
-      <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <Outlet />
-      </main>
+      {/* Before the page in reading and Tab order, as the rail is; fixed to the bottom of the screen. */}
+      <BottomTabBar items={links} className="fixed inset-x-0 bottom-0 z-30 lg:hidden" />
+      <div className="flex min-w-0 flex-1 flex-col lg:min-h-screen">
+        <DemoBar />
+        {/* The bottom padding includes the tab bar's height (--tab-bar-h, 0 from 1024 px), so nothing ends up under it. */}
+        <div className={cn(SHELL_CONTENT, 'flex-1 pb-[calc(var(--tab-bar-h,0px)+2.5rem)] pt-6 sm:pt-8 min-[1180px]:flex min-[1180px]:items-start min-[1180px]:gap-10')}>
+          <main id="main" className="min-w-0 flex-1">
+            <NotesSlotContext.Provider value={notes}>
+              <Outlet />
+            </NotesSlotContext.Provider>
+          </main>
+          {/* Filled by a page's MarginColumn; hidden while empty. */}
+          <aside
+            ref={setNotes}
+            aria-label="Notes"
+            className="hidden w-[clamp(240px,24vw,360px)] shrink-0 flex-col gap-5 border-l-[1.5px] border-pencil pl-[18px] empty:hidden min-[1180px]:flex"
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -23,7 +23,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         role="status"
-        className="pointer-events-none fixed bottom-4 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col gap-2"
+        // Above the shell's bottom tab bar, whose height the bar publishes as --tab-bar-h (unset outside the shell).
+        className="pointer-events-none fixed bottom-[calc(var(--tab-bar-h,0px)+1rem)] left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col gap-2 lg:bottom-6"
       >
         {/* Margin: every toast is ink on sheet text, whatever its tone; the words say what happened. No Undo. */}
         {items.map((t) => (

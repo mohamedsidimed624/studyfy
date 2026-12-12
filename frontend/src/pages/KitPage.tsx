@@ -34,6 +34,7 @@ import {
   useToast,
   type IconProps,
 } from '../components/ui';
+import { MarginColumn } from '../components/MarginColumn';
 import { OUTCOME_LABEL, REASON_LABEL } from '../features/LogDialog';
 import type { MissReason, Outcome } from '../lib/types';
 
@@ -258,5 +259,38 @@ export function KitPage() {
         </ul>
       </Dialog>
     </main>
+  );
+}
+
+/**
+ * Development-only (/dev/shell, inside the signed-in shell): a page that fills the notes column, so the 5.3 slot can
+ * be seen and checked. From 1180 px the notes move to the column; below that they stay inline, where they stand here.
+ */
+export function ShellPreviewPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Margin · app shell</p>
+        <h1 className="text-4xl sm:text-5xl">Shell preview</h1>
+      </header>
+      <p className="max-w-prose text-[15px] text-muted">The notes below sit in the column on the right from 1180 px, and inline here below that.</p>
+      <MarginColumn>
+        <MarginNote clamp={false}>Studyfy explains itself here: why a step is where it is, what changed.</MarginNote>
+        <Card>
+          <p className="font-semibold">A note sheet</p>
+          <p className="text-[15px] text-muted">The check-in or a suggestion would sit here.</p>
+        </Card>
+      </MarginColumn>
+      <Section title="A long page">
+        <p className="text-[15px] text-muted">Long enough to scroll: the tab bar stays at the bottom of the screen and never covers the last row.</p>
+        <ol className="flex flex-col">
+          {Array.from({ length: 24 }, (_, i) => (
+            <li key={i} className="border-b border-rule py-3">
+              Row {i + 1}
+            </li>
+          ))}
+        </ol>
+      </Section>
+    </div>
   );
 }

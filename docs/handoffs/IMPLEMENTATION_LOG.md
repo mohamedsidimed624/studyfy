@@ -164,3 +164,66 @@ On a Saturday, "Next morning" lands on Sunday 13 Dec, the rest day. So `smoke-ju
 ### Not done in 5.2 (by design)
 - Screens still use their current layouts and call `LoadMeter` / `ProtectedBlock`; they move to the new parts in 5.3–5.8.
 - COPY_AUDIT, PROGRESS and the board wait for the owner's documentation authorisation. The only new visible words are on the dev-only `/dev/kit` page.
+
+---
+
+## Step 5.3: app shell
+**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
+
+### Files
+| File | Change |
+|---|---|
+| `components/AppShell.tsx` | One `header`: below 1024 px the compact top bar (logo, Demo data, Sign out); from 1024 px the 216 px index rail (logo + wordmark, five links with icons, a divider before What matters, Demo data and Sign out at the bottom), sticky and full height. Content column: 720 px of content below 1024 px, up to 1160 px from 1024 px. `aside` "Notes" from 1180 px (240–360 px, 1.5 px pencil rule), hidden while empty. `Logo()` uses the new mark; in the top bar only the mark shows below 360 px (the name stays for screen readers) |
+| `components/BottomTabBar.tsx` | **New.** `nav` "Main" below 1024 px, fixed to the bottom: five tabs, 22 px icon over a 12 px label, 58 px + the safe-area inset; active = ink, 600, 2 px top rule, `aria-current="page"` (NavLink). Publishes its height as `--tab-bar-h` |
+| `components/MarginColumn.tsx` | **New.** `MarginColumn`: a page's notes go into the shell's Notes column from 1180 px (a portal), and stay inline where they stand below that. One per page. Also `useMediaQuery` |
+| `components/ui/Toast.tsx` | Toasts sit above the tab bar (`--tab-bar-h` + 16 px); 24 px from the bottom from 1024 px |
+| `features/DemoBar.tsx` | Its row lines up with the new content column (one class string; labels and behaviour unchanged) |
+| `App.tsx` | One dev-only route, `/dev/shell`, inside the shell (stripped from production builds, like `/dev/kit`) |
+| `pages/KitPage.tsx` | `ShellPreviewPage` for `/dev/shell`: a long page that fills the Notes column, to check the slot |
+
+Routes, link texts ("Today" PINNED), the skip link, the DemoBar and its labels, and every page are unchanged.
+
+### Design decisions and deviations
+- **Fixed tab bar with a measured height, not a hard-coded padding.**
+  - The bar measures itself (`ResizeObserver`) and sets `--tab-bar-h`. The content's bottom padding and the toast offset use it, so a bar that grows at large text sizes still never covers anything.
+  - The same value is the page's `scroll-padding-bottom`.
+  - **Tried first and rejected:** a sticky bar in the page flow. axe compares content targets with a sticky bar's links, and flagged `target-size` ("partially obscured") on whatever happened to straddle the bar at scan time (Today at 1023, What matters at 768). axe keeps `position: fixed` layers in a separate grid, as the handoff's "fixed" bar intends.
+- **WCAG 2.4.11 (focus not obscured).** Chromium does not scroll when keyboard focus lands on a control that is inside the window but behind the bar. The bar therefore listens for `focusin` and scrolls just enough. It acts on keyboard focus only (`:focus-visible`), so a tap on a half-hidden control still clicks and the page doesn't jump. It skips dialogs, which cover the bar.
+- **Tab focus ring drawn inside the tab** (offset −3 px): outside, it would run off the bottom of the screen.
+- **Tablet content 720 px wide** (DESIGN_SYSTEM §4). Before, the page used the full width up to 1152 px; 768 px screens look the same as before.
+- **The rail and the tab bar are two `nav` "Main" elements;** CSS shows exactly one at any width, and the hidden one is out of the accessibility tree. There is one "Demo data" chip and one "Sign out" button, which change place.
+- **Tab labels at very large text on narrow phones** break inside a word (hyphenated where the browser can) rather than overlap the next tab.
+- **Dev-only `/dev/shell`** was added so the Notes column can be seen and tested before any page fills it (5.4+). It can be dropped if not wanted.
+- **The phone board has no top bar** (the mark sits beside the H1); the handoff asks for a compact top bar. It has a sheet background and a 1 px rule.
+
+### Findings (not changed in 5.3; owner decision 2026-12-12: kept for a later review, not changed in this commit)
+- **Chromium draws every 1.5 px border as 1 px,** on 1× screens and on 2× screens (measured: 2 device pixels at 2×). This applies to the Notes rule and to the 5.1/5.2 1.5 px borders (secondary and danger buttons, ruled headings). Firefox and Safari draw 1.5 px at 2×. A fix (for example `box-shadow` rules) would be cross-cutting; it is left for the owner to decide.
+- **`body` sets `font-size: 16px`** (15 px before 5.1). A browser's text-size setting therefore scales rem-sized text but not body text; browser zoom scales both, which is what WCAG 1.4.4 is usually tested with.
+
+### Tests (2026-12-12; HEAD `72c5ab6` + the 5.3 working-tree changes)
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 21/21 |
+| `npm run build` | OK, 200 modules. **`/dev/shell` is excluded from the production build** (owner condition for keeping it). A search of all of `dist/` finds none of `dev/shell`, `ShellPreviewPage`, "Shell preview", "A note sheet", `dev/kit`, "Component kit". As a control, the same search finds the shell's own `--tab-bar-h` and "Notes". In production, `/dev/shell` falls to the catch-all route and redirects to `/` |
+| Shell audit (scratchpad, 10 widths 320–1440) | **265/265**, plus one note (the 1.5 px rule at 2×, above). It covers:<br>- **Navigation:** the right nav at each width; five labels; one Demo data and one Sign out; each link opens its route and is the only `aria-current`; the rail is 200–232 px; the tab bar is 58 px and at the bottom.<br>- **Notes column:** shown right of the page from 1180 px (240–360 px), inline below that, hidden on pages that don't fill it.<br>- **Tab bar behaviour:** stays put while scrolling; the last row is never under it; at 200% text it grows, labels are not clipped and nothing is covered.<br>- **Focus and taps:** keyboard focus is never under the bar (36 stops in `main` at each phone or tablet width); a tap on a control half behind the bar is a click and the page doesn't jump.<br>- **Also:** toasts sit above the bar; Skip to content comes first; every shell Tab stop has the 2 px pencil ring; axe is clean on every screen scanned; no sideways scroll; no console errors |
+| `npm run e2e` (journey, unchanged) | 10/10 (`--repeat-each=10`) |
+| `smoke-phase3` / `plan` / `review` / `profile` | 18 / 14 / 28 / 20, all pass |
+| `smoke-auth` | As before (only the expected 401) |
+| `smoke-today` | **FAIL (exit 1)** at line 76 after 14 checks: the Sunday baseline issue |
+| `smoke-judge` | **FAIL (exit 1): 7/9**, "Today has steps to log": the baseline issue |
+| `smoke-session` | **FAIL (exit 1): 0/2**, "Today offers a session on each step": the baseline issue |
+| `a11y-audit` desktop / tablet / mobile | **FAIL (exit 1): 38/39, 31/32, 31/32.** 30 screens scanned each, 0 axe violations, 0 best-practice notes, no sideways scroll. The failing check is "session screens", not scanned: the baseline issue |
+| `reflow-320` pages / dialogs | 10/10 and 3/3 |
+| KitPage audit (5.2) | 35/35 (re-run for the toast change) |
+| API log during all runs | 0 `ERROR`, 0 `WARN` |
+
+*Diagnostic only, not a pass of the failing checks:* the scratchpad copies that move one more morning past Sunday ran on the new shell:
+- `smoke-today` 20/20;
+- `smoke-judge` 13/13;
+- `smoke-session` 18/18;
+- `a11y-audit` 43/43, 36/36, 36/36, with 35 screens each, session screens included.
+
+### Not done in 5.3 (by design)
+- No page fills the Notes column yet; Today, Plan and Review do so in 5.4, 5.7 and 5.8.
+- COPY_AUDIT ("Notes" aside label, §6.2), PROGRESS and the board wait for the owner's documentation authorisation.

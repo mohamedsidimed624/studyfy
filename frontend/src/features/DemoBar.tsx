@@ -14,7 +14,8 @@ export function DemoBar() {
   const [date, time] = d.now.split('T') as [string, string];
   return (
     <div role="region" aria-label="Demo controls" className="border-b border-amber/30 bg-amber-soft">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 text-sm sm:px-6">
+      {/* Lines up with the shell's content column (SHELL_CONTENT in AppShell). */}
+      <div className="mx-auto flex w-full max-w-[768px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 text-sm sm:px-6 lg:max-w-[1240px] lg:px-10">
         <span><strong>Demo account</strong> · made-up data · {d.offsetMin > 0 ? 'simulated time' : 'time'}: {shortDay(date)}, {hhmm(time)}</span>
         <div className="ml-auto flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" loading={clock.isPending && clock.variables === 'PLUS_3_HOURS'} onClick={() => clock.mutate('PLUS_3_HOURS')}>+3 hours</Button>

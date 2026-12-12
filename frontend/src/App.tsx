@@ -5,7 +5,7 @@ import { Skeleton } from './components/ui';
 import { useAuth } from './lib/auth';
 import { useProfile } from './lib/queries';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
-import { KitPage } from './pages/KitPage';
+import { KitPage, ShellPreviewPage } from './pages/KitPage';
 import { MattersPage } from './pages/MattersPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PlanPage } from './pages/PlanPage';
@@ -58,6 +58,7 @@ export default function App() {
         <Route path="session/:blockId" element={<SessionPage />} />
         <Route path="matters" element={<MattersPage />} />
         <Route path="profile" element={<ProfilePage />} />
+        {import.meta.env.DEV && <Route path="dev/shell" element={<ShellPreviewPage />} />}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
