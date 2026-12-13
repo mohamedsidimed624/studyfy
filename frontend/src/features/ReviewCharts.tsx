@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { cn } from '../components/ui';
+import { useState, type ReactNode } from 'react';
+import { RestBand, cn } from '../components/ui';
 import { duration, shortDay } from '../lib/format';
 import type { OutcomeCounts, ReviewDay, ReviewTime, TimeOfDay } from '../lib/types';
 
@@ -7,9 +7,21 @@ import type { OutcomeCounts, ReviewDay, ReviewTime, TimeOfDay } from '../lib/typ
  * Two small charts for the weekly review, drawn with plain HTML so every value is also text.
  * Colours: logged time in --color-chart-logged (a validated green), planned time as a light warm-grey bar whose
  * end is marked in --color-chart-marker. Each chart has a table view with the same numbers.
+ * Margin (5.8) restyles the frame only: a ruled serif heading with the view switch on its rule, and a rest day the
+ * chart marks as kept free drawn as the hatched rest band. The palette is unchanged.
  */
 
 const TIME_LABEL: Record<TimeOfDay, string> = { MORNING: 'Morning', AFTERNOON: 'Afternoon', EVENING: 'Evening' };
+
+/** The chart's title on Margin's 1.5 px ink rule, with its Chart / Table switch at the end of the same rule. */
+function ChartHeading({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b-[1.5px] border-ink pb-1.5">
+      <h2 id={id} className="text-[22px] leading-tight text-balance sm:text-2xl">{title}</h2>
+      {children}
+    </div>
+  );
+}
 
 /** "2 done · 1 partly done · 1 didn't happen · 1 not logged". Not-logged blocks are unknown, never "missed". */
 export function outcomeText(c: OutcomeCounts, skipDone = false): string {
@@ -21,16 +33,20 @@ export function outcomeText(c: OutcomeCounts, skipDone = false): string {
   return parts.join(' · ');
 }
 
+/** The Chart / Table switch: pressed buttons in a group, drawn like the Plan view tabs (44 px targets on phones). */
 function ViewToggle({ table, onChange, label }: { table: boolean; onChange: (t: boolean) => void; label: string }) {
   return (
-    <div role="group" aria-label={`Show ${label} as`} className="inline-flex rounded-md border border-line text-sm">
+    <div role="group" aria-label={`Show ${label} as`} className="inline-flex w-fit gap-1 rounded-full border border-rule-strong bg-sheet p-1">
       {[false, true].map((t) => (
         <button
           key={String(t)}
           type="button"
           aria-pressed={table === t}
           onClick={() => onChange(t)}
-          className={cn('px-3 py-1 first:rounded-l-md last:rounded-r-md', table === t ? 'bg-ink text-surface' : 'text-muted hover:text-ink')}
+          className={cn(
+            'inline-flex min-h-11 min-w-16 items-center justify-center rounded-full px-4 text-sm sm:min-h-8',
+            table === t ? 'bg-ink font-semibold text-surface' : 'text-muted hover:text-ink',
+          )}
         >
           {t ? 'Table' : 'Chart'}
         </button>
@@ -52,10 +68,9 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
   const pct = (m: number) => `${(m / scale) * 100}%`;
   return (
     <figure aria-labelledby="pvl-h" className="m-0 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="pvl-h" className="text-xl">Planned and logged time, day by day</h2>
+      <ChartHeading id="pvl-h" title="Planned and logged time, day by day">
         <ViewToggle table={table} onChange={setTable} label="planned and logged time" />
-      </div>
+      </ChartHeading>
       {table ? (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -111,7 +126,12 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
                   className="group relative grid grid-cols-[5.5rem_1fr] items-center gap-x-3 gap-y-0.5 rounded px-1 py-2 hover:bg-paper focus:bg-paper sm:grid-cols-[6.5rem_1fr_12rem]"
                 >
                   <span className="text-sm text-ink">{shortDay(d.date)}</span>
-                  {note ? (
+                  {note && d.kind === 'REST_DAY' ? (
+                    // The rest day the chart marks as kept free: the same hatched band as on Today and Plan, its words
+                    // on a sheet chip (balanced if a 320 px phone wraps them). Not a study day / nothing planned stay
+                    // plain text.
+                    <RestBand label={note} className="py-1! sm:col-span-2 [&>p]:text-balance" />
+                  ) : note ? (
                     <span className="text-sm text-muted sm:col-span-2">{note}</span>
                   ) : (
                     <>
@@ -158,10 +178,9 @@ export function DoneByTimeOfDay({ byTime }: { byTime: ReviewTime[] }) {
   const [table, setTable] = useState(false);
   return (
     <figure aria-labelledby="tod-h" className="m-0 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="tod-h" className="text-xl">Blocks done, by time of day</h2>
+      <ChartHeading id="tod-h" title="Blocks done, by time of day">
         <ViewToggle table={table} onChange={setTable} label="blocks by time of day" />
-      </div>
+      </ChartHeading>
       {table ? (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">

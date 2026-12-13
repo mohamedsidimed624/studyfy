@@ -518,6 +518,8 @@ All runs below are on the final 5.6 code. The demo clock was Saturday 12 Dec, ab
 ## Step 5.7: Plan (with C2 goal labels on Plan, task 9.4)
 **Status:** built and verified; **not staged or committed**. Work date 2026-12-12; the first verification ran on Sunday 13 Dec (Paris) from 00:46 to 08:34, with the computer asleep from 01:00 to 08:01. On 2026-12-13 the owner approved the `planToday` behaviour change and the overall direction, but not the commit, and asked for one visual fix first: awkward word fragments in the week grid at 1180–1280 px with the Notes column open. That fix (see "Narrow grid columns") was made and verified the same day from 12:38 (Paris); the results are under "Tests after the narrow-column fix". In a second review the same day the owner asked for long single words ("Mathematics", "Thermodynamics", "Microeconomics") to stay whole too, at 1180 px with the Notes column open, tested with the long-word account. That fix (see "Long single words") adds a tenth file, `components/MarginColumn.tsx`. It was verified from 13:36 (Paris); the results are under "Tests after the long-word fix". The commit waits for the owner's approval.
 
+**Update 2026-12-13:** approved by the owner and committed as `f59a87adfec7048f5b8b2bbade561e6af3c33e1d` (`f59a87a`, 10 files). The status line above is kept as it was written before the review.
+
 ### Files
 | File | Change |
 |---|---|
@@ -726,3 +728,117 @@ Those pages don't use the changed code: `PlanPage`, `lib/plan` and `MarginColumn
 - Removing the now unused `LoadMeter` and `ProtectedBlock` (only KitPage uses them).
 - Investigating the `smoke-profile` failure: a separate task.
 - COPY_AUDIT ("{planned} planned · limit {limit}", "No study time", "For: …" and "For your goal: …" on Plan), PROGRESS and the board wait for the owner's documentation authorisation.
+
+## Step 5.8: Review
+**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-13 (Paris). The owner authorised 5.8 after approving the 5.7 commit `f59a87a`. In review the owner approved the implementation in principle and asked for one test fix first: the project's accessibility scan never opened the Review tables. That fix adds a fourth file, `scripts/a11y-audit.mjs` (see "Accessibility scan fix").
+
+### Files
+| File | Change |
+|---|---|
+| `pages/ReviewPage.tsx` | Restyled to handoff §5.8 (details below). Unchanged: the data hooks and requests, every label and value and the functions that build them, the suggestion's accept and keep labels, the 409 toast and refetch, "You chose …" / "You kept …" with "See the update" and the Replan dialog, "Nothing to change this week.", the loading skeleton, the error banner with Try again, and the empty state |
+| `scripts/a11y-audit.mjs` | The Review step only (owner's request). It now reaches each chart's views with the actual controls: the groups "Show planned and logged time as" and "Show blocks by time of day as" and their "Table" and "Chart" buttons. It checks `aria-pressed` and finds each table by its caption name, then scans the charts, both tables, and the charts again. A missing switch or table now fails instead of skipping the scan. No other step changed |
+| `features/ReviewCharts.tsx` | The chart frame only: a ruled serif heading with the Chart / Table switch on its rule, the switch drawn like the Plan view tabs, and the rest day the chart already marks drawn as the hatched rest band. Unchanged: the palette, bars, markers, legend, scale, hover and focus breakdowns, both tables with their captions and `th scope`, and the figure captions |
+| `docs/handoffs/IMPLEMENTATION_LOG.md` | This entry, and the 5.7 commit line above |
+
+No backend, database, migration, API or engine change. No new visible strings. One new landmark: "How long your tasks took" is now a region named by its existing heading (it was a box with that heading).
+
+### What the page shows
+- **Header:** the "Weekly review" eyebrow, the H1 "Your last 7 days" (38 px on phones, 48 px from 1024 px, as on Today and Plan) and the range line, same words.
+- **"This week in numbers":** four ruled rows, each with its label, its value (Newsreader 500, 22 px, tabular figures) and what it means, all unchanged.
+  - Layout: one number per row when the page column is under 352 px (320 and 360 px phones), two from 352 px, four from 736 px. In practice (hidden scrollbars; a classic scrollbar moves these by its width): two on phones from 390 px, on tablets, at 1024 px, and beside the Notes column up to about 1410 px; four from about 1032 px to 1179 px, and from about 1411 px. The rows share one grid, so labels, values and meanings line up across a row when a label wraps.
+  - A sage tick (the 5.2 tick icon) sits beside "1 of 1" when every rest day was kept free, and beside "Kept every day" when no day went above the limit. It is hidden from screen readers; the value's words say the same.
+  - "Logged" and "Not logged" never get a mark; "Not logged" stays graphite and neutral.
+- **The two charts:** each on a sheet, one under the other.
+  - The title is a serif H2 on a 1.5 px ink rule, with the Chart / Table switch at the end of the rule. The switch is drawn like the Plan view tabs: at least 44 px tall on phones, 32 px from 640 px.
+  - The rest day that the chart marks "Rest day · kept free" is drawn as the hatched rest band used on Today and Plan, its label on a sheet chip. "Not a study day" and "Nothing planned" stay plain text. The tables are not hatched.
+- **The suggestion:** a sheet with a 3 px pencil rule.
+  - The eyebrow "One suggestion · your choice" (now pencil, as on the boards), the title as an H2, then the detail.
+  - The two buttons sit side by side with the same width and height; the wider label sets both. Below 256 px of sheet width (320 px phones) they stack, full width and the same size.
+  - A hyphenated word in a label ("35-minute") never breaks at its hyphen. The label text, and so the button's name, is unchanged.
+- **"How long your tasks took":** a ruled H2, the same intro, and each task type as a ruled row with the same words. The box around it is gone.
+- **From 1180 px:** the suggestion slot and "How long your tasks took" sit in the Notes column. The slot is the suggestion, or "You chose …" / "You kept …" after an answer, or "Nothing to change this week.".
+  - There the suggestion and "Nothing to change" drop their sheet, as Today's check-in does, because the column has its own pencil rule.
+  - The "You chose …" / "You kept …" banners keep their sheet and coloured rule.
+- **Below 1180 px:** the same content follows the charts.
+
+### Behaviour: unchanged
+- The same requests: `/api/review/week`, `/api/plan`, `/api/review/decision`.
+- Accepting changes one profile setting and marks the plan out of date. Nothing moves until the student opens "See the update" and chooses "Use the updated plan"; there is no automatic replanning. Keeping changes nothing.
+- A suggestion that changed since it was shown still gives the toast and the current review.
+- Loading, the error with Try again, and the empty state are unchanged.
+
+### Keyboard and screen readers
+- **Headings:** one H1; H2s for the two chart titles, the suggestion's title and "How long your tasks took".
+- **Landmarks:** "This week in numbers" (unchanged); "How long your tasks took" (new, from its heading); the Notes column from 1180 px.
+- **Numbers:** a list of four items.
+- **Chart switches:** unchanged, a group "Show … as" of two buttons with `aria-pressed`.
+- **Tab order:** the first chart's switch and day rows, the second chart's switch, then the two suggestion buttons, below 1180 px and in the Notes column alike. Every stop shows the 2 px pencil ring.
+- **The ticks** are `aria-hidden`.
+
+### Design decisions and deviations
+- **The suggestion now comes after the charts below 1180 px; before, it came straight after the numbers.**
+  - This follows SCREEN_SPECIFICATIONS §10 (phone: numbers → planned and logged → one suggestion → how long your tasks took) and the phone board `j11-review`.
+  - It is the same order the Notes column gives on desktop, where the column follows the page.
+  - Moving it back is one line, if the owner prefers it near the top.
+- **The whole suggestion slot moves to the Notes column**, not only the suggestion. Answering it there shows "You chose …" / "You kept …" in the same place, instead of a banner appearing somewhere else on the page.
+- **The charts stack** (they sat side by side from 1024 px). Beside the Notes column the page column is 561–760 px wide, too narrow for two charts.
+- **Numbers in one, two or four columns** depending on the page column, so "Kept every day" and its tick (162 px together) always stay on one line.
+- **Values are Newsreader 500 at 22 px at every width, with tabular figures**, like DESIGN_SYSTEM's section titles. They were semibold (600), 20 px on phones and 24 px from 640 px. DESIGN_SYSTEM keeps 600 for Today's big number (the room left), and 24 px would wrap "Kept every day" in four columns at 1024 px.
+- **The suggestion's buttons stack below 256 px of sheet width.** Side by side on a 320 px phone, "Use 35-minute blocks" would take three lines in a 118 px button.
+- **The chart switch is 32 px tall on desktop** (the Plan tabs are 36 px), so the ruled heading stays compact.
+- **Balanced wrapping (`text-wrap: balance`)** on the chart titles and the rest band's label. A 390 px phone gives "Planned and logged time, / day by day", not a lone "day". A 320 px phone gives "Rest day · / kept free", not a lone "free".
+- **Board items not built** (illustrative or out of scope):
+  - the "Kept this week" heading and its sentences ("Sunday stayed free"…; §5.8: no new wording);
+  - "Why plans slipped this week" (C1, deferred) and the closing sentence with "See next week" (DD-14);
+  - the boards' ink and outlined bars and "The full width is your 3 h limit" (the palette is unchanged, §2);
+  - the "Show as a table" link (the existing switch is kept);
+  - the H1 "Review" (the page keeps "Your last 7 days").
+- **The 1.5 px rules draw 1 px at device pixel ratio 1** (Chromium snapping), as in 5.6 and 5.7.
+
+### Findings (not changed)
+- **`scripts/a11y-audit.mjs` never opened the Review tables** (fixed at the owner's request; see "Accessibility scan fix"). Its "review, table views" step clicked tabs named "Table". Review's switches are buttons in a group, so the loop ran zero times and that scan repeated the chart view; the screenshots of the run below show "Chart" pressed.
+- **The "You chose …" banner keeps its own sage rule inside the Notes column's pencil rule.** It reads as a status message; it could drop its sheet like the suggestion if the owner prefers.
+- **Clock-dependent results on Sunday 13 Dec.** `reflow-320` passed 13/13 in this run (21:56 Paris) but stopped part-way in 5.7 (08:34 Paris). The script moves the demo clock to the next simulated morning when the demo's time is 15:00 or later, so in the evening it tests Monday, not the Sunday rest day. This pass doesn't show that the Sunday baseline issue is gone.
+- **The computer slept again** from 17:34 to 21:34 (Paris), as the Windows power events show, during a development run of the Review audit. That run finished after the wake (2316/2316) and was superseded. The API log's only `WARN` is the database pool reporting that clock jump. The final runs below started after the wake, at 21:46.
+
+### Tests (2026-12-13, 21:46–22:05 Paris; HEAD `f59a87a` + the 5.8 working-tree changes)
+All runs are on the final code, on Sunday 13 Dec, with the demo clock at the real time unless a check says otherwise.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 58/58 (7 files) |
+| `npm run build` | OK, 204 modules. `dist/` contains none of `/dev/kit`, `/dev/shell`, "Component kit" or `ShellPreview` |
+| Review audit (scratchpad, new) | **2365/2365**. It covers:<br>- **states:** the demo week (a suggestion, two estimate types, the rest day kept, no day above the limit) at 13 widths (320, 360, 390, 768, 1023, 1024, 1179, 1180, 1280, 1366, 1439, 1440, 1920); six intercepted states at 320, 390, 1024, 1180 and 1440 ("Nothing to change this week.", the rest day not kept with 2 days above, 1 day above, no rest days and no estimates, a time-of-day suggestion, a weekly-hours suggestion); after Keep (1440, 390, 1180); after Accept (1180, 390, 1024); a new student's empty state (390, 1440); loading; the error with Try again;<br>- **for each state and width:** one H1, eyebrow and range; the four numbers' labels, values and meanings equal to the pre-5.8 wording; a sage tick only on a fully kept limit, hidden from screen readers, beside the value; ruled rows; 1, 2 or 4 numbers a row by the page column's width, lined up across a row, every value on one line; both chart titles as serif H2s on the ink rule; the Chart / Table switches (pressed state, targets ≥ 44 px on phones); charts on a sheet; the palette unchanged (planned, logged, marker and track colours); the rest day as the hatched band with its label on a sheet chip, other days off as plain text; the suggestion slot and the estimates in the Notes column from 1180 px and after the charts below it; the suggestion's sheet and pencil rule (none in the Notes column), its detail unchanged, the two buttons with the exact labels side by side and the same size, stacked below 256 px, labels on at most 2 lines and never split inside a word; no word split in any heading, number or rest band, and no lone short word on a wrapped band label; no sideways scroll; no guilt words; axe 0; no page errors;<br>- **interactions at 390, 1180 and 1440:** both tables (7 and 3 rows, `th scope`, caption, no hatch, axe 0) and back; a focused day row shows its breakdown; keyboard order (the switches and day rows, then "Use 35-minute blocks", then "Keep 50 minutes"), every stop with the 2 px pencil ring;<br>- **Keep:** "You kept 50-minute blocks." in the Notes column; profile and plan unchanged;<br>- **Accept:** "You chose 35-minute blocks." and "See the update" in the Notes column; the plan keeps its version and is marked out of date; "See the update" opens the preview; "Keep my current plan" leaves the version unchanged |
+| `smoke-review` | **28/28** (unchanged script: numbers, suggestion, chart rows by `div.relative.h-5`, "Rest day · kept free", hover breakdown, meters, estimates, table view, focus, Keep, Accept → "See the update" → "Use the updated plan" applies 35-minute blocks, empty state, mobile) |
+| `smoke-judge` | 13/13 (the judge tour opens Review) |
+| `smoke-profile` | **FAIL (exit 1): 19/20**, the same "weekly: 6 h 30 min over 7 days", still the newly observed issue under 5.7's Findings |
+| Shell audit (5.3; opens Review at 1280, 768 and 360 with axe and the sideways-scroll check) | **Monday copy 265/265.** At the real time (Sunday): **FAIL (exit 1), 252/260**, the same 8 Sunday failures as before: "Today's check-in sits in the Notes column" at 1440, 1280 and 1180, and "focus never under the tab bar" at 1023, 768, 390, 360 and 320 |
+| `reflow-320` | 13/13, including "review". Run at 21:56 Paris: the script tested the next simulated morning, Monday (see Findings). It is not evidence that the Sunday baseline failure is fixed |
+| `reflow-320` copy that moves past Sunday (diagnostic) | 13/13 |
+| `npm run e2e` | 10/10 (`--repeat-each=10`) |
+| `a11y-audit` (all three viewports) | 113/113, 105 screens, 0 violations, including "review", "review, empty" and "review, table views". That last scan repeated the chart view (see Findings); superseded by the run under "Accessibility scan fix" |
+| API log | 1 `WARN` (the clock jump from the sleep, before these runs), 0 `ERROR` |
+
+**Not re-run for 5.8:**
+- the Today, Plan, Log, Replan and KitPage audits;
+- the other smokes.
+
+5.8 changes only `ReviewPage` and `ReviewCharts`, which no other page uses. Their latest results stand, with the Sunday failures still recorded as failures.
+
+### Accessibility scan fix (owner's review, 2026-12-13, 22:46–23:00 Paris)
+- **The fix:** `scripts/a11y-audit.mjs`'s Review step, as listed under Files. The page and its semantics are unchanged (the switches stay buttons in a group with `aria-pressed`).
+- **Results:** `node scripts/a11y-audit.mjs` at 1280, 768 and 360 px: **125/125, 108 screens, 0 violations, no sideways scroll** (it was 113 checks and 105 screens). The 12 new results are, at each width:
+  - "both charts shown, each with its Chart / Table switch";
+  - "the Table buttons show both tables";
+  - "the Chart buttons bring both charts back";
+  - the new scan "review, chart views again".
+  "review" (the charts) and "review, table views" (now the two tables, with "Table" pressed) are scanned with 0 violations and no advisories at all three widths.
+- **Negative control:** a scratchpad copy with one switch name deliberately wrong ("Show blocks by hour of day as"), run at 360 px. It exited 1, with the three Review navigation checks failing (37/40), so a missing control can no longer be skipped silently.
+- **Not re-run:** the page code is unchanged since the 21:46–22:05 run above, so those results stand.
+- **Seen in the table screenshots, not changed (it predates 5.8):** at 360 px the tables' cells wrap durations across lines ("1 h 30 / min"). The words stay whole, there is no sideways scroll, and the table markup is untouched in this step.
+
+### Not done in 5.8 (by design)
+- The board items listed under "Design decisions".
+- COPY_AUDIT: 5.8 adds no strings. PROGRESS and the board wait for the owner's documentation authorisation.
+- Step 5.9.

@@ -223,12 +223,34 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
     await page.getByRole('tab', { name: 'Day' }).click();
     await scan(page, vp, 'plan, day');
 
+    // Review: each chart has a Chart / Table switch, a group "Show … as" of two buttons with aria-pressed (not tabs).
+    // Scan the charts, switch both to Table with those buttons and scan the tables, then switch back to Chart and scan
+    // again. A missing switch or table fails here instead of skipping the scan.
     await page.goto(`${base}/review`);
     await page.getByRole('heading', { name: 'Your last 7 days' }).waitFor();
+    const switches = ['Show planned and logged time as', 'Show blocks by time of day as'].map((name) => page.getByRole('group', { name, exact: true }));
+    const tables = ['Planned and logged time for each of the last 7 days', 'Logged blocks by time of day'].map((name) => page.getByRole('table', { name, exact: true }));
+    const showing = async (view) => {
+      const pressed = [];
+      for (const s of switches) {
+        if (!(await s.count())) return false;
+        pressed.push(await s.getByRole('button', { name: view, exact: true }).getAttribute('aria-pressed'));
+        pressed.push(await s.getByRole('button', { name: view === 'Table' ? 'Chart' : 'Table', exact: true }).getAttribute('aria-pressed'));
+      }
+      const shown = await Promise.all(tables.map((t) => t.isVisible()));
+      return JSON.stringify(pressed) === JSON.stringify(['true', 'false', 'true', 'false']) && shown.every((v) => v === (view === 'Table'));
+    };
+    const switchTo = async (view) => {
+      for (const s of switches) if (await s.count()) await s.getByRole('button', { name: view, exact: true }).click();
+      if (view === 'Table') await Promise.all(tables.map((t) => t.waitFor().catch(() => {})));
+      return showing(view);
+    };
+    check(`${vp.name} · review: both charts shown, each with its Chart / Table switch`, await showing('Chart'));
     await scan(page, vp, 'review');
-    const tableTabs = page.getByRole('tab', { name: 'Table' });
-    for (let i = 0; i < await tableTabs.count(); i++) await tableTabs.nth(i).click();
+    check(`${vp.name} · review: the Table buttons show both tables`, await switchTo('Table'));
     await scan(page, vp, 'review, table views');
+    check(`${vp.name} · review: the Chart buttons bring both charts back`, await switchTo('Chart'));
+    await scan(page, vp, 'review, chart views again');
 
     await page.goto(`${base}/matters`);
     await page.getByRole('button', { name: 'Add task' }).first().waitFor();
