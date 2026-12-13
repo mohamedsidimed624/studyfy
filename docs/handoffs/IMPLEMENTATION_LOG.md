@@ -413,6 +413,14 @@ All runs below are on the final 5.5 code. The demo clock was Saturday 12 Dec, ab
 
 ## Step 5.6: Replan dialog
 **Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
+**Update 2026-12-12:** approved by the owner and committed as `cc802eaced886ccc411926e46f2fbf9d8bf29d05` (`cc802ea`, 4 files). The owner explicitly approved:
+- the tracked old/new value presentation;
+- reasons shown as margin notes;
+- the "Still true after this change" section;
+- initial focus on "Keep my current plan";
+- moving the wording into `lib/replan.ts` with its 8 unit tests.
+
+The status line above is kept as it was written before the review.
 
 ### Files
 | File | Change |
@@ -506,3 +514,215 @@ All runs below are on the final 5.6 code. The demo clock was Saturday 12 Dec, ab
 ### Not done in 5.6 (by design)
 - "Show {n} more" and the board items listed above.
 - COPY_AUDIT (§6.2 strings), PROGRESS and the board wait for the owner's documentation authorisation.
+
+## Step 5.7: Plan (with C2 goal labels on Plan, task 9.4)
+**Status:** built and verified; **not staged or committed**. Work date 2026-12-12; the first verification ran on Sunday 13 Dec (Paris) from 00:46 to 08:34, with the computer asleep from 01:00 to 08:01. On 2026-12-13 the owner approved the `planToday` behaviour change and the overall direction, but not the commit, and asked for one visual fix first: awkward word fragments in the week grid at 1180–1280 px with the Notes column open. That fix (see "Narrow grid columns") was made and verified the same day from 12:38 (Paris); the results are under "Tests after the narrow-column fix". In a second review the same day the owner asked for long single words ("Mathematics", "Thermodynamics", "Microeconomics") to stay whole too, at 1180 px with the Notes column open, tested with the long-word account. That fix (see "Long single words") adds a tenth file, `components/MarginColumn.tsx`. It was verified from 13:36 (Paris); the results are under "Tests after the long-word fix". The commit waits for the owner's approval.
+
+### Files
+| File | Change |
+|---|---|
+| `pages/PlanPage.tsx` | Restyled to handoff §5.7, with the C2 goal lines from ENGINEERING_HANDOFF_NEXT_PHASE §5.2 (details below). Unchanged: the data hooks and requests, "first plan made automatically once", the loading skeleton, the error banner with Try again, the stale banner with "See the update" and the Replan dialog, the verdict titles, body, `byDeadline` and options text, the "Plan view" tabs, the "Choose a day" picker, the "Why here?" button names, dialog title, description and reasons, "Not planned this week", "Estimate used up", "How your profile shaped this plan" and the empty state |
+| `lib/plan.ts` (new) | Four small helpers, so they can be unit-tested:<br>- `planToday`: the plan's "today", which is the demo's simulated date while the demo clock is active, otherwise the device's date (see "Design decisions");<br>- `openByDefault`: the days unfolded on phones and tablets: today and the next 2 days (from the first day if today is not in the plan);<br>- `firstUpcoming`: the first planned work block from today on, shown in the Notes column at 1440 px and wider before anything is picked;<br>- `weekFit`: from measured widths, whether the desktop week fits as seven columns with every title word whole, at which title size (13 or 14 px), each column's minimum width, and how wide the Notes column may stay (see "Long single words") |
+| `lib/plan.test.ts` (new) | 12 tests:<br>- `planToday` (2): the simulated date during a demo, the device's date otherwise;<br>- `openByDefault` (3): today and the next 2 days, near the end of the plan, today not in the plan;<br>- `firstUpcoming` (2): the first planned work block from today on, skipping breaks, logged blocks and past days; `null` when nothing is left;<br>- `weekFit` (5), with the long-word week's measured widths: room at 1440 px (14 px, usual Notes width); 1180 px with the Notes column open (it narrows to 211 px, or 196 px with a 15 px scrollbar); a closed Notes column left alone; short words keep the usual Notes width; the day rows when seven long columns can't fit (beside the narrowest Notes column, and at 1024 px) |
+| `components/MarginColumn.tsx` | Added in the second review:<br>- `MarginColumn` takes an optional `width` (px), which narrows the shell's Notes column while that page's notes show, and is removed when they go;<br>- `useNotesRow()` measures the row a page shares with the Notes column (its width and the gap), which depends only on the window;<br>- `NOTES_MIN_WIDTH` (184 px) and `notesUsualWidth()` (the same `clamp(240px, 24vw, 360px)` as AppShell's `aside`).<br>Nothing changes for a page that passes no width (Today, KitPage). `AppShell.tsx` is unchanged |
+| `components/ui/RoomLine.tsx` | A `measure` prop: `'done'` (default, Today unchanged) or `'planned'` (a Plan day). With `'planned'` the meter's value is the planned time, not clamped, against the day's own limit (0 included), and the words are "{planned} planned · limit {limit}", or "No study time" when there is neither. The words now come from a new exported `roomLineWords`, which Today's default path uses with the same output as before |
+| `components/ui/RoomLine.test.ts` | 4 new tests (4 → 8): a Plan day's value, words and unclamped overbooking; a day with no time; `roomLineWords` for Today, compact and Plan. The 4 existing tests are unchanged (only the import line gained `roomLineWords`) |
+| `components/ui/index.ts` | Exports `roomLineWords` and the `RoomMeasure` type |
+| `components/ui/Tabs.tsx` | Margin restyle of the shared pill tabs: `rule-strong` border on `sheet`; the active tab is ink with semibold text. Each tab is at least 44 px tall and 64 px wide below 640 px, and 36 px tall from 640 px. Used only by Plan and the dev KitPage. Roles, names and keyboard behaviour are Radix's, unchanged |
+| `scripts/smoke-plan.mjs` | **Three new checks only** (C2 §5.3), plus one screenshot: "For: Pass Statistics 201 with a B+" on the demo's "Statistics problem set 5" row; the "Why here?" dialog shows "For your goal: Pass Statistics 201 with a B+"; "Chemistry lab report" (no goal) has no goal line. The 14 existing checks are unchanged (0 lines removed) |
+
+No backend, database, migration, API or engine change. New visible strings: "For: ‹goal›" and "For your goal: ‹goal›" (ENGINEERING_HANDOFF_NEXT_PHASE §6), "{planned} planned · limit {limit}" (§5.7 item 2), "No study time" (a study day with no limit and nothing planned, for example late on a Saturday; before, the meter read "0 min of 0 min"), and the Notes column's "Why here?" eyebrow (the existing dialog title). One string lost its full stop to match SCREEN_SPECIFICATIONS: the day view's "Not one of your study days." is now the band label "Not one of your study days". New accessible names: none (the day meters keep "{weekday} load" and "Planned load").
+
+### What the page shows
+- **Header:** the "Your plan" eyebrow, the H1 "This week" (38 px on phones, 48 px from 1024 px), and the range line, unchanged.
+- **Verdict sheet:** a `sheet` box with a 3 px left rule, sage for "This week fits", amber for "This week is tight" and "More work than time this week". The title is now an H2 (it was a paragraph). The body and "By deadline" (a `details` with a "›" marker and ruled rows) sit on the left. From 720 px of sheet width, "Ways to make room" (the existing `plan.options` as a plain list, with what each frees and the "What matters" line) takes the right column. No buttons were added (DD-13).
+- **Week, from 1024 px:** a 7-column grid under a 1.5 px ink rule, with a hairline between days and today's column on `sheet`. Each day has:
+  - a serif weekday, then "Today" or the date;
+  - study days: "{planned} planned · limit {limit}", the compact room line, "Lighter day" when it applies, the blocks (start time, title, duration, with a pencil wash on the picked block), "Free" when nothing is planned, and the evening band "Free after 21:00" at the foot;
+  - days off take a slim 44 px column with a full-height band whose label reads vertically in one line: "Rest day — protected" on rest days, "Not a study day" on the other days off;
+  - the study days share the rest of the width, and no study column is narrower than its widest title word, so titles wrap between whole words only (see "Long single words");
+  - "No study time left today" when there is none left.
+- **A week whose words can't stay whole in seven columns** shows the day rows described next, on desktop too. In the test this was a week of seven study days that each hold a 14-letter word, at 1024, 1180 and 1280 px; it used the grid from 1366 px.
+- **Week, below 1024 px (tablets and phones):** one ruled row per day. Today and the next 2 days start unfolded; the other study days fold to the heading, the load words and the room line, and open on tap. An unfolded day lists its blocks as ruled rows: time range, title, duration (with "short spaced review" and the status when they apply), and the goal line "For: ‹goal›" under the title. The evening band closes each study day. Rest and non-study days show their band.
+- **Day view:** the "Choose a day" picker (pill buttons, today in bold), the ruled heading "Monday 14 December", the room line "Planned load", then the blocks as ruled rows: time range; title (17 px), duration and status; the goal line; the first reason as a margin note with the "Why here?" button; and a dashed break line "5 min break" between blocks. From 620 px of section width the row is 3 columns (time · block · note). Rest day: "Rest day — protected" with "Nothing is ever planned on your rest days."; evening: "From 21:00 — protected" with "Your evening stays free.".
+- **Notes column (Week view only, from 1180 px):** the picked block's "Why here?" summary: eyebrow, title, "Mon 14 Dec · 09:00–09:40 · 40 min", and its first reason as a margin note. From 1440 px it is always shown, with the first upcoming planned block until one is picked. From 1180 to 1439 px it stays hidden until a block is picked. When the week grid needs the room to keep its words whole, the column narrows, down to 184 px, while it shows; otherwise it keeps its usual width (240–360 px).
+- **"Not planned this week" and "Estimate used up":** dashed `rule-strong` boxes with the same content, each item as a ruled row "‹title› · ‹duration›" and its reason.
+- **"How your profile shaped this plan":** a ruled H2, the same lines as a list, and "Change these on your profile". The card frame is gone.
+
+### Behaviour
+- **Unchanged:** the first plan is made once, automatically; an existing plan is never remade without a click; nothing in the stale/replan flow changed (opening "See the update" applies nothing; Keep keeps the version).
+- **"Why here?" unchanged:** every work block is a button named "‹title› … Why here?" (the PINNED pattern), and it opens the dialog "Why here?" with the same description and reasons as a list. The only addition is the line "For your goal: ‹goal›" above the reasons, never in the description or a list item.
+- **Picking a block for the Notes column (1180 px and wider):**
+  - a click picks the block and opens the dialog; after the dialog closes, the column keeps that block;
+  - keyboard focus (focus-visible only) picks it;
+  - a real mouse movement onto another block moves the pick, but only while the column is already showing.
+  - Two problems were found and fixed during this step. Mouse focus or hover used to open the column: that narrowed the grid between mousedown and mouseup, so the first click landed on another element. And scrolling under a resting pointer (or the grid reflowing under it) used to replace the clicked block with whatever passed under the pointer. Hover now needs actual pointer movement (`pointermove` with a non-zero movement), which scrolling does not produce.
+- **Goal lines (C2):** the same `goalTitleFor` join as Today (`/api/tasks` + `/api/goals`, no backend). They appear in the rows below 1024 px and in the day view, outside every button, clamped to 2 lines with the full text in the DOM. The 7-column grid has none, as C2 §5.2 says. If goals or tasks fail to load there is no goal line and no error.
+- **Changed (approved by the owner on 2026-12-13):** "today" on the Plan page is now the demo's simulated date while the demo clock is active (`planToday`). Before, the Plan used the device's date, so after "Next morning" the plan marked a different day as "Today" than the Today page did. Outside the demo nothing changes: `planToday` returns the device's date (unit test), as before.
+
+### Keyboard and screen readers
+- **Landmarks and names:** one H1; the verdict is a `status` with an H2; each day is a region named "Mon 14 Dec"; each study day has a meter "{weekday} load" whose value is the planned time and whose text says the limit; the tabs are a tablist "Plan view".
+- **Folding (below 1024 px):** the day toggle is a button with `aria-expanded` and `aria-controls`; Enter and Space work; the folded list is `hidden`, so it is out of the tab order and the reading order.
+- **Day picker:** a group "Choose a day" of 7 buttons with `aria-pressed`.
+- **"Why here?":** Escape closes the dialog and focus returns to the block's button.
+- **Focus:** every Tab stop shows the 2 px pencil ring.
+- **Glyphs** ("›" markers) are `aria-hidden`.
+
+### Design decisions and deviations
+- **`planToday` (behaviour change, above; approved on 2026-12-13).**
+- **The room line measures the planned time on Plan** (`measure="planned"`): the value is not clamped, so a day planned past its limit reads as one to `smoke-plan`'s "no day over its capacity" check, as the old `LoadMeter` did. Clamping it would have made that check pass by construction.
+- **The room line draws the planned time as hatch on Plan**, because nothing is done yet and ink means "done" on Today. DESIGN_SYSTEM and the boards draw the planned part in ink. Changing it is one prop.
+- **Phones fold with a disclosure button, not `details`/`summary`** (handoff §5.7 item 4). A folded day must keep its load words and room line visible; a `details` hides everything outside its `summary`, so they would have had to move inside the toggle button and become part of its name.
+- **Tablets (640–1023 px) use the phone rows**, since the grid starts at 1024 px.
+- **The grid shows the start time only** ("09:00"); the rows and the day view show the range ("09:00–09:40"). A study column is about 85–185 px wide between 1024 and 1439 px, and about 120 px from 1440 px, in the demo week: too narrow for a range.
+- **Grid blocks are not separated by rules** (as on the boards); the rows and the day view are ruled.
+- **Narrow grid columns.**
+  - *First version (reviewed by the owner on 2026-12-13):* all 7 columns had the same width, about 70 px of band width at 1180–1300 px with the Notes column open. Titles hyphenated where Chromium could and otherwise broke inside the word, and the rest band's label was allowed to hyphenate or break so it stayed inside the band. The result was awkward fragments such as "Chemistr / y lab report" and "Rest / day — / pro- / tecte / d". The owner asked for a fix that keeps the Notes column and the responsive design.
+  - *Fix (same day):*
+    - **Days off take a slim column.** Rest days and days that are not study days are 3.5 rem (56 px) wide; the study days share the rest of the width equally. This is an inline `grid-template-columns` on the same 7-column grid.
+    - **The day-off band's label reads vertically**, bottom to top, in one unbroken line: "Rest day — protected" or "Not a study day". Its text, and so what a screen reader reads, is unchanged. The phone and tablet rows and the day view keep the horizontal labels.
+    - **Column padding follows the grid's own width** (a container query: 4 px a side below 860 px of grid width, 8 px from it) instead of the viewport, so the narrow state with the Notes column open gets the narrow padding.
+    - **Titles wrap at word boundaries**, without hyphenation; durations never split; a word is broken only if it is wider than the whole column.
+    - Titles stay 13 px below 96 px of column width and 14 px from it.
+  - *Demo week, one rest day:* study columns are 138 px at 1180 px and 155 px at 1280 px before a block is picked. With the Notes column open they are 84 px at 1180 px, 97 px at 1280 px and 108 px at 1366 px, and 117 px from 1440 px. With no day off (all 7 study days), the narrowest is 80 px, at 1180 px with the Notes column open. No title word splits in the demo weeks at any tested width, before or after a pick.
+  - *Limit left by that fix (owner's second review; resolved by "Long single words" below):* a single word wider than the narrowest columns was still broken inside its column; Chromium does not hyphenate capitalised words. In the long-word test account (scratchpad only), it happened:
+    - at 1180 px with the Notes column open: "Mathematics", "Thermodynamics" and "Microeconomics" (90 px columns);
+    - at 1280 px with the Notes column open: "Thermodynamics" and "Microeconomics" (105 px);
+    - at 1366 px with the Notes column open: "Thermodynamics" (118 px);
+    - at 1024 px: "Thermodynamics" (123 px).
+
+    From 1440 px (129 px columns) nothing split. The pieces always stayed inside the column.
+- **Long single words (owner's second review, 2026-12-13).**
+  - *The request:* keep whole-word wrapping for grid titles at every supported width, including 1180 px with the Notes column open, and test it with the long-word account. Not by simply making titles 12 px, which would not fit all the tested words.
+  - *Why the columns alone could not do it:* at 1180 px the Notes column's usual width is 283 px, which leaves the grid 561 px. The long-word week needs about 633 px: the widest word of each of its five study days ("Thermodynamics" 98 px at 13 px, "Microeconomics" 91, "Microeconomics" 91, "Mathematics" 72, "Thermodynamics" 98), plus 18 px around each title line, plus two day-off columns. A week of seven study days that each hold such a word needs about 820 px: more than the grid gets at 1024 px (728 px), and more than is left beside even a 184 px Notes column at 1180 px (660 px).
+  - *Fix:*
+    - **Measured column minimums.** The page measures each study day's widest title word in its own font, with canvas `measureText`, at 13 and 14 px, again once the fonts have loaded. It adds the 18 px around a title line, and also checks the load words' lengths ("2 h 20 min") and the "Lighter day" chip. Each study column is `minmax(<that width>, 1fr)`. Columns stay even while there is room; when there isn't, a column with a long word keeps its minimum and the others share the rest, so tight weeks have slightly uneven columns.
+    - **One title size per grid:** 14 px when an even share gives each study column at least 104 px and the words fit at 14 px; otherwise 13 px. This is the same threshold as before, now the same for every column.
+    - **The Notes column narrows when it must, on Plan only.** While it shows, it leaves the grid the width its words need, down to 184 px, through `MarginColumn`'s new `width`. This is below DESIGN_SYSTEM's 240 px, so it happens only when needed: the demo weeks never trigger it.
+    - **The day rows as a last resort.** If even a 184 px Notes column would leave too little room, the week uses the existing ruled day rows on desktop too. Whole words, the Notes column, picking a block and "Why here?" work there as usual. The choice is made as if the Notes column were open, so picking a block never swaps the grid for the rows.
+    - **Day-off columns are 44 px** (2.75 rem, from 56) with 2 px side padding, so the date ("19 Dec") stays on one line. The label chip keeps 1 px at its sides, so the hatch still shows on either side.
+    - **Column padding is fixed at 4 px a side.** The first fix's container-query padding is gone, so the measured minimums always match the layout.
+  - *What changes for the demo:* nothing in the Notes column, which keeps its usual width at every width. Study columns are 2 px wider (the slimmer day-off column), and the title sizes are the same as before at every tested width and state.
+  - *Remaining limits:*
+    - A week that cannot fit even beside a 184 px Notes column shows the day rows, not the grid (seven long-word study days at 1024, 1180 and 1280 px in the test).
+    - In tight weeks the study columns are slightly uneven.
+    - Until the web font has loaded, widths come from the fallback font; they are measured again when it loads.
+    - A single unbroken string wider than a whole day row (a pasted link, say) would still break, as anywhere on the page.
+- **The evening band "Free after HH:MM" stays on every study day** (the boards omit it; `smoke-plan` reads it).
+- **Rest-day labels are the current ones** ("Rest day — protected", "Not a study day", "Not one of your study days"), as the handoff says. The boards' "Rest day · kept free" / "Kept free" are not used.
+- **Notes column:** shows the first upcoming planned block from 1440 px before a pick; Week view only (the Day view already shows each block's reason in its own margin); no goal line in it. On Plan it may narrow below the usual 240 px, to 184 px, when the week grid needs the room (see "Long single words").
+- **"Estimate used up" gets the same dashed box** as "Not planned this week".
+- **The verdict title is an H2** (it was a paragraph), so the page has an outline. The day names in the grid and rows are region names, not headings, as before.
+- **The "Why here?" reasons stay a bulleted list**, as in Today's dialog.
+- **Board items not built** (illustrative or out of scope): choice buttons and "Save choice" (DD-13); the "Does it fit?" eyebrow; header totals ("14 h planned · your week 14 h · limit 3 h a day"); the legend note under the grid; the exam-day box; moving the tray and the profile lines into the margin.
+- **The 1.5 px dashed border renders as 1 px** at device pixel ratio 1 (Chromium snapping), as noted for 5.6.
+
+### Findings (not changed)
+- **Two limits in the demo:** each day's limit is 2 h 20 min (the weekly 14 h over 6 study days), while "How your profile shaped this plan" says "At most 3 h on any day". Both are true, and Plan shows the engine's `capacityMin` as the handoff says, but a reader may see two different "limits".
+- **`LoadMeter` and `ProtectedBlock` are no longer used by any screen** (only the dev KitPage). They stay for a later clean-up.
+- **The Plan audit's overflow check missed one case:** before the fix, the rest band's label ran 13–16 px past the band's edge at 1180–1300 px with the Notes column open. A separate check now measures every band in the grid at 9 widths, with and without the Notes column (Tests). Since the narrow-column fix the label is vertical and that check still passes; a second check measures word splits and line counts (Tests after the narrow-column fix).
+- **The Sunday baseline now starts at midnight.** On Sunday the demo's Today is the rest day from the start, so the Today screenshot script stops at its first check-in (no "Check in" on a rest day), one step earlier than on Saturday night.
+- **Newly observed issue, needs a separate investigation: `smoke-profile` fails 19/20 on Sunday 13 Dec.** Recorded as the owner asked on 2026-12-13; not attributed to 5.7, as there is no evidence linking it to this step.
+  - For a demo account seeded on Sunday 13 Dec, `/api/review/noticed` returns `daysCovered: 6` and `loggedMinPerWeek: null`. This was checked directly against the API, without the frontend.
+  - So the profile reads "Not enough yet. This appears after a full week (6 of 7 days so far).", and the check "weekly: 6 h 30 min over 7 days" fails.
+  - On Saturday (5.6) the same check passed.
+  - This step changes no file that the profile uses (`ProfilePage`, `NoticedSection`, the API).
+  - The cause was not investigated in 5.7. It may be date-dependent (a Sunday seed), but that is not established.
+- **The computer slept during the final run** (Windows power events at 01:00 and 08:01 Paris, and again from about 08:34 to 09:57). The Replan audit was running and passed after the wake. The API log's only 2 `ERROR` lines are client connections dropped while a response was being written, within a minute of the first wake ("an established connection was aborted by the software in your host machine"), and its only 2 `WARN` lines are the database pool reporting the two clock jumps. The computer then restarted at about 10:35 (Paris). Docker Desktop did not come back on its own ("Docker Desktop is unable to start"); it was started with `docker desktop start`, and the database container with `docker start` at 12:30 (Paris), which reported it healthy on port 5433. The API and Vite were started again before the fix's verification.
+
+### Tests on the first version (2026-12-13; HEAD `cc802ea` + the 5.7 working-tree changes, before the narrow-column fix)
+All runs below are on the first reviewed 5.7 version, before the narrow-column fix; the fix's own runs follow in the next section. The demo clock followed real time. Typecheck, unit tests, build, the Today screenshots, later-check, fold-focus, slow-plan and the Today and Log audits ran on Sunday 13 Dec, 00:46–00:56 (Paris); everything else from 08:03 to 08:34, after the computer woke.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 53/53 (42 + the 7 new `plan` tests + the 4 new `RoomLine` tests) |
+| `npm run build` | OK, 204 modules. `dist/` still contains none of `/dev/kit`, `/dev/shell` or "Component kit" |
+| Plan audit (scratchpad, new) | **1276/1276**. It covers:<br>- **States:** the demo week on Monday 14 Dec, the demo week at the real time, an on-track week (Mon–Fri study days, Sunday rest, a Saturday that is not a study day, "Nothing after 20:00", a very long goal title and a long task title), at 10 widths (1440, 1280, 1180, 1179, 1024, 1023, 768, 390, 360, 320); two intercepted ones (a tight week with "Not planned this week"; a day with no study time left, a lighter day and "Estimate used up"); loading, error with Try again, goals failing to load (no goal line, no error), and the empty state;<br>- **for each state and width:** H1, eyebrow and range; the verdict sheet (H2, 3 px rule in the verdict's colour, words unchanged, no choice buttons); one region per day; each study day's words and meter (value = planned, max = the day's limit, tick); rest bands with the current labels; "Lighter day" exactly on low-energy days; every block listed in time order; block names "…‹title›… Why here?" with no goal inside; goal lines (none in the grid, 2-line clamp); "Free after 21:00" on each study day; the grid from 1024 px and folding rows below it (today and the next 2 days open); "Today" on the plan's today; axe 0; no sideways scroll; targets ≥ 24 px; no guilt words; no page errors;<br>- **interactions:** the Notes column (hidden until a pick between 1180 and 1439 px, always shown from 1440 px; a hover alone neither opens it nor moves the grid; the first mouse click opens "Why here?"; the Day view does not use it); keyboard (43 Tab stops, each with the focus ring; Enter opens "Why here?", Escape returns to the block); folding (tap, Enter, Space, `aria-expanded`); the "Why here?" dialog at 5 widths (description, reasons as list items, "For your goal: …" above them, axe 0, Escape returns focus); the accessibility tree; "See the update" then Keep (same version, nothing applied); the first plan made once and never remade without a click |
+| Rest-band check (scratchpad, new) | 12/12: at 1024, 1100, 1179, 1180, 1280, 1439, 1440, 1680 and 1920 px, and with the Notes column open at 1180, 1280 and 1439 px, every band's text stays inside the band |
+| Notes pick check (scratchpad, new) | 9/9 at 1180, 1280 and 1440 px: after a click and Escape the column shows the clicked block; scrolling under a resting pointer keeps it; moving the mouse onto another block moves it |
+| Replan dialog audit (5.6) | 530/530 |
+| Log dialog audit (5.5) | 290/290 (the copy that starts on Monday 14 Dec) |
+| Today audit (5.4) | 409/409 |
+| Other scratchpad checks (5.4) | later-check, fold-focus, slow-plan: all PASS (copies that start on Monday). Today screenshots: the run at the real time (Sunday, 00:49) took its 7 width shots (axe 0, no sideways scroll) and stopped at its check-in shot, because a rest day has no "Check in". The Monday copy generated every shot, axe 0 and no sideways scroll on each |
+| Shell audit (5.3) | **252/260 at the real time** (Sunday, 08:07). The 8 failures are on Today, the Sunday rest day: "Today's check-in sits in the Notes column" at 1440, 1280 and 1180 (no check-in on a rest day), and "focus never under the tab bar" at 1023, 768, 390, 360 and 320 (0 Tab stops in the page, the check needs 5). The Monday copy: 265/265 |
+| KitPage audit (5.2) | 35/35 |
+| `npm run e2e` (journey, unchanged) | 10/10 (`--repeat-each=10`) |
+| `smoke-phase3` / `plan` / `review` | 18 / 17 / 28, all pass. `smoke-plan` is the 14 existing checks plus the 3 new C2 checks |
+| `smoke-profile` | **FAIL (exit 1): 19/20**, "weekly: 6 h 30 min over 7 days": a newly observed issue that needs a separate investigation, not attributed to 5.7 (see Findings). It passed 20/20 on Saturday in 5.6 |
+| `smoke-auth` | As before (only the expected 401) |
+| `smoke-today` | **FAIL (exit 1): 2 passed, 7 failed, stopped at line 56.** The baseline issue (Sunday, the rest day). The same as in 5.4–5.6 |
+| `smoke-judge` | 13/13 at the real time (Sunday, 08:20). Its conditional check "empty demo Today offers tomorrow morning" did not run (Today was not empty) |
+| `smoke-session` | 18/18 at the real time (Sunday, 08:20) |
+| `a11y-audit` (all three viewports) | 113/113 at the real time (Sunday, 08:21–08:27), 105 screens, 0 violations |
+| `reflow-320` | **FAIL (exit 1): 7 page checks passed (including "plan, week"), then stopped at line 67**: the baseline issue |
+| API log during all runs | 2 `ERROR` and 2 `WARN`, all from the computer sleeping (see Findings); none from a request the app handled |
+
+*Diagnostic only, not a pass of the failing checks:* the scratchpad copies that move past Sunday ran on the 5.7 code:
+- `smoke-today` 22/22;
+- `smoke-judge` 13/13;
+- `smoke-session` 18/18;
+- `reflow-320` 13/13;
+- `a11y-audit` 113/113, 105 screens.
+
+### Tests after the narrow-column fix (2026-12-13, 12:38–12:58 Paris; HEAD `cc802ea` + the 5.7 working-tree changes)
+All on the fixed code, run on Sunday 13 Dec with the demo clock at the real time unless a check says otherwise.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 53/53 (7 files) |
+| `npm run build` | OK, 204 modules. `dist/` contains none of `/dev/kit`, `/dev/shell`, "Component kit" or `ShellPreview`: the dev-only pages are still excluded |
+| Plan audit | **1276/1276**: the same audit as above, at the same 10 widths, including 1180, 1280 and 1440 px |
+| Grid readability check (scratchpad, new) | **248/248**, with one note: the long-word splits listed under "Narrow grid columns". It covers:<br>- **Accounts:** the demo week on Monday 14 Dec; the demo at the real time; the demo with all 7 days as study days; a test account with long words in its task and goal titles, one rest day and one day that is not a study day;<br>- **widths:** 1024, 1180, 1280, 1366, 1439, 1440, 1680 and 1920 px, before a block is picked and after (click a block, then Escape);<br>- **Notes column:** hidden before a pick from 1180 to 1439 px; the first upcoming block from 1440 px; the picked block after a pick;<br>- **titles:** no word split in the demo weeks; in the test account, a split word stays inside its column;<br>- **days off:** each band's label is vertical, on one line, and inside the band;<br>- **page:** no sideways scroll and no page errors;<br>- **day view at 1180, 1280 and 1440 px:** every goal line ("For: …") keeps whole words, takes at most 2 lines and is at least 13 px, and "Why here?" shows "For your goal: …" |
+| Rest-band check | 12/12 |
+| Notes pick check | 9/9 |
+| `smoke-plan` | 17/17 |
+| `smoke-judge` | 13/13 |
+| `npm run e2e` | 10/10 (`--repeat-each=10`) |
+| `a11y-audit` (all three viewports) | 113/113, 105 screens, 0 violations |
+| `smoke-profile` (re-run to record its state) | **FAIL (exit 1): 19/20**, the same "weekly: 6 h 30 min over 7 days" (see Findings) |
+| API log during these runs | 0 `ERROR`, 0 `WARN` |
+
+**Not re-run after the fix:**
+- the Replan, Log, Today, Shell and KitPage audits;
+- the other smokes;
+- `reflow-320`.
+
+The fix changes only the week grid from 1024 px, in `PlanPage.tsx`. Their results on the first version stand in the table above, with the Sunday failures still recorded as failures: Shell 252/260, `smoke-today`, `reflow-320`, the Today screenshots at the real time and `smoke-profile`.
+
+### Tests after the long-word fix (2026-12-13, 13:36–14:36 Paris; HEAD `cc802ea` + the 5.7 working-tree changes)
+All runs are on the final code, on Sunday 13 Dec, with the demo clock at the real time unless a check says otherwise. The computer was put to sleep (lid or power button) from 13:39 to 14:06 (Paris), during the first Plan audit run; see the table.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | OK |
+| `npm test` | 58/58: the 53 before, plus 5 new `weekFit` tests |
+| `npm run build` | OK, 204 modules. `dist/` contains none of `/dev/kit`, `/dev/shell`, "Component kit" or `ShellPreview`: the dev-only pages are still excluded |
+| Plan audit | **1276/1276** (14:30–14:36), at 10 widths including 1180, 1280 and 1440 px. The first run stopped part-way (253 checks passed, none failed): a click timed out across the sleep, as the API log's 27-minute clock leap and the Windows power events show. It was run again in full |
+| Long-word fit check (scratchpad, new) | **422/422 with headless Chromium's hidden scrollbars, and 422/422 with real 15 px classic scrollbars.** It covers:<br>- **accounts:** the demo week on Monday 14 Dec; the demo at the real time; the demo with all 7 days as study days; the long-word week from the owner's review (Mon–Fri study, Sunday rest, Saturday not a study day; "Psychology reading", "Mathematics problem sheet", "Thermodynamics revision", "Microeconomics essay", "Philosophy seminar notes"); seven study days that each hold a long word ("Thermodynamics", "Microeconomics", "Electromagnetism", "Pharmacology", "Biochemistry", "Neuroscience", "Mathematics");<br>- **widths:** 1024, 1180, 1280, 1366, 1439, 1440, 1680 and 1920 px, before a pick and after one (click a block, then Escape);<br>- **titles:** no word split across lines in any account, state or width, in the grid or the rows;<br>- **Notes column:** hidden before a pick from 1180 to 1439 px; the first upcoming block from 1440 px; the picked block after a pick; never narrower than 184 px nor wider than usual;<br>- **grid:** inside the page column; day-off labels vertical, on one line, inside the band;<br>- **page:** no sideways scroll and no page errors;<br>- **day view at 1180, 1280 and 1440 px:** goal lines keep whole words, take at most 2 lines and are at least 13 px; "Why here?" shows "For your goal: …" |
+| Long-word week, real scrollbars | 1180 px before a pick: grid, 14 px titles, 156 px study columns. After a pick: grid, 13 px, Notes column 196 px (usual 283), study columns 117 / 110 / 110 / 91 / 117 px. 1280 px after a pick: Notes 296 px (usual 307). 1440 px: usual Notes width (346 px), 14 px, 131 px columns |
+| Demo week, real scrollbars | The Notes column keeps its usual width at every width and state (283 px at 1180, 307 at 1280, 346 at 1440); study columns 84 px at 1180 and 96 at 1280 after a pick, 117 from 1440 |
+| Seven long study days, real scrollbars | Day rows at 1024, 1180 and 1280 px (before and after a pick; the Notes column shows the clicked block); the grid from 1366 px, with the Notes column at 314 px at 1440 px |
+| Rest-band check | 12/12 |
+| Notes pick check | 9/9 |
+| Today audit (5.4; `MarginColumn` changed) | 409/409 |
+| Shell audit (5.3; `MarginColumn` changed) | **Monday copy 265/265.** At the real time (Sunday): **FAIL (exit 1), 252/260**, the same 8 Sunday failures as before: "Today's check-in sits in the Notes column" at 1440, 1280 and 1180 (no check-in on the rest day), and "focus never under the tab bar" at 1023, 768, 390, 360 and 320 (0 Tab stops on the rest day's Today) |
+| `smoke-plan` / `smoke-judge` | 17/17 / 13/13 |
+| `smoke-profile` | **FAIL (exit 1): 19/20**, the same "weekly: 6 h 30 min over 7 days", still the newly observed issue under Findings |
+| `npm run e2e` | 10/10 (`--repeat-each=10`) |
+| `a11y-audit` (all three viewports) | 113/113, 105 screens, 0 violations |
+| API log | 1 `WARN`: the database pool reporting the 27-minute clock leap from the sleep. 0 `ERROR` |
+
+**Not re-run after this fix:**
+- the Replan, Log and KitPage audits;
+- the other smokes;
+- `reflow-320`.
+
+Those pages don't use the changed code: `PlanPage`, `lib/plan` and `MarginColumn`, whose only other user, Today, passes no width and was re-run above. Their earlier results stand, with the Sunday failures still recorded as failures.
+
+### Not done in 5.7 (by design)
+- The board items listed under "Design decisions".
+- Removing the now unused `LoadMeter` and `ProtectedBlock` (only KitPage uses them).
+- Investigating the `smoke-profile` failure: a separate task.
+- COPY_AUDIT ("{planned} planned · limit {limit}", "No study time", "For: …" and "For your goal: …" on Plan), PROGRESS and the board wait for the owner's documentation authorisation.

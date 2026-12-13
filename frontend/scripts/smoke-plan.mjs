@@ -86,6 +86,31 @@ const meters = await page.getByRole('meter').evaluateAll((els) => els.map((e) =>
 check(`no day over its capacity (${meters.length} meters)`, meters.length > 0 && meters.every(([now, max]) => now <= max));
 await page.screenshot({ path: `${out}/plan-overcommitted.png`, fullPage: true });
 
+// The goal behind each block (C2, task 9.4), on the demo week: the day view names it under the block title, outside
+// the "Why here?" button, and the dialog names it above the reasons. The demo's Chemistry lab report has no goal.
+const demoUser = await api('POST', '/api/auth/register', null, { email: `plan-demo-${Date.now()}@example.test`, password: 'correct-horse-1', displayName: 'Demo' });
+await api('PATCH', '/api/profile', demoUser.token, { timezone: tz, consentData: true, onboardingCompleted: true });
+await api('POST', '/api/demo/seed', demoUser.token);
+const demoContext = await browser.newContext({ viewport: { width: 1360, height: 900 }, timezoneId: tz });
+await demoContext.addInitScript((t) => localStorage.setItem('studyfy.token', t), demoUser.token);
+const demoPage = await demoContext.newPage();
+demoPage.on('pageerror', (e) => errors.push(e.message));
+demoPage.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+await demoPage.goto(`${base}/plan`);
+await demoPage.getByRole('tab', { name: 'Day' }).click();
+const demoDays = demoPage.getByRole('group', { name: 'Choose a day' }).getByRole('button');
+const rowFor = (title) => demoPage.getByRole('tabpanel').getByRole('listitem').filter({ hasText: title });
+for (let i = 0; i < 7 && (await rowFor('Statistics problem set 5').count()) === 0; i++) await demoDays.nth(i).click();
+check('a demo block names its goal', await seen(rowFor('Statistics problem set 5').getByText('For: Pass Statistics 201 with a B+')));
+await rowFor('Statistics problem set 5').first().getByRole('button', { name: 'Why here?' }).click();
+check('"Why here?" names the goal', await seen(demoPage.getByRole('dialog', { name: 'Why here?' }).getByText('For your goal: Pass Statistics 201 with a B+')));
+await demoPage.keyboard.press('Escape');
+for (let i = 0; i < 7 && (await rowFor('Chemistry lab report').count()) === 0; i++) await demoDays.nth(i).click();
+const chemistryRow = rowFor('Chemistry lab report');
+check('"Chemistry lab report" (no goal) has no goal line', (await chemistryRow.count()) >= 1 && (await chemistryRow.first().getByText(/^For: /).count()) === 0);
+await demoPage.screenshot({ path: `${out}/plan-day-goals.png`, fullPage: true });
+await demoContext.close();
+
 console.log('unexpected console/page errors:', errors.length ? errors : 'none');
 const failed = results.filter(([, ok]) => !ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed`);

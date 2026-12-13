@@ -29,7 +29,7 @@ export { LoadMeter } from './LoadMeter';
 export { MarginNote } from './MarginNote';
 export { ProtectedBlock } from './ProtectedBlock';
 export { RestBand } from './RestBand';
-export { RoomLine, roomLineParts } from './RoomLine';
+export { RoomLine, roomLineParts, roomLineWords, type RoomMeasure } from './RoomLine';
 export { Skeleton } from './Skeleton';
 export { TabsContent, TabsList, TabsRoot } from './Tabs';
 export { ToastProvider, useToast } from './Toast';
