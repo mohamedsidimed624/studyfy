@@ -44,6 +44,6 @@ The container smoke test found a real defect: the first SPA fallback forwarded `
 - The dev machine is memory-constrained (VirtualBox VM ~6 GB + Docker VM ~4.8 GB committed), so builds and test runs are run one JVM at a time with capped heaps.
 
 ## Git commits
-`e40aae6`, `e0b40ba` (auth UI), `229f81a` (container), `479e362` (SPA routing fix).
+`e3d3fb1`, `9cdd50b` (auth UI), `819bbc6` (container), `e4ce3b1` (SPA routing fix).
 
 **Ready for next phase: yes** (hosting continues in parallel once an account exists).

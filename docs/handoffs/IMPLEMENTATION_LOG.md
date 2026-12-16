@@ -58,7 +58,7 @@
 - **`.gitattributes` gained a rule.** The repo's `* text=auto eol=lf` would have rewritten the licence file's CRLF line endings on commit, so the font folder is excluded from conversion.
 - **No preload `<link>`s** (`index.html` is not in 5.1's file list). Fonts use `font-display: swap`, so text shows at once in the fallback face.
 
-### Tests (2026-12-11, 22:44–23:10 local; HEAD `8d6c372` + the 5.1 working-tree changes)
+### Tests (2026-12-11, 22:44–23:10 local; HEAD `6c3226e` + the 5.1 working-tree changes)
 | Check | Result |
 |---|---|
 | `npm run typecheck` | OK |
@@ -131,7 +131,7 @@
 - **Dialog title** is Newsreader 2xl / 500.
 - **Focus ring fix:** Tailwind 4's `transition-colors` also animates `outline-color`, so the ring faded in from the text colour. Button and ChoiceGroup transition only colour, background and border.
 
-### Tests (2026-12-12, after the machine's reboot; HEAD `8e728c7` + the 5.2 working-tree changes)
+### Tests (2026-12-12, after the machine's reboot; HEAD `090f1d3` + the 5.2 working-tree changes)
 | Check | Result |
 |---|---|
 | `npm run typecheck` | OK |
@@ -200,7 +200,7 @@ Routes, link texts ("Today" PINNED), the skip link, the DemoBar and its labels, 
 - **Chromium draws every 1.5 px border as 1 px,** on 1× screens and on 2× screens (measured: 2 device pixels at 2×). This applies to the Notes rule and to the 5.1/5.2 1.5 px borders (secondary and danger buttons, ruled headings). Firefox and Safari draw 1.5 px at 2×. A fix (for example `box-shadow` rules) would be cross-cutting; it is left for the owner to decide.
 - **`body` sets `font-size: 16px`** (15 px before 5.1). A browser's text-size setting therefore scales rem-sized text but not body text; browser zoom scales both, which is what WCAG 1.4.4 is usually tested with.
 
-### Tests (2026-12-12; HEAD `72c5ab6` + the 5.3 working-tree changes)
+### Tests (2026-12-12; HEAD `8fb7c13` + the 5.3 working-tree changes)
 | Check | Result |
 |---|---|
 | `npm run typecheck` | OK |
@@ -232,7 +232,7 @@ Routes, link texts ("Today" PINNED), the skip link, the DemoBar and its labels, 
 
 ## Step 5.4: Today (with C2 goal labels, task 9.4)
 **Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
-**Update 2026-12-12:** approved by the owner and committed as `c6d61b2` (9 files). The status line above is kept as it was written before the review.
+**Update 2026-12-12:** approved by the owner and committed as `88b5843` (9 files). The status line above is kept as it was written before the review.
 
 ### Files
 | File | Change |
@@ -257,7 +257,7 @@ No backend, database, migration, API or engine change. Data read on Today: `useT
   - Seen in the app: log "partly, 20 min" on a 40-min step, then "See the update". With the literal mapping the line read "20 min done · 2 h 40 min planned · limit 2 h" and "2 h 20 min left today", although the steps left add up to 2 h. That looks like an overbooked day, in the demo's core loop.
   - `todayRoom` counts earlier-version steps by the time actually spent and adds that time back to the capacity. It now reads "20 min done · 2 h 20 min planned · limit 2 h 20 min" and "2 h left today".
   - With nothing logged before the current plan, both corrections are zero, so the handoff's mapping is unchanged on a fresh day. Reverting is a one-line change in `TodayPage` if the owner prefers the literal mapping.
-  - **Owner decision 2026-12-12 (after review of 5.4): `todayRoom` explicitly approved and kept; the literal mapping is not restored.** The owner's reason: the literal mapping compares remaining planned work with a daily capacity that already accounts for work completed before the plan was created, which gives misleading room-line numbers after a mid-day update. The approval is conditional on four points, which hold as committed in `c6d61b2`:
+  - **Owner decision 2026-12-12 (after review of 5.4): `todayRoom` explicitly approved and kept; the literal mapping is not restored.** The owner's reason: the literal mapping compares remaining planned work with a daily capacity that already accounts for work completed before the plan was created, which gives misleading room-line numbers after a mid-day update. The approval is conditional on four points, which hold as committed in `88b5843`:
     - done, remaining planned and remaining capacity use the same time basis;
     - a fresh day still matches the approved design mapping;
     - the 13 unit tests for goals and room calculations stay in place;
@@ -275,7 +275,7 @@ No backend, database, migration, API or engine change. Data read on Today: `useT
 - **Two scripts depend on the time of day as well as the date.** `smoke-today` and `reflow-320` start the demo on the next morning when the demo clock is at 15:00 or later. On a Saturday afternoon that is the Sunday rest day, from the very start. So today `smoke-today` stops after 2 checks (5.1–5.3 runs were before 15:00 and stopped after 14), and `reflow-320` stops after its 7 page checks. Same cause as the documented baseline; nothing was skipped, weakened, deleted or edited, beyond the two added checks.
 - **"More, if you want" never appears in the demo week** (it needs more than 5 work blocks in a day). Its look and behaviour were checked on an intercepted `/api/today` response that copies two real steps into `later` (a rendering check only).
 
-### Tests (2026-12-12; HEAD `fdaa593` + the 5.4 working-tree changes)
+### Tests (2026-12-12; HEAD `ecbee5b` + the 5.4 working-tree changes)
 All runs below are on the final 5.4 code. The demo clock was Saturday 12 Dec, about 15:30–18:30.
 
 | Check | Result |
@@ -313,7 +313,7 @@ The `a11y-audit` copy now waits for the demo bar to show the simulated time befo
 
 ## Step 5.5: Log dialog
 **Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
-**Update 2026-12-12:** approved by the owner and committed as `591d804` (3 files). The owner explicitly approved both behaviour changes: the `ChoiceGroup` radio Tab stop, and resetting the form while rendering on open. The status line above is kept as it was written before the review.
+**Update 2026-12-12:** approved by the owner and committed as `60a3428` (3 files). The owner explicitly approved both behaviour changes: the `ChoiceGroup` radio Tab stop, and resetting the form while rendering on open. The status line above is kept as it was written before the review.
 
 ### Files
 | File | Change |
@@ -348,7 +348,7 @@ No backend, database, migration, API or engine change. No new strings: every vis
 - **Focus ring:** every option shows the 2 px pencil ring when focused.
 - **Fixed in this step (it was already there before 5.5):**
   - Problem: with an outcome chosen, Shift+Tab from that outcome did nothing, and Tab from Close wrapped to the unchosen "Done". Cause: the focus trap counts every radio as a Tab stop.
-  - Checked on the committed `c6d61b2` code: Shift+Tab ×3 stayed on "Partly [checked]", and Tab from Close went to "Done".
+  - Checked on the committed `88b5843` code: Shift+Tab ×3 stayed on "Partly [checked]", and Tab from Close went to "Done".
   - With 5.5: Shift+Tab goes to Close → Save → Cancel, and Tab from Close returns to the chosen outcome.
 - **What a screen reader gets:**
   - the dialog "How did it go?", described by "‹title› · hh:mm–hh:mm, n min planned" (the same string as before);
@@ -377,7 +377,7 @@ No backend, database, migration, API or engine change. No new strings: every vis
 - **The shared `TextField` is 40 px tall at every width.** DESIGN_SYSTEM asks for 44 px targets on phones. Only the minutes field is raised to 48 px here; the other forms are unchanged.
 - **The baseline scripts cannot open the Log dialog after 15:00 on a Saturday.** `smoke-today`, `smoke-judge`, `a11y-audit` and the e2e journey all log through this dialog. On the Sunday rest day there is no step to log, so only the e2e run (its own data) and the diagnostic copies reach it. The scratchpad Log audit below covers the dialog directly.
 
-### Tests (2026-12-12; HEAD `c6d61b2` + the 5.5 working-tree changes)
+### Tests (2026-12-12; HEAD `88b5843` + the 5.5 working-tree changes)
 All runs below are on the final 5.5 code. The demo clock was Saturday 12 Dec, about 18:40–19:40.
 
 | Check | Result |
@@ -413,7 +413,7 @@ All runs below are on the final 5.5 code. The demo clock was Saturday 12 Dec, ab
 
 ## Step 5.6: Replan dialog
 **Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-12.
-**Update 2026-12-12:** approved by the owner and committed as `cc802eaced886ccc411926e46f2fbf9d8bf29d05` (`cc802ea`, 4 files). The owner explicitly approved:
+**Update 2026-12-12:** approved by the owner and committed as `a109fafa2abee8f607d8870160e0353c6094d225` (`a109faf`, 4 files). The owner explicitly approved:
 - the tracked old/new value presentation;
 - reasons shown as margin notes;
 - the "Still true after this change" section;
@@ -427,7 +427,7 @@ The status line above is kept as it was written before the review.
 |---|---|
 | `features/ReplanDialog.tsx` | Restyled to handoff §5.6 (details below). Unchanged: state, the preview request, Keep / Use and their requests, the outdated retry, the title, the summary line, `TRIGGER_TEXT`, `KIND_LABEL`, `KIND_ORDER`, the verdict line and every error, loading and empty text. One internal change: focus goes to "Keep my current plan" explicitly once the choices appear (see "Keyboard") |
 | `lib/replan.ts` (new) | The dialog's wording, moved out of the component so it can be unit-tested:<br>- `changeLine`: a change as a tracked pair (`was` / `now`, with an optional `lead`) for MOVED and NEW_LENGTH, or as one sentence for the other kinds. The words are the ones the dialog showed before 5.6;<br>- `changeSpoken`: the screen-reader form "was ‹old›, now ‹new›";<br>- `stillTrue`: the "Still true after this change" lines, built from the proposal's limits |
-| `lib/replan.test.ts` (new) | 8 tests:<br>- the visible text of all 13 change cases (every kind) equals a copy of the `c6d61b2` `changeText`, so no wording changed;<br>- which kinds are tracked, and the lead slot for NEW_LENGTH;<br>- the spoken form;<br>- `stillTrue` for the demo limits, 2 and 3 rest days, unset limits, 2 h 30 min, and a 0 limit |
+| `lib/replan.test.ts` (new) | 8 tests:<br>- the visible text of all 13 change cases (every kind) equals a copy of the `88b5843` `changeText`, so no wording changed;<br>- which kinds are tracked, and the lead slot for NEW_LENGTH;<br>- the spoken form;<br>- `stillTrue` for the demo limits, 2 and 3 rest days, unset limits, 2 h 30 min, and a 0 limit |
 
 No backend, database, migration, API or engine change. New strings are only the §6.2 ones: "Still true after this change", "No day goes over {max}", "Nothing after {time}", "{day} stays free" / "{days} stay free", and the spoken "was {old}, now {new}".
 
@@ -480,7 +480,7 @@ No backend, database, migration, API or engine change. New strings are only the 
 - **"Still true" shows the limits; it does not re-check the plan.** The lines come from the proposal's own limits, which the engine says it keeps. This step adds no check of its own. The audit checked every previewed proposal against them: at most 140 of 180 min a day, latest end 11:50, nothing on Sunday.
 - **The baseline time-of-day issue reaches further after 21:00 on Saturday.** After 21:00 no step is left on Saturday, and "Next morning" is the Sunday rest day. So `a11y-audit` cannot open the Log dialog either (3 more failures than in 5.5), the Today screenshot script stops at its "earlier" state, and the shell audit's "tap on a control half behind the bar" needs a page long enough to scroll. The copies that start on Monday 14 Dec pass (below).
 
-### Tests (2026-12-12; HEAD `591d804` + the 5.6 working-tree changes)
+### Tests (2026-12-12; HEAD `60a3428` + the 5.6 working-tree changes)
 All runs below are on the final 5.6 code. The demo clock was Saturday 12 Dec, about 21:20–22:05 (Paris).
 
 | Check | Result |
@@ -488,7 +488,7 @@ All runs below are on the final 5.6 code. The demo clock was Saturday 12 Dec, ab
 | `npm run typecheck` | OK |
 | `npm test` | 42/42 (34 + the 8 new `replan` tests) |
 | `npm run build` | OK, 203 modules. `dist/` still contains none of `/dev/kit`, `/dev/shell` or the kit's strings |
-| Replan dialog audit (scratchpad, new) | **530/530**, at 1280 (desktop), 768 (tablet), 390 (mobile) and 320. It covers:<br>- **12 states at each width:** 6 real previews (too big; low-energy check-in; new length; starts small; new day; welcome back) and 6 forced ones (up to date; nothing to move; preview error; loading; failed choice; outdated preview);<br>- **for each state:** axe 0; no sideways scroll; targets ≥ 44 px on phones and ≥ 24 px from 640; no guilt words; triggers, labels, titles and reasons unchanged; the visible change words equal to the `c6d61b2` text; the tracked style and its spoken form; glyphs and rules; 2 columns from 560 px; the "Still true" lines and that they hold for the proposal; footer order; equal phone buttons;<br>- **choices:** closing without choosing sends no apply or reject; Keep sends only reject (same version); Use sends only apply (version + 1); the outdated preview applies nothing and offers the choice again;<br>- **keyboard and screen reader:** at 1280 and 390, as listed above |
+| Replan dialog audit (scratchpad, new) | **530/530**, at 1280 (desktop), 768 (tablet), 390 (mobile) and 320. It covers:<br>- **12 states at each width:** 6 real previews (too big; low-energy check-in; new length; starts small; new day; welcome back) and 6 forced ones (up to date; nothing to move; preview error; loading; failed choice; outdated preview);<br>- **for each state:** axe 0; no sideways scroll; targets ≥ 44 px on phones and ≥ 24 px from 640; no guilt words; triggers, labels, titles and reasons unchanged; the visible change words equal to the `88b5843` text; the tracked style and its spoken form; glyphs and rules; 2 columns from 560 px; the "Still true" lines and that they hold for the proposal; footer order; equal phone buttons;<br>- **choices:** closing without choosing sends no apply or reject; Keep sends only reject (same version); Use sends only apply (version + 1); the outdated preview applies nothing and offers the choice again;<br>- **keyboard and screen reader:** at 1280 and 390, as listed above |
 | Log dialog audit (5.5) | 290/290 (the copy that starts on Monday 14 Dec) |
 | Today audit (5.4) | 409/409 |
 | Other scratchpad checks (5.4) | later-check, fold-focus, slow-plan: all PASS (copies that start on Monday). Today screenshots: the run on Saturday night stopped at its "earlier" state (no step left today); the Monday copy generated every shot, axe 0 and no sideways scroll on each |
@@ -518,7 +518,7 @@ All runs below are on the final 5.6 code. The demo clock was Saturday 12 Dec, ab
 ## Step 5.7: Plan (with C2 goal labels on Plan, task 9.4)
 **Status:** built and verified; **not staged or committed**. Work date 2026-12-12; the first verification ran on Sunday 13 Dec (Paris) from 00:46 to 08:34, with the computer asleep from 01:00 to 08:01. On 2026-12-13 the owner approved the `planToday` behaviour change and the overall direction, but not the commit, and asked for one visual fix first: awkward word fragments in the week grid at 1180–1280 px with the Notes column open. That fix (see "Narrow grid columns") was made and verified the same day from 12:38 (Paris); the results are under "Tests after the narrow-column fix". In a second review the same day the owner asked for long single words ("Mathematics", "Thermodynamics", "Microeconomics") to stay whole too, at 1180 px with the Notes column open, tested with the long-word account. That fix (see "Long single words") adds a tenth file, `components/MarginColumn.tsx`. It was verified from 13:36 (Paris); the results are under "Tests after the long-word fix". The commit waits for the owner's approval.
 
-**Update 2026-12-13:** approved by the owner and committed as `f59a87adfec7048f5b8b2bbade561e6af3c33e1d` (`f59a87a`, 10 files). The status line above is kept as it was written before the review.
+**Update 2026-12-13:** approved by the owner and committed as `fa4ca2535d2de68cfd1d788702b983fad886809a` (`fa4ca25`, 10 files). The status line above is kept as it was written before the review.
 
 ### Files
 | File | Change |
@@ -632,7 +632,7 @@ No backend, database, migration, API or engine change. New visible strings: "For
   - The cause was not investigated in 5.7. It may be date-dependent (a Sunday seed), but that is not established.
 - **The computer slept during the final run** (Windows power events at 01:00 and 08:01 Paris, and again from about 08:34 to 09:57). The Replan audit was running and passed after the wake. The API log's only 2 `ERROR` lines are client connections dropped while a response was being written, within a minute of the first wake ("an established connection was aborted by the software in your host machine"), and its only 2 `WARN` lines are the database pool reporting the two clock jumps. The computer then restarted at about 10:35 (Paris). Docker Desktop did not come back on its own ("Docker Desktop is unable to start"); it was started with `docker desktop start`, and the database container with `docker start` at 12:30 (Paris), which reported it healthy on port 5433. The API and Vite were started again before the fix's verification.
 
-### Tests on the first version (2026-12-13; HEAD `cc802ea` + the 5.7 working-tree changes, before the narrow-column fix)
+### Tests on the first version (2026-12-13; HEAD `a109faf` + the 5.7 working-tree changes, before the narrow-column fix)
 All runs below are on the first reviewed 5.7 version, before the narrow-column fix; the fix's own runs follow in the next section. The demo clock followed real time. Typecheck, unit tests, build, the Today screenshots, later-check, fold-focus, slow-plan and the Today and Log audits ran on Sunday 13 Dec, 00:46–00:56 (Paris); everything else from 08:03 to 08:34, after the computer woke.
 
 | Check | Result |
@@ -667,7 +667,7 @@ All runs below are on the first reviewed 5.7 version, before the narrow-column f
 - `reflow-320` 13/13;
 - `a11y-audit` 113/113, 105 screens.
 
-### Tests after the narrow-column fix (2026-12-13, 12:38–12:58 Paris; HEAD `cc802ea` + the 5.7 working-tree changes)
+### Tests after the narrow-column fix (2026-12-13, 12:38–12:58 Paris; HEAD `a109faf` + the 5.7 working-tree changes)
 All on the fixed code, run on Sunday 13 Dec with the demo clock at the real time unless a check says otherwise.
 
 | Check | Result |
@@ -693,7 +693,7 @@ All on the fixed code, run on Sunday 13 Dec with the demo clock at the real time
 
 The fix changes only the week grid from 1024 px, in `PlanPage.tsx`. Their results on the first version stand in the table above, with the Sunday failures still recorded as failures: Shell 252/260, `smoke-today`, `reflow-320`, the Today screenshots at the real time and `smoke-profile`.
 
-### Tests after the long-word fix (2026-12-13, 13:36–14:36 Paris; HEAD `cc802ea` + the 5.7 working-tree changes)
+### Tests after the long-word fix (2026-12-13, 13:36–14:36 Paris; HEAD `a109faf` + the 5.7 working-tree changes)
 All runs are on the final code, on Sunday 13 Dec, with the demo clock at the real time unless a check says otherwise. The computer was put to sleep (lid or power button) from 13:39 to 14:06 (Paris), during the first Plan audit run; see the table.
 
 | Check | Result |
@@ -730,9 +730,9 @@ Those pages don't use the changed code: `PlanPage`, `lib/plan` and `MarginColumn
 - COPY_AUDIT ("{planned} planned · limit {limit}", "No study time", "For: …" and "For your goal: …" on Plan), PROGRESS and the board wait for the owner's documentation authorisation.
 
 ## Step 5.8: Review
-**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-13 (Paris). The owner authorised 5.8 after approving the 5.7 commit `f59a87a`. In review the owner approved the implementation in principle and asked for one test fix first: the project's accessibility scan never opened the Review tables. That fix adds a fourth file, `scripts/a11y-audit.mjs` (see "Accessibility scan fix").
+**Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-13 (Paris). The owner authorised 5.8 after approving the 5.7 commit `fa4ca25`. In review the owner approved the implementation in principle and asked for one test fix first: the project's accessibility scan never opened the Review tables. That fix adds a fourth file, `scripts/a11y-audit.mjs` (see "Accessibility scan fix").
 
-**Update 2026-12-13:** approved by the owner and committed as `e3439b262780e1444080bb7b16d9d7800483a326` (`e3439b2`, 4 files). The status line above is kept as it was written before the review.
+**Update 2026-12-13:** approved by the owner and committed as `94e43f3f25884ab705691754b22fd2671cefac6e` (`94e43f3`, 4 files). The status line above is kept as it was written before the review.
 
 ### Files
 | File | Change |
@@ -803,7 +803,7 @@ No backend, database, migration, API or engine change. No new visible strings. O
 - **Clock-dependent results on Sunday 13 Dec.** `reflow-320` passed 13/13 in this run (21:56 Paris) but stopped part-way in 5.7 (08:34 Paris). The script moves the demo clock to the next simulated morning when the demo's time is 15:00 or later, so in the evening it tests Monday, not the Sunday rest day. This pass doesn't show that the Sunday baseline issue is gone.
 - **The computer slept again** from 17:34 to 21:34 (Paris), as the Windows power events show, during a development run of the Review audit. That run finished after the wake (2316/2316) and was superseded. The API log's only `WARN` is the database pool reporting that clock jump. The final runs below started after the wake, at 21:46.
 
-### Tests (2026-12-13, 21:46–22:05 Paris; HEAD `f59a87a` + the 5.8 working-tree changes)
+### Tests (2026-12-13, 21:46–22:05 Paris; HEAD `fa4ca25` + the 5.8 working-tree changes)
 All runs are on the final code, on Sunday 13 Dec, with the demo clock at the real time unless a check says otherwise.
 
 | Check | Result |
@@ -846,7 +846,7 @@ All runs are on the final code, on Sunday 13 Dec, with the demo clock at the rea
 - Step 5.9.
 
 ## Step 5.9: Final QA, screenshots and documentation
-**Status:** QA done on the committed code (HEAD `e3439b2`); **not staged or committed**, awaiting the owner's review. 5.9 changes no app code, test, script, backend, API, database or engine file. Work dates: Sunday 13 Dec, from 23:33 (Paris), to Monday 14 Dec, about 01:15.
+**Status:** QA done on the committed code (HEAD `94e43f3`); **not staged or committed**, awaiting the owner's review. 5.9 changes no app code, test, script, backend, API, database or engine file. Work dates: Sunday 13 Dec, from 23:33 (Paris), to Monday 14 Dec, about 01:15.
 
 **Clock note.** The browser scripts use the real date.
 - **Sunday 13 Dec (real time):** the two Sunday issues were reproduced at real time, from 23:35 to 23:37 (Paris).
@@ -866,7 +866,7 @@ All runs are on the final code, on Sunday 13 Dec, with the demo clock at the rea
 | File | Change |
 |---|---|
 | `design/screenshots/margin/` (new: 33 PNG, `README.md`) | The final screenshots. The README says how they were made |
-| `docs/COPY_AUDIT.md` | New section "Margin redesign": the new strings of 5.1–5.8 and a word scan against `8d6c372` |
+| `docs/COPY_AUDIT.md` | New section "Margin redesign": the new strings of 5.1–5.8 and a word scan against `6c3226e` |
 | `README.md` | The Tests table now has this run's numbers (unit 58, smokes 136, 108 scans), plus a note on the scripts' real-date limitation |
 | `docs/TEST_PLAN.md` | Three counts brought up to date (Plan 17, Today 22, judge 13 or 14; 36 screens a viewport, including Review's table views) |
 | `docs/handoffs/IMPLEMENTATION_LOG.md` | The 5.8 commit noted in its status; this entry |
@@ -876,7 +876,7 @@ All runs are on the final code, on Sunday 13 Dec, with the demo clock at the rea
 - **Another session's untracked file:** `CURRENT_PROJECT_STATE.md`.
 - **`docs/DESIGN_SYSTEM.md`:** its pointer would link to `docs/design/DESIGN_SYSTEM.md`, which is not yet in git.
 
-### Regression suite on `e3439b2`
+### Regression suite on `94e43f3`
 | Check | Result |
 |---|---|
 | `npm run typecheck` · `npm test` · `npm run build` | OK · **58/58** (7 files) · OK, 204 modules; `dist/` has none of the dev routes or kit strings |
@@ -900,23 +900,23 @@ All runs are on the final code, on Sunday 13 Dec, with the demo clock at the rea
 | **Production container** | Built with `docker compose --profile full up --build` and served on port 8081 (Monday, 01:00–01:09 Paris):<br>- `prod-check` **14/14**: no request to another host; both fonts are served by the app (`font/woff2`, `font/ttf`) and the headings use Newsreader; `/plan`, `/review`, `/matters` and `/profile` load on a direct visit and on refresh; `/dev/kit` and `/dev/shell` land on Today; a missing asset, a missing font and an unknown `/api` path are 404; the phone Log → Update your plan? flow works; no console errors;<br>- e2e **1/1** · smokes judge **13/13**, review **28/28**, today **22/22**, plan **17/17**, session **18/18**, profile **20/20**, phase3 **18/18** · `reflow-320` **13/13** · `a11y-audit` **125/125, 108 screens, 0 violations**;<br>- first load right after the server started: the room line keeps its space empty until `/api/plan` answers (1.3 s). Once settled, it shows about 0.5 s after the heading;<br>- server log: 2 `ERROR` lines, each followed by a `WARN`, both from font downloads the test browser dropped when it moved to the next page (Findings, 11). No other error or warning |
 
 ### Findings and their classification
-Each was compared with the pre-redesign frontend (`8d6c372`, served from a scratch copy on port 5174 against the same API) where behaviour was in question.
+Each was compared with the pre-redesign frontend (`6c3226e`, served from a scratch copy on port 5174 against the same API) where behaviour was in question.
 
 **Update after the owner's review:** findings 2, 3 and 8 are superseded by "5.9 corrections" below. Finding 2 is fixed and finding 3 addressed. Finding 8's reading was wrong: the update places the work again in two 20-min blocks. The table is kept as it was written.
 
 | # | Finding | Class | Evidence |
 |---|---|---|---|
-| 1 | After "Use the updated plan", keyboard focus falls to the page body. The dialog's opener, "See the update", disappears once the plan is fresh, and `Dialog` returns focus only to an opener that still exists | **Pre-existing defect, unresolved** (WCAG 2.4.3). Not a regression | The same on `8d6c372` (the keyboard journey fails the same check there). `Dialog.tsx`'s focus code and the button's condition are unchanged since then |
-| 2 | Review, phone, text at 200%: the chart's rest band ("Rest day · kept free") runs 10 px past the screen, so the page scrolls sideways | **Regression from 5.8**, minor, unresolved | It is new in 5.8. On `8d6c372` that page had no sideways scroll, but worse spills (Review's numbers spilled their boxes, and its tables scrolled 245 px). It is fine at 320 px, at 200% zoom, and at 1280 with text at 200% |
-| 3 | The 8 Sunday failures of the shell audit: the check-in "in the Notes column" (1440, 1280, 1180), and "focus never under the tab bar" (1023 → 320) | **Baseline: the checks assume a study day.** Not a product defect | On the rest day, Today shows only the rest band. It has no check-in, as on `8d6c372` (`{!rest && <CheckInCard…>}`). `main` has 0 controls at real time (23:36 Sunday), or 1 ("See the update") on simulated Sunday 20 Dec. The page doesn't scroll, and no control was ever hidden (the list of hidden stops is empty) |
-| 4 | `smoke-profile` 19/20 on Sunday 13 Dec ("weekly: 6 h 30 min over 7 days") | **Baseline, root cause found: a date-dependent interaction between the demo seed and the "noticed" rule.** Not a regression; fixing it needs a backend change | The seed builds the made-up past week from 7 days before the seed day (`DemoService.pastWeek(d.minusDays(7))`). Seeded on a Sunday, that day is the rest day, with no planned time. `Noticed.week` counts from the first day with planned or logged time, so it covers 6 days, and below 7 it withholds the figure. Through the API, at 23:35 Sunday: `daysCovered 6, loggedMinPerWeek null`; one "Next morning" later: `7, 390` (6 h 30 min). The backend is unchanged since `807822e` (10 Dec), and the script had never run on a Sunday. It passed 20/20 on Monday at real time. That is not a fix: it will fail again on any Sunday seed |
+| 1 | After "Use the updated plan", keyboard focus falls to the page body. The dialog's opener, "See the update", disappears once the plan is fresh, and `Dialog` returns focus only to an opener that still exists | **Pre-existing defect, unresolved** (WCAG 2.4.3). Not a regression | The same on `6c3226e` (the keyboard journey fails the same check there). `Dialog.tsx`'s focus code and the button's condition are unchanged since then |
+| 2 | Review, phone, text at 200%: the chart's rest band ("Rest day · kept free") runs 10 px past the screen, so the page scrolls sideways | **Regression from 5.8**, minor, unresolved | It is new in 5.8. On `6c3226e` that page had no sideways scroll, but worse spills (Review's numbers spilled their boxes, and its tables scrolled 245 px). It is fine at 320 px, at 200% zoom, and at 1280 with text at 200% |
+| 3 | The 8 Sunday failures of the shell audit: the check-in "in the Notes column" (1440, 1280, 1180), and "focus never under the tab bar" (1023 → 320) | **Baseline: the checks assume a study day.** Not a product defect | On the rest day, Today shows only the rest band. It has no check-in, as on `6c3226e` (`{!rest && <CheckInCard…>}`). `main` has 0 controls at real time (23:36 Sunday), or 1 ("See the update") on simulated Sunday 20 Dec. The page doesn't scroll, and no control was ever hidden (the list of hidden stops is empty) |
+| 4 | `smoke-profile` 19/20 on Sunday 13 Dec ("weekly: 6 h 30 min over 7 days") | **Baseline, root cause found: a date-dependent interaction between the demo seed and the "noticed" rule.** Not a regression; fixing it needs a backend change | The seed builds the made-up past week from 7 days before the seed day (`DemoService.pastWeek(d.minusDays(7))`). Seeded on a Sunday, that day is the rest day, with no planned time. `Noticed.week` counts from the first day with planned or logged time, so it covers 6 days, and below 7 it withholds the figure. Through the API, at 23:35 Sunday: `daysCovered 6, loggedMinPerWeek null`; one "Next morning" later: `7, 390` (6 h 30 min). The backend is unchanged since `f6fa325` (10 Dec), and the script had never run on a Sunday. It passed 20/20 on Monday at real time. That is not a fix: it will fail again on any Sunday seed |
 | 5 | Browser offline: actions wait with "Save…" and no message says the connection is gone; they are sent when it returns | **Pre-existing behaviour** (`main.tsx` is unchanged; TanStack's default). Unresolved UX gap | Nothing is lost or doubled, and the plan never changes while offline. "Use the updated plan" is applied after the connection returns only because the student chose it |
 | 6 | The native date and time picker buttons (inside "Due" and "No study after") show Chromium's own focus ring, not the 2 px pencil ring | **Pre-existing**, cosmetic. Visible, so WCAG 2.4.7 is met | The input itself has the pencil ring on every segment |
-| 7 | Profile, phone, text at 200%: "Europe/Paris" and "Rest days (never scheduled)" spill their cells by 39 and 15 px; no sideways scroll | **Pre-existing**, outside the redesign (Profile is restyled only by the shared tokens) | `8d6c372`: +47 and +20 px |
-| 8 | DEMO_SCRIPT beat 6 ("the update places that work again in shorter blocks") doesn't hold for a take started on Monday 14 Dec. The update shows "Moved (4) · Added (1)": the block is placed again as one 40-min block, "within your limits, nothing doubled up" | **Pre-existing**, depends on the demo data and the recording day. Not the redesign | The same update on `8d6c372`. The dialog lists every change kind the API returns, and the API is unchanged. The set-up's "09:00 with five steps" and beat 3's "More work than time this week" hold on Monday, but not for a demo seeded on Sunday (4 steps, and no such headline) |
+| 7 | Profile, phone, text at 200%: "Europe/Paris" and "Rest days (never scheduled)" spill their cells by 39 and 15 px; no sideways scroll | **Pre-existing**, outside the redesign (Profile is restyled only by the shared tokens) | `6c3226e`: +47 and +20 px |
+| 8 | DEMO_SCRIPT beat 6 ("the update places that work again in shorter blocks") doesn't hold for a take started on Monday 14 Dec. The update shows "Moved (4) · Added (1)": the block is placed again as one 40-min block, "within your limits, nothing doubled up" | **Pre-existing**, depends on the demo data and the recording day. Not the redesign | The same update on `6c3226e`. The dialog lists every change kind the API returns, and the API is unchanged. The set-up's "09:00 with five steps" and beat 3's "More work than time this week" hold on Monday, but not for a demo seeded on Sunday (4 steps, and no such headline) |
 | 9 | The margin note on Today is shortened to 2 lines at 320 px and with text at 200% | **By design** (`MarginNote`, approved in 5.2) | The full reasons are one tap away: "Why now?" lists every reason |
 | 10 | No real screen-reader run (NVDA or VoiceOver) of the replan dialog and the room line, as handoff §5.9 asks | **Not done**: NVDA is not installed here | The accessibility tree above is what a reader is given. A manual check is left to the owner |
-| 11 | Production server log: when a browser drops a static download partway (the page moves on), the server logs `ERROR … Unhandled error` (`ClientAbortException: Broken pipe`), then a `WARN`, because the general handler tries to write a JSON error into a `font/ttf` or `text/javascript` response | **Pre-existing backend defect**: log noise only, the student sees nothing. Unresolved: the fix is in the backend | Reproduced on purpose: 5 downloads dropped after their first chunk gave 4 `ERROR` + `WARN` pairs for the Newsreader font (452 KB), and 4 for the JS bundle (492 KB), which existed before the redesign. `GlobalExceptionHandler.handleOther` is unchanged since `cf73c16` (Phase 3). The self-hosted fonts of 5.1 only add more large files that can be dropped. These test runs left 16 more lines in that container's log |
+| 11 | Production server log: when a browser drops a static download partway (the page moves on), the server logs `ERROR … Unhandled error` (`ClientAbortException: Broken pipe`), then a `WARN`, because the general handler tries to write a JSON error into a `font/ttf` or `text/javascript` response | **Pre-existing backend defect**: log noise only, the student sees nothing. Unresolved: the fix is in the backend | Reproduced on purpose: 5 downloads dropped after their first chunk gave 4 `ERROR` + `WARN` pairs for the Newsreader font (452 KB), and 4 for the JS bundle (492 KB), which existed before the redesign. `GlobalExceptionHandler.handleOther` is unchanged since `09ea4c3` (Phase 3). The self-hosted fonts of 5.1 only add more large files that can be dropped. These test runs left 16 more lines in that container's log |
 
 ### Not done in 5.9
 - No fix for Findings 1, 2, 5 or 6. These need the owner's decision, and each would be frontend-only.
@@ -963,9 +963,9 @@ The fix (CSS classes only; no words, roles or names change):
 | Review's two charts, chart and table views: 320, 360, 390, 768, 1280 and 1440 px, and 200% zoom from 768 and 1280 (32 element screenshots, HEAD against the fix, same account) | — | **pixel-identical, 32/32**: nothing changes at normal text size or with browser zoom |
 | Switch at 390 and 1280, normal text | 143 × 54 px, radius 27 px / 143 × 42 px, rounded-full | the same |
 
-The before/after sweep at 320 and 360 px with text at 200% also covered every other screen. Against the frontend before the redesign (`8d6c372`, same API):
+The before/after sweep at 320 and 360 px with text at 200% also covered every other screen. Against the frontend before the redesign (`6c3226e`, same API):
 
-| Screen | `8d6c372`, 320 / 360 | After A, 320 / 360 | Class |
+| Screen | `6c3226e`, 320 / 360 | After A, 320 / 360 | Class |
 |---|---|---|---|
 | Review | 49 / 9 px sideways (numbers spilling) | 0 / 0 | fixed |
 | Review, Table views | 315 / 275 px | 0 / 0 | fixed |
@@ -1060,8 +1060,8 @@ How the date control was verified:
 | 3 | The 8 Sunday shell checks | **Addressed** (B): the scripts start on a study day, and `smoke-restday` checks the rest day itself |
 | 8 | DEMO_SCRIPT beat 6 | **Corrected**: the claim holds (two 20-min blocks); my reading was wrong; beat 6 now describes the screen |
 | 1, 4, 5, 6, 7, 11 | As in the first 5.9 entry | Unchanged, not fixed (as approved) |
-| 12 (new) | Update your plan?, 320 px with text at 200%: "Use the updated plan" spills its button by 2 px | Minor. The dialog no longer scrolls sideways as it did on `8d6c372` (103 px). Not fixed |
-| 13 (new) | Study session, 320 px with text at 200%: the block title "Chemistry lab report" spills 21 px | Pre-existing (`8d6c372`: 25 px). Not fixed |
+| 12 (new) | Update your plan?, 320 px with text at 200%: "Use the updated plan" spills its button by 2 px | Minor. The dialog no longer scrolls sideways as it did on `6c3226e` (103 px). Not fixed |
+| 13 (new) | Study session, 320 px with text at 200%: the block title "Chemistry lab report" spills 21 px | Pre-existing (`6c3226e`: 25 px). Not fixed |
 | 14 (new) | `smoke-session` picks "25 min" by its exact text. When the step is planned at exactly 25 min, the label reads "25 min (as planned)" and the script times out | Script fragility, not a product defect; seen only in a rehearsed start. Not fixed: outside B, needs the owner's go-ahead |
 
 **Update after the owner's second review:** findings 12 and 14 are fixed in "5.9: findings 12 and 14" below, which also adds finding 15.
@@ -1167,7 +1167,7 @@ How finding 14 was verified:
 | 14 | `smoke-session`'s exact-text "25 min" | **Fixed**: by role and name, with a regression test for both label states |
 | 1, 4, 5, 6, 7, 11, 13 | As classified above | Unchanged, not fixed (as approved) |
 | 10 | No screen-reader run | Outstanding manual check |
-| 15 (new) | The Margin type sets 65 text sizes in px (`text-[15px]` 30 times, `text-[13px]` 15, and others); `8d6c372` had 7. Browser zoom scales them, but a larger default text size in the browser (Chrome's Font size setting, the 200% text check here) doesn't. Example: the dialog's choices stay 15 px from 640 px up with text at 200%. Seen while checking 12 | Introduced by the redesign (5.2, 5.4, 5.7). Zoom (WCAG 1.4.4) is met, and the layout checks pass. **Not fixed**; needs the owner's decision |
+| 15 (new) | The Margin type sets 65 text sizes in px (`text-[15px]` 30 times, `text-[13px]` 15, and others); `6c3226e` had 7. Browser zoom scales them, but a larger default text size in the browser (Chrome's Font size setting, the 200% text check here) doesn't. Example: the dialog's choices stay 15 px from 640 px up with text at 200%. Seen while checking 12 | Introduced by the redesign (5.2, 5.4, 5.7). Zoom (WCAG 1.4.4) is met, and the layout checks pass. **Not fixed**; needs the owner's decision |
 
 **Correction after the finding 15 investigation:** row 15 is kept as it was written, but two of its statements are wrong:
 - **"the 200% text check here" is not Chrome's Font size setting.** That check changed the page's CSS root size (see the method note at the top of 5.9). The browser's setting was first tested in the investigation below.
@@ -1221,7 +1221,7 @@ Finding 15 is open: see "5.9: finding 15 investigation" below.
   - no px line height: `leading-[1.05]`, `[1.2]` and `[1.45]` have no unit;
   - no px letter spacing: `tracking-[0.06em]` is in em;
   - no inline or SVG font sizes.
-- **History:** `8d6c372` had 7, all `text-[15px]`. Of today's 65, 62 were last written in 5.2 to 5.8 (5.2: 9, 5.3: 3, 5.4: 14, 5.5: 2, 5.6: 3, 5.7: 22, 5.8: 9). The other 3 are unchanged since before the redesign.
+- **History:** `6c3226e` had 7, all `text-[15px]`. Of today's 65, 62 were last written in 5.2 to 5.8 (5.2: 9, 5.3: 3, 5.4: 14, 5.5: 2, 5.6: 3, 5.7: 22, 5.8: 9). The other 3 are unchanged since before the redesign.
 - **By size:**
 
 | Size | Uses |
@@ -1294,7 +1294,7 @@ Finding 15 is open: see "5.9: finding 15 investigation" below.
 - **320 px:**
   - Profile scrolls 9 px sideways and has 8 spills (finding 7);
   - the session title spills (finding 13);
-  - Review scrolls 2 px sideways. The chart's planned-time marker is `w-0.5` (0.125rem, so 4 px here), but it is placed at `calc(… - 2px)`, so it ends 2 px past the track. It predates the redesign: Phase 6, `a787c43`, unchanged on `8d6c372`.
+  - Review scrolls 2 px sideways. The chart's planned-time marker is `w-0.5` (0.125rem, so 4 px here), but it is placed at `calc(… - 2px)`, so it ends 2 px past the track. It predates the redesign: Phase 6, `964db10`, unchanged on `6c3226e`.
 - **390 px:**
   - Profile has 2 spills (finding 7);
   - the tab bar breaks labels inside words ("Revie/w", "What/mat-/ters"). The labels already use rem, so the px text sizes don't cause this.

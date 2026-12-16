@@ -4,7 +4,7 @@
 
 **Status:** 7.2, 7.3, 7.4, 7.5 and 7.6 are done. 7.1 (bug reserve) is in use. 7.7 (pilot) needs the owner and classmates. 7.8 (P2 synthetic simulation) has not started and is the first to drop.
 
-**Git commits:** `715125a` (7.2, 7.3); this phase's second commit "Phase 7: accessibility and responsive passes, pilot kit, replan wording fixes".
+**Git commits:** `b4fc0dc` (7.2, 7.3); this phase's second commit "Phase 7: accessibility and responsive passes, pilot kit, replan wording fixes".
 
 ## 7.2 Security hygiene (done earlier)
 - The history scan is clean: no keys, no Submission ID and no personal emails in tracked files.

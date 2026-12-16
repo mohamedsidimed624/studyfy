@@ -47,6 +47,6 @@ V2 `student_profile`, `goal`, `task` (with `parent_task_id`).
 - The milestone M2 target (Dec 12 12:00 UTC) was met early, on Dec 10.
 
 ## Git commits
-`cf73c16` (backend), `229f81a` (UI).
+`09ea4c3` (backend), `819bbc6` (UI).
 
 **Ready for next phase: yes.**

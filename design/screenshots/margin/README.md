@@ -1,6 +1,6 @@
 # Margin redesign: final screenshots (design step 5.9)
 
-The approved "Margin" design as built (commits `8e728c7` … `e3439b2`), with the demo week. They were taken on 2026-12-14, 00:41–00:42 Paris time, in headless Chromium, by the 5.9 QA scripts.
+The approved "Margin" design as built (commits `090f1d3` … `94e43f3`), with the demo week. They were taken on 2026-12-14, 00:41–00:42 Paris time, in headless Chromium, by the 5.9 QA scripts.
 
 ## How each set was made
 - Each width uses a fresh demo account.

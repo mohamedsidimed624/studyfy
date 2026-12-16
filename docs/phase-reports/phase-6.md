@@ -4,7 +4,7 @@
 
 **Gate (plan §8, Phase 6):** M4 met and 5.8 green on 2026-12-10, and the P0 Phase 7 essentials are scheduled (7.2 and 7.3 are done). P1 work therefore did not touch the protected buffer. Order followed the plan's value order: 6.3 needs 6.2, then 6.5.
 
-**Git commits:** `a787c43` (6.2, 6.3, 6.5: weekly review, observed stats, two charts); 6.4 in the following commit "Phase 6 P1: What Studyfy has noticed on the profile".
+**Git commits:** `964db10` (6.2, 6.3, 6.5: weekly review, observed stats, two charts); 6.4 in the following commit "Phase 6 P1: What Studyfy has noticed on the profile".
 
 ## Features implemented
 ### 6.1 Copy audit (P0), done earlier
@@ -108,7 +108,7 @@ Both were applied to the dev database. The production image applies them to a fr
 ## Tests and results
 | Suite | Command | Result |
 |---|---|---|
-| Backend, all | `./mvnw test` | **1018/1018** at `a787c43` (was 989): ObservedStats 12, Suggestions 10, ReviewIntegration 6, AdaptationTest +1 (207). **1024/1024** after 6.4 (Noticed 5, ReviewIntegration 7) |
+| Backend, all | `./mvnw test` | **1018/1018** at `964db10` (was 989): ObservedStats 12, Suggestions 10, ReviewIntegration 6, AdaptationTest +1 (207). **1024/1024** after 6.4 (Noticed 5, ReviewIntegration 7) |
 | Frontend unit + build | `npm test`, `npm run build`, `tsc -b` | 7/7, build OK (rerun after 6.4). Vitest had been picking up the Playwright spec (one failing *file*, all tests passing); it is now limited to `src/` |
 | Browser: `smoke-review.mjs` | dev servers | **28/28** (numbers, suggestion, hover/focus/table, keep, accept → preview → apply, mobile, empty state, no console errors); rerun after 6.4: 28/28 |
 | Browser: `smoke-profile.mjs` | dev servers | **20/20** (stated vs observed numbers and tags, estimates, editing a setting updates the comparison, empty state for a new account, 360 px with no sideways scroll, no console errors) |

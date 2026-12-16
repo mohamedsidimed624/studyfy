@@ -32,7 +32,7 @@ _Started 2026-12-10._ Plan: [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) 
 ### Clean-clone run (acceptance)
 | Step | Result |
 |---|---|
-| `git clone` of commit 896429f into an empty folder | `mvnw` checked out with LF line endings (`.gitattributes`), so the Linux build stage can run it |
+| `git clone` of commit e9b6f78 into an empty folder | `mvnw` checked out with LF line endings (`.gitattributes`), so the Linux build stage can run it |
 | `docker compose --profile full up --build` (the README command, unchanged) | Builds the frontend, then the backend, then the runtime image; database healthy; app started |
 | `GET /api/health`, `/`, deep link `/plan` on :8081 | ok, 200 HTML, 200 (single-page routing works in the container) |
 | `npm run e2e` against the clone's container | 1/1 |

@@ -85,7 +85,7 @@ The redesign restyles the screens and keeps their wording. These are the only ne
 - **Shell.** The desktop side column is labelled "Notes" for screen readers.
 - **No new words on:** the Log dialog or Review. The design boards' example sentences that are not in §6.2 were not used ("An empty day is not a missed day.", "Nothing applied yet", "Why plans slipped this week"…).
 
-**Word scan.** The list above (plus optimal, pomodoro, productive, best) over `frontend/src` at `e3439b2`, compared with `8d6c372` (before the redesign):
+**Word scan.** The list above (plus optimal, pomodoro, productive, best) over `frontend/src` at `94e43f3`, compared with `6c3226e` (before the redesign):
 - New hits: two code comments and the variable `wasLogged`, which compares against the `MISSED` enum. None is shown to the user.
 - No hit was removed except that variable's old name.
 - The keyboard and accessibility runs of 5.9 check the replan dialog for "missed", "failed", "behind", "lazy" and "should have": none.

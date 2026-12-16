@@ -52,6 +52,6 @@ V3 `plan_run`, `plan_block` (design note in DATABASE_SCHEMA.md).
 - Weekly hours are spread evenly over study days, so a day can sit below its daily maximum even in a crunch. This is deliberate (declared weekly capacity is respected), and the "use a spare day" or extension options cover the crunch.
 
 ## Git commits
-`507f67f` (engine), `479e362` (Plan API), this commit (Plan UI and engine fixes).
+`5898d66` (engine), `e4ce3b1` (Plan API), this commit (Plan UI and engine fixes).
 
 **Ready for next phase: yes.**

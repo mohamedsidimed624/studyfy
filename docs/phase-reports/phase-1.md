@@ -38,6 +38,6 @@ None.
 - Full accessibility audit happens in 7.4.
 
 ## Git commit
-`507f67f` (mockups) and `e0b40ba` (tokens, kit, docs).
+`5898d66` (mockups) and `9cdd50b` (tokens, kit, docs).
 
 **Ready for next phase: yes.**
