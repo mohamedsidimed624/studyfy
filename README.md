@@ -32,11 +32,18 @@ Students routinely plan more than they can sustainably do, and rigid planners tu
 ## Run it locally
 You need Docker Desktop. For development you also need JDK 21 and Node 20.19+ or 22.12+ (required by Vite 7).
 
-### One command (judges)
+### Production container (judges)
+First write a `.env` file with two random secrets (it stays on your machine; `.env` is never committed), then build and start. On macOS, Linux or Git Bash:
 ```bash
-docker compose --profile full up --build
+docker run --rm postgres:16-alpine sh -c 'echo JWT_SECRET=$(head -c 48 /dev/urandom | od -An -tx1 | tr -dc 0-9a-f); echo DB_PASSWORD=$(head -c 24 /dev/urandom | od -An -tx1 | tr -dc 0-9a-f)' > .env
+docker compose --profile full up --build app
 ```
-Open http://localhost:8081. This builds the single production container (the React build served by Spring Boot) next to PostgreSQL 16, with demo accounts enabled.
+In Windows PowerShell:
+```powershell
+docker run --rm postgres:16-alpine sh -c 'echo JWT_SECRET=$(head -c 48 /dev/urandom | od -An -tx1 | tr -dc 0-9a-f); echo DB_PASSWORD=$(head -c 24 /dev/urandom | od -An -tx1 | tr -dc 0-9a-f)' | Set-Content -Encoding ascii .env
+docker compose --profile full up --build app
+```
+Open http://localhost:8081. This builds the single production container (the React build served by Spring Boot) and starts it with its own PostgreSQL 16 database, with demo accounts enabled. No secret is stored in the repository: the container refuses an empty `JWT_SECRET` or `DB_PASSWORD`, or one published here. The database keeps the password it was first created with.
 
 ### Development
 Run each line from the repository root, the last two in their own terminals:
@@ -50,7 +57,7 @@ Development defaults match `docker-compose.yml`, so no `.env` is needed locally.
 | Variable | Purpose |
 |---|---|
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | PostgreSQL connection |
-| `JWT_SECRET` | Token signing key (≥ 32 random bytes). **Required in production;** the development default is refused under the `prod` profile |
+| `JWT_SECRET` | Token signing key (≥ 32 random bytes). **Required in production;** under the `prod` profile an empty value or any value published in this repository is refused, and so is such a `DB_PASSWORD` |
 | `CORS_ORIGINS` | Allowed browser origins (empty = same origin only in production) |
 | `DEMO_ENABLED` | Labelled demo accounts and simulated time (on in development, off in production unless set) |
 | `SPRING_PROFILES_ACTIVE` | `prod` in the container |
@@ -59,7 +66,7 @@ Development defaults match `docker-compose.yml`, so no `.env` is needed locally.
 ## Tests
 | What | Command | Result at last run |
 |---|---|---|
-| Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1040 / 1040 |
+| Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1057 / 1057 |
 | Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 58 / 58 |
 | End-to-end: register → onboard → plan → a block that didn't happen → preview → accept; and the study session's 25 min focus choice, found by role and name whether it reads "25 min" or "25 min (as planned)" | `cd frontend && npm run e2e` (both servers running) | 2 / 2 |
 | Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge,session,restday}.mjs <dir>` | 170 checks pass (see the note below) |

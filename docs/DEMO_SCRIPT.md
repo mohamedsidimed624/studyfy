@@ -11,7 +11,7 @@ The narration has no weekday names and no hour counts, because the demo week is 
 ## Before recording
 1. **Server:**
    - Use the hosted URL if it is ready.
-   - Otherwise run `docker compose --profile full up --build` and open http://localhost:8081 (demo mode is on there).
+   - Otherwise write the `.env` file with two random secrets as the README shows, run `docker compose --profile full up --build app` and open http://localhost:8081 (demo mode is on there).
 2. **Browser:**
    - a clean profile or a private window;
    - window 1280×720, or 1920×1080 at 125 % zoom;

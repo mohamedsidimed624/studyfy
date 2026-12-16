@@ -19,7 +19,7 @@ frontend/           Vite + React + TS app
 docs/               Specs, plan, board, phase reports
 scripts/            Small dev scripts (board generator, etc.)
 Dockerfile          Production image: Node build → Maven package (SPA inside the jar) → JRE, non-root
-docker-compose.yml  Postgres for dev/test; `--profile full` adds the app container (offline/judge fallback)
+docker-compose.yml  Postgres for dev/test; `--profile full` adds the app container and its own database (offline/judge fallback)
 design/             Mockups and screenshots used as visual evidence
 ```
 

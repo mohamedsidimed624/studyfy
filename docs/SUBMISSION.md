@@ -30,13 +30,13 @@ Students plan more than they can sustainably do. When a day goes wrong, many pla
 3. Tick the consent box and choose **Explore a demo week**. You get a fictional student's week, labelled as made-up on every screen.
 4. Use **Next morning** in the demo bar, open the update, and accept it or keep your plan. Log a block as not done with a reason, or check in with low energy, to see the replan preview. **Start over** restores the week.
 
-Or run it locally with one command: `docker compose --profile full up --build`, then open http://localhost:8081 (see the README).
+Or run it locally with Docker: write a `.env` file with two random secrets (the README gives a one-line command), run `docker compose --profile full up --build app`, then open http://localhost:8081.
 
 ## How we built it
 - **Frontend:** React 18 + TypeScript, Vite, Tailwind, TanStack Query, Radix dialogs and tabs.
 - **Backend:** Spring Boot 4 on Java 21, one deployable container serving the built frontend, PostgreSQL with Flyway migrations.
 - **Planning and adaptation engine:** plain Java with no framework code. It is deterministic, and its rules are tested as properties: never over the daily cap, rest days empty, nothing crammed, same input → same plan, estimate calibration bounded.
-- **Tests:** [[1040]] backend tests (unit, property and integration against a real database, plus a clearly labelled synthetic three-week simulation of 200 made-up students that checks the rules hold on every one of 4,200 plans), a Playwright end-to-end journey (register → onboard → plan → a block that didn't happen → preview → accept), and an axe-core accessibility audit of 35 screens and dialogs at three widths with zero WCAG 2.2 A/AA violations.
+- **Tests:** [[1057]] backend tests (unit, property and integration against a real database, plus a clearly labelled synthetic three-week simulation of 200 made-up students that checks the rules hold on every one of 4,200 plans), a Playwright end-to-end journey (register → onboard → plan → a block that didn't happen → preview → accept), and an axe-core accessibility audit of 35 screens and dialogs at three widths with zero WCAG 2.2 A/AA violations.
 
 ## Challenges
 - Making "don't overbook" a rule the scheduler can't break, and still giving useful options when the week doesn't fit.

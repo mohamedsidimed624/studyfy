@@ -1380,3 +1380,94 @@ None of the measurement runs uses reduced motion (see Method).
 #### Remaining limitations
 - **Finding 15 is open in 5.9:** with the browser's default font size enlarged, most of the redesign's text keeps its normal size. Browser zoom works.
 - **The earlier "text at 200%" results** describe only the CSS root change (see the method note at the top of 5.9).
+
+## Publication: the public GitHub repository (2026-12-16)
+**Status:** done on Wednesday 16 Dec (Paris) at the owner's request, after a security audit of every commit, before the push to the new public repository `studyfy`. No planning-engine, API or database change. The other sessions' uncommitted files, `images_UI/` and `UI UX/` are not in any commit.
+
+**The audit before the push** found one blocking issue: all 30 commits recorded a personal email address as author and committer. It found no keys, tokens, `.env` files, credentials or personal data in any file of any commit. The owner chose to replace the address with the GitHub no-reply address. The owner also asked for the production configuration to stop hard-coding secrets.
+
+### History rewrite
+- **What changed:** the author and committer email of all 30 commits, now the GitHub no-reply address.
+- **What didn't change:** names, dates (with their time zones), messages, file trees and commit order. The rewritten commits were compared with the originals byte for byte: tree, message bytes, parent, names, dates and header lines, **30/30**.
+- **How:** the commit objects were rewritten directly, then `main` was moved. No file in the working tree was touched. The 196 uncommitted files of the other sessions were fingerprinted before and after: byte-identical.
+- **Backup:** a bundle of the old `main` is in the session scratchpad, and the old commits stay in this repository's reflog.
+- **For new commits:** this repository's `user.email` is now the no-reply address.
+- **Every commit hash changed.** `08b4ccb` updates the 61 references in 11 docs. Not updated:
+  - `docs/PROGRESS.md`, 2 references: another session has uncommitted changes in it;
+  - a comment in `frontend/src/lib/replan.test.ts`: code, not documentation;
+  - the commit messages: kept as written;
+  - the other sessions' uncommitted files: they can use this table.
+
+| Old | New | Commit |
+|---|---|---|
+| `bf6d05a` | `5b2b0ee` | Phase 0: project brief, spec, research, plan and task board |
+| `e40aae6` | `e3d3fb1` | Phase 2: scaffold, Compose Postgres, Flyway V1 and auth API |
+| `cf73c16` | `09ea4c3` | Phase 3 (backend): profile, goals, tasks with split, export and delete |
+| `507f67f` | `5898d66` | Phase 4 (engine) + Phase 1.1: deterministic planner and design directions |
+| `e0b40ba` | `9cdd50b` | Phase 1 complete + auth UI: design tokens, component kit, routing |
+| `229f81a` | `819bbc6` | Phase 3 UI + Phase 2.5 container: onboarding, What matters, profile, Docker imag |
+| `479e362` | `e4ce3b1` | Phase 4.8 Plan API + SPA routing fix |
+| `b2d62a5` | `4cf6808` | Phase 4.9 Plan UI, engine honesty/UX fixes, docs and phase reports |
+| `0d207de` | `f6fc9f8` | Phase 5 adaptive loop: check-in, session log, replan preview, Today, demo mode |
+| `715125a` | `b4fc0dc` | Phase 7: Playwright main journey, security hygiene, prod image check |
+| `a787c43` | `964db10` | Phase 6 P1: weekly review, observed stats, two charts |
+| `807822e` | `f6fa325` | Phase 6 P1: What Studyfy has noticed on the profile |
+| `634c41f` | `5b1943c` | Phase 7: accessibility and responsive passes, pilot kit, replan wording fixes |
+| `896429f` | `e9b6f78` | Phase 8.2: README, credits and licences, final AI usage; audit rerun |
+| `c2a2276` | `97d250e` | Phase 8.3: judge path to the demo week; clean-clone run; Devpost draft |
+| `697b2fd` | `2270bb8` | Replan previews explain what changed, not the task's history |
+| `591be30` | `4b94416` | Replan preview lists new work that doesn't fit at all |
+| `0b938e6` | `b8b2f9e` | Phase 8.4: demo video script from a walk of the real demo week |
+| `4ce2e24` | `7c393d7` | 6.6: study session screen with a break prompt |
+| `d9c73bb` | `eb0b210` | An open task whose estimate is used up is listed, never called finished |
+| `8d6c372` | `6c3226e` | 7.8: synthetic loop simulation; calibration uses the first estimate |
+| `8e728c7` | `090f1d3` | 5.1: Margin tokens, self-hosted fonts and base styles |
+| `72c5ab6` | `8fb7c13` | 5.2: Margin primitives, 12 icons and the component kit |
+| `fdaa593` | `ecbee5b` | 5.3: App shell: index rail, bottom tab bar and notes column |
+| `c6d61b2` | `88b5843` | 5.4: Today: room line, ruled steps, Now sheet and goal labels |
+| `591d804` | `60a3428` | 5.5: Log dialog: outcome segments and reason glyphs in two columns |
+| `cc802ea` | `a109faf` | 5.6: Replan dialog: tracked changes, reasons as margin notes, still-true limits |
+| `f59a87a` | `fa4ca25` | 5.7: Plan: verdict sheet, room line per day, folding day rows, goal labels |
+| `e3439b2` | `94e43f3` | 5.8: Review: kept marks, ruled charts, suggestion sheet in the margin |
+| `7be086b` | `9db9f67` | 5.9: Final QA, Margin screenshots, large-text fixes, dated scripts |
+
+### Production secrets
+**The problem:**
+- In `docker-compose.yml`, the production container had a fixed JWT secret and the local database password.
+- The production profile refused only the development JWT default, so it accepted that compose secret.
+- Once the repository is public, any server started from the file unchanged has a known signing key, so anyone could forge a login token.
+
+**The fix:**
+- **`docker-compose.yml`:**
+  - `app` takes `JWT_SECRET` and `DB_PASSWORD` from the environment or a `.env` file, with an empty default. Nothing is hard-coded.
+  - It now uses its own database, `app-db` (profile `full`): its own volume, no port published to the host, and the password from `DB_PASSWORD`.
+  - The development `db` service is unchanged (same config hash).
+- **Two simpler designs were tried and dropped:**
+  - **A required variable (`${VAR:?}`):** Compose 5.7 reads every service, so it would break `docker compose up -d db` for local development (tested).
+  - **`env_file: .env`:** it would pass `.env.example`'s `SPRING_PROFILES_ACTIVE=dev` into the container.
+- **`ProductionSecretsCheck`** (`prod` profile only): startup fails when the JWT secret or the database password is empty, or is a value published in the repository. That covers the development and test defaults, the `.env.example` placeholders and the old compose secret. `JwtService` still requires 32 bytes and refuses the development default.
+- **`ProductionSecretsCheckTest`:** 17 tests. One reads the real `application.properties` files, `.env.example` and `docker-compose.yml`, so a new placeholder that the check doesn't refuse fails the build.
+- **Docs:**
+  - **README:** the judge steps, with a one-line `.env` generator for Bash and for PowerShell, both tested (the PowerShell file is ASCII, with no BOM); the variables table; the backend count.
+  - **`.env.example`:** comments.
+  - **The judge command** in `DEMO_SCRIPT.md` and `SUBMISSION.md`.
+  - **`ARCHITECTURE.md`:** one line.
+
+### Tests
+| Check | Result |
+|---|---|
+| Backend `./mvnw test` | **1057/1057** (1040 before, plus 17 new) |
+| Frontend `vitest` | **58/58** |
+| Local development without a `.env` | `docker compose config` and `up -d db --dry-run`: no error, no warning. The `db` service's config hash is the same as before |
+| Production stack, in a separate compose project on port 8091 (8081 is used by another project's container, which was left alone) | **7/7**:<br>- no secrets: the database refuses to initialise and the app never starts;<br>- an empty JWT secret: refused;<br>- the old compose secret with the development password: refused (JWT);<br>- a random JWT with the development password: refused (database);<br>- the `.env.example` placeholders: refused;<br>- the development JWT default: refused;<br>- random secrets: health OK, `/` 200, `prod` profile, `app-db` not published, register and login work, a tampered token 401 |
+| e2e against that container | **2/2** |
+| Container log | 0 `ERROR`, 0 `WARN` |
+
+The verification project and its image and volumes were removed afterwards.
+
+### Remaining limitations
+- **Old hashes remain** in the commit messages, in `docs/PROGRESS.md` and in the other sessions' uncommitted files (see the table).
+- **Judges need one more step:** the production container now needs a `.env` with two secrets first (one command, in the README).
+- **The production database keeps its first password:** a database created with one password keeps it.
+- **The development database** still listens on port 5433 on all interfaces, with its local password. It is for development only, and unchanged.
+- **No licence file** in the repository.
