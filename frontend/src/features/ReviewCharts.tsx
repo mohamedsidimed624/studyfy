@@ -33,10 +33,15 @@ export function outcomeText(c: OutcomeCounts, skipDone = false): string {
   return parts.join(' · ');
 }
 
-/** The Chart / Table switch: pressed buttons in a group, drawn like the Plan view tabs (44 px targets on phones). */
+/**
+ * The Chart / Table switch: pressed buttons in a group, drawn like the Plan view tabs (44 px targets on phones). When
+ * large text leaves no room for both on one line, the second wraps under the first, each as wide as the group. On
+ * phones the group's radius is half its one-line height (27 px at normal text size, the same as rounded-full), so a
+ * wrapped group keeps its corners around the pills.
+ */
 function ViewToggle({ table, onChange, label }: { table: boolean; onChange: (t: boolean) => void; label: string }) {
   return (
-    <div role="group" aria-label={`Show ${label} as`} className="inline-flex w-fit gap-1 rounded-full border border-rule-strong bg-sheet p-1">
+    <div role="group" aria-label={`Show ${label} as`} className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-[1.6875rem] border border-rule-strong bg-sheet p-1 sm:rounded-full">
       {[false, true].map((t) => (
         <button
           key={String(t)}
@@ -44,7 +49,7 @@ function ViewToggle({ table, onChange, label }: { table: boolean; onChange: (t: 
           aria-pressed={table === t}
           onClick={() => onChange(t)}
           className={cn(
-            'inline-flex min-h-11 min-w-16 items-center justify-center rounded-full px-4 text-sm sm:min-h-8',
+            'inline-flex min-h-11 min-w-16 grow items-center justify-center rounded-full px-4 text-sm sm:min-h-8',
             table === t ? 'bg-ink font-semibold text-surface' : 'text-muted hover:text-ink',
           )}
         >
@@ -118,19 +123,25 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
               const summary = note
                 ? `${shortDay(d.date)}: ${note}`
                 : `${shortDay(d.date)}: ${duration(d.loggedMin)} logged of ${duration(d.plannedMin)} planned. ${breakdown}.`;
+              const restBand = note !== null && d.kind === 'REST_DAY';
               return (
                 <li
                   key={d.date}
                   tabIndex={note ? undefined : 0}
                   aria-label={summary}
-                  className="group relative grid grid-cols-[5.5rem_1fr] items-center gap-x-3 gap-y-0.5 rounded px-1 py-2 hover:bg-paper focus:bg-paper sm:grid-cols-[6.5rem_1fr_12rem]"
+                  className={cn(
+                    'group relative items-center gap-x-3 gap-y-0.5 rounded px-1 py-2 hover:bg-paper focus:bg-paper',
+                    // The rest row wraps instead of using the grid: beside the day, the band starts where the bars do
+                    // and fills the row; when large text leaves it no room there, it moves under the day.
+                    restBand ? 'flex flex-wrap' : 'grid grid-cols-[5.5rem_1fr] sm:grid-cols-[6.5rem_1fr_12rem]',
+                  )}
                 >
-                  <span className="text-sm text-ink">{shortDay(d.date)}</span>
-                  {note && d.kind === 'REST_DAY' ? (
+                  <span className={cn('text-sm text-ink', restBand && 'w-[5.5rem] shrink-0 sm:w-[6.5rem]')}>{shortDay(d.date)}</span>
+                  {restBand ? (
                     // The rest day the chart marks as kept free: the same hatched band as on Today and Plan, its words
                     // on a sheet chip (balanced if a 320 px phone wraps them). Not a study day / nothing planned stay
                     // plain text.
-                    <RestBand label={note} className="py-1! sm:col-span-2 [&>p]:text-balance" />
+                    <RestBand label={note} className="py-1! grow basis-0 [&>p]:text-balance" />
                   ) : note ? (
                     <span className="text-sm text-muted sm:col-span-2">{note}</span>
                   ) : (

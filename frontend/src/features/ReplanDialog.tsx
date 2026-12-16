@@ -106,7 +106,9 @@ export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChan
       footer={
         decidable ? (
           // Phones: the two choices share the pinned footer row at exactly the same size; from 640 px, their own width.
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          // Each half needs 6rem, room for its longest word ("updated", "current") and padding; when large text leaves
+          // less (320 to 390 px with text at 200%), they stack, full width, in the same order.
+          <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-2 sm:flex sm:w-auto">
             <Button ref={keepRef} variant="secondary" className="text-center" onClick={keep} loading={reject.isPending}>Keep my current plan</Button>
             <Button className="text-center" onClick={accept} loading={apply.isPending}>Use the updated plan</Button>
           </div>

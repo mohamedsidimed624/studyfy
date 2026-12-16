@@ -732,6 +732,8 @@ Those pages don't use the changed code: `PlanPage`, `lib/plan` and `MarginColumn
 ## Step 5.8: Review
 **Status:** built and verified; **not staged or committed**, awaiting the owner's review. Work date 2026-12-13 (Paris). The owner authorised 5.8 after approving the 5.7 commit `f59a87a`. In review the owner approved the implementation in principle and asked for one test fix first: the project's accessibility scan never opened the Review tables. That fix adds a fourth file, `scripts/a11y-audit.mjs` (see "Accessibility scan fix").
 
+**Update 2026-12-13:** approved by the owner and committed as `e3439b262780e1444080bb7b16d9d7800483a326` (`e3439b2`, 4 files). The status line above is kept as it was written before the review.
+
 ### Files
 | File | Change |
 |---|---|
@@ -842,3 +844,539 @@ All runs are on the final code, on Sunday 13 Dec, with the demo clock at the rea
 - The board items listed under "Design decisions".
 - COPY_AUDIT: 5.8 adds no strings. PROGRESS and the board wait for the owner's documentation authorisation.
 - Step 5.9.
+
+## Step 5.9: Final QA, screenshots and documentation
+**Status:** QA done on the committed code (HEAD `e3439b2`); **not staged or committed**, awaiting the owner's review. 5.9 changes no app code, test, script, backend, API, database or engine file. Work dates: Sunday 13 Dec, from 23:33 (Paris), to Monday 14 Dec, about 01:15.
+
+**Clock note.** The browser scripts use the real date.
+- **Sunday 13 Dec (real time):** the two Sunday issues were reproduced at real time, from 23:35 to 23:37 (Paris).
+- **Monday 14 Dec (real time):** the full suite ran after midnight Paris time, so at real time it tested a study day.
+- **Simulated Sunday:** the rest day was reproduced on Monday with the app's own demo clock (Sunday 20 Dec).
+- **A Monday pass doesn't show that the Sunday issues are fixed.**
+
+**Method note: what "text at 200%" means in this log** (added 2026-12-14, after the finding 15 investigation):
+- **What the test did:** every "text at 200%" check in this log (step 5.3's shell audit and all of 5.9, the `text200` screenshots included) changed the page's CSS root font size to 200%, so 32 px. It did this with a `html { font-size: 200% !important }` style, or with `document.documentElement.style.fontSize = '200%'` in the shell audits.
+- **What it did not do:** it did **not** simulate the browser's own larger default font size (Chrome's and Edge's "Font size", Firefox's "Size").
+- **Why the two differ:**
+  - **The CSS change:** rem text doubles. Px text and `body`'s 16 px stay the same. The rem breakpoints don't move, because media queries measure rem against the browser's default size, not the page's root. A 1280 px window keeps the desktop layout.
+  - **The browser preference at 32 px:** rem text doubles and px text stays the same, as above. But the rem breakpoints move too: `sm` is at 1280 px and `lg` at 2048 px. A 1280 px window shows the phone tab bar.
+- **So:** the "text at 200%" results below are layout checks with rem text at twice its size, at the widths tested. They are not results for the browser's preference. Those are in "5.9: finding 15 investigation" at the end of this entry.
+
+### Files
+| File | Change |
+|---|---|
+| `design/screenshots/margin/` (new: 33 PNG, `README.md`) | The final screenshots. The README says how they were made |
+| `docs/COPY_AUDIT.md` | New section "Margin redesign": the new strings of 5.1–5.8 and a word scan against `8d6c372` |
+| `README.md` | The Tests table now has this run's numbers (unit 58, smokes 136, 108 scans), plus a note on the scripts' real-date limitation |
+| `docs/TEST_PLAN.md` | Three counts brought up to date (Plan 17, Today 22, judge 13 or 14; 36 screens a viewport, including Review's table views) |
+| `docs/handoffs/IMPLEMENTATION_LOG.md` | The 5.8 commit noted in its status; this entry |
+
+**Not changed, waiting for the owner:**
+- **Already changed by other sessions:** `PROGRESS.md`, `TASK_BOARD.md` and `board/tasks.json`.
+- **Another session's untracked file:** `CURRENT_PROJECT_STATE.md`.
+- **`docs/DESIGN_SYSTEM.md`:** its pointer would link to `docs/design/DESIGN_SYSTEM.md`, which is not yet in git.
+
+### Regression suite on `e3439b2`
+| Check | Result |
+|---|---|
+| `npm run typecheck` · `npm test` · `npm run build` | OK · **58/58** (7 files) · OK, 204 modules; `dist/` has none of the dev routes or kit strings |
+| `scripts/contrast.mjs` | 23 text pairs ≥ 4.5:1, 5 UI pairs ≥ 3:1, 0 failing |
+| `npm run e2e` (`--repeat-each=10`) | **10/10** |
+| Smokes (Monday) | auth (only the expected 401) · phase3 **18/18** · plan **17/17** · today **22/22** · review **28/28** · profile **20/20** · judge **13/13** · session **18/18** |
+| `reflow-320` | **13/13** |
+| `a11y-audit` (1280, 768, 360) | **125/125, 108 screens, 0 violations**, including Review's chart and table views |
+| Step audits re-run on HEAD (scratchpad) | kit 35/35 · shell 265/265 · Today 409/409 · Log 290/290 · Replan 530/530 · Plan 1276/1276 · fit 422/422 (both modes) · rest bands 12/12 · pick 9/9 · Review 2365/2365 · fold-focus, later-check and slow-plan pass |
+| API log for the whole run (22:34–23:55 UTC) | 0 `ERROR`, 0 `WARN` |
+
+### New 5.9 checks (scratchpad scripts)
+| Check | Result |
+|---|---|
+| **Keyboard-only journey**, 1280 and 390. A new student goes through sign-up, onboarding, the first plan, Why here?, Today, Log ("Didn't happen" + "It felt too big"), See the update and Use the updated plan, then Plan and Review. Then the demo week's two Review switches. No mouse at all | **48/50.** All of these pass:<br>- every control is reachable with Tab or Shift+Tab and works with Enter, Space, the arrow keys or typing;<br>- 109–159 stops each show the 2 px pencil ring;<br>- Why here? and Log return focus to their buttons;<br>- the replan dialog opens on "Keep my current plan";<br>- Tab stays inside both dialogs.<br>The 2 failures are the same issue at both widths: after "Use the updated plan", focus falls to the page body (see Findings, 1). Two stops show Chromium's own ring, not the pencil ring (Findings, 6) |
+| **200% zoom, 200% text, 320 px**. Every app screen and all three dialogs: Today, Plan, Why here?, Review (charts and tables), What matters, Profile, Log, Update your plan? and the study session. Checked for sideways scroll, text cut off, text spilling, tab bar labels and the page ending above the tab bar | **186/188.** The 2 failures, both with text at 200% on a 390 px phone:<br>- Review scrolls sideways by 10 px, because of the chart's rest band (Findings, 2);<br>- Profile, two values spill out of their cells (Findings, 7).<br>At 1280 × 200% zoom, at 320 px and at 1280 with text at 200%, everything passes. The tab bar keeps every label inside it, and the page ends above the bar |
+| **Reduced motion** (`prefers-reduced-motion: reduce`). 11 screens and dialogs at 1280 and at 390 | **22/22**: no transition or animation longer than 0.01 ms, and none running. Control run: without the preference the app does use transitions (up to 150 ms) |
+| **Screen-reader semantics** (the accessibility tree; this is not a screen-reader run) | Part of the 70/70 below:<br>- **room line:** a meter "Today's time" (min 0, max = the limit), spoken as "0 min done of 2 h 15 min planned; limit 2 h 20 min";<br>- **Log:** the groups "This block was…" and "What got in the way? (optional)" with native radios; after Save, focus is on "Change log for ‹title›", and the status "Your plan can be updated" is announced;<br>- **replan:** each change spoken as "was …, now …" in place of the struck-through pair; each group is a named region with a heading; "Still true after this change" lists "No day goes over 3 h · Nothing after 21:00 · Sunday stays free"; no blame words;<br>- **Plan:** 6 day meters, each with words;<br>- **Review:** two "Show … as" groups |
+| **Offline and unreachable**, 1280 and 390 | **70/70** (including the screen-reader semantics above). Two cases:<br>- **Browser offline:** TanStack Query's default network mode pauses requests. Save, the preview and "Use the updated plan" wait ("Save…", busy). The plan never changes while offline. Back online, each waiting request is sent once, on its own (Findings, 5).<br>- **Server unreachable:** "Could not save" / "Could not work out an update" / "Could not save your choice" / "The review couldn't load.", each with "Cannot reach Studyfy right now…" or Try again. The choices are kept, nothing is applied, and it works once reachable again.<br>No uncaught errors, and no replanning on its own |
+| **DEMO_SCRIPT walk** (1280 × 720, beat by beat, Monday) | **18/20** at first. 19/20 after a fix to the walk script: beat 8 now reads the whole page, because from 1180 px the suggestion sits in the Notes column. All quoted strings and named controls are there. Beat 6 shows no "Shorter blocks" (Findings, 8) |
+| **Production container** | Built with `docker compose --profile full up --build` and served on port 8081 (Monday, 01:00–01:09 Paris):<br>- `prod-check` **14/14**: no request to another host; both fonts are served by the app (`font/woff2`, `font/ttf`) and the headings use Newsreader; `/plan`, `/review`, `/matters` and `/profile` load on a direct visit and on refresh; `/dev/kit` and `/dev/shell` land on Today; a missing asset, a missing font and an unknown `/api` path are 404; the phone Log → Update your plan? flow works; no console errors;<br>- e2e **1/1** · smokes judge **13/13**, review **28/28**, today **22/22**, plan **17/17**, session **18/18**, profile **20/20**, phase3 **18/18** · `reflow-320` **13/13** · `a11y-audit` **125/125, 108 screens, 0 violations**;<br>- first load right after the server started: the room line keeps its space empty until `/api/plan` answers (1.3 s). Once settled, it shows about 0.5 s after the heading;<br>- server log: 2 `ERROR` lines, each followed by a `WARN`, both from font downloads the test browser dropped when it moved to the next page (Findings, 11). No other error or warning |
+
+### Findings and their classification
+Each was compared with the pre-redesign frontend (`8d6c372`, served from a scratch copy on port 5174 against the same API) where behaviour was in question.
+
+**Update after the owner's review:** findings 2, 3 and 8 are superseded by "5.9 corrections" below. Finding 2 is fixed and finding 3 addressed. Finding 8's reading was wrong: the update places the work again in two 20-min blocks. The table is kept as it was written.
+
+| # | Finding | Class | Evidence |
+|---|---|---|---|
+| 1 | After "Use the updated plan", keyboard focus falls to the page body. The dialog's opener, "See the update", disappears once the plan is fresh, and `Dialog` returns focus only to an opener that still exists | **Pre-existing defect, unresolved** (WCAG 2.4.3). Not a regression | The same on `8d6c372` (the keyboard journey fails the same check there). `Dialog.tsx`'s focus code and the button's condition are unchanged since then |
+| 2 | Review, phone, text at 200%: the chart's rest band ("Rest day · kept free") runs 10 px past the screen, so the page scrolls sideways | **Regression from 5.8**, minor, unresolved | It is new in 5.8. On `8d6c372` that page had no sideways scroll, but worse spills (Review's numbers spilled their boxes, and its tables scrolled 245 px). It is fine at 320 px, at 200% zoom, and at 1280 with text at 200% |
+| 3 | The 8 Sunday failures of the shell audit: the check-in "in the Notes column" (1440, 1280, 1180), and "focus never under the tab bar" (1023 → 320) | **Baseline: the checks assume a study day.** Not a product defect | On the rest day, Today shows only the rest band. It has no check-in, as on `8d6c372` (`{!rest && <CheckInCard…>}`). `main` has 0 controls at real time (23:36 Sunday), or 1 ("See the update") on simulated Sunday 20 Dec. The page doesn't scroll, and no control was ever hidden (the list of hidden stops is empty) |
+| 4 | `smoke-profile` 19/20 on Sunday 13 Dec ("weekly: 6 h 30 min over 7 days") | **Baseline, root cause found: a date-dependent interaction between the demo seed and the "noticed" rule.** Not a regression; fixing it needs a backend change | The seed builds the made-up past week from 7 days before the seed day (`DemoService.pastWeek(d.minusDays(7))`). Seeded on a Sunday, that day is the rest day, with no planned time. `Noticed.week` counts from the first day with planned or logged time, so it covers 6 days, and below 7 it withholds the figure. Through the API, at 23:35 Sunday: `daysCovered 6, loggedMinPerWeek null`; one "Next morning" later: `7, 390` (6 h 30 min). The backend is unchanged since `807822e` (10 Dec), and the script had never run on a Sunday. It passed 20/20 on Monday at real time. That is not a fix: it will fail again on any Sunday seed |
+| 5 | Browser offline: actions wait with "Save…" and no message says the connection is gone; they are sent when it returns | **Pre-existing behaviour** (`main.tsx` is unchanged; TanStack's default). Unresolved UX gap | Nothing is lost or doubled, and the plan never changes while offline. "Use the updated plan" is applied after the connection returns only because the student chose it |
+| 6 | The native date and time picker buttons (inside "Due" and "No study after") show Chromium's own focus ring, not the 2 px pencil ring | **Pre-existing**, cosmetic. Visible, so WCAG 2.4.7 is met | The input itself has the pencil ring on every segment |
+| 7 | Profile, phone, text at 200%: "Europe/Paris" and "Rest days (never scheduled)" spill their cells by 39 and 15 px; no sideways scroll | **Pre-existing**, outside the redesign (Profile is restyled only by the shared tokens) | `8d6c372`: +47 and +20 px |
+| 8 | DEMO_SCRIPT beat 6 ("the update places that work again in shorter blocks") doesn't hold for a take started on Monday 14 Dec. The update shows "Moved (4) · Added (1)": the block is placed again as one 40-min block, "within your limits, nothing doubled up" | **Pre-existing**, depends on the demo data and the recording day. Not the redesign | The same update on `8d6c372`. The dialog lists every change kind the API returns, and the API is unchanged. The set-up's "09:00 with five steps" and beat 3's "More work than time this week" hold on Monday, but not for a demo seeded on Sunday (4 steps, and no such headline) |
+| 9 | The margin note on Today is shortened to 2 lines at 320 px and with text at 200% | **By design** (`MarginNote`, approved in 5.2) | The full reasons are one tap away: "Why now?" lists every reason |
+| 10 | No real screen-reader run (NVDA or VoiceOver) of the replan dialog and the room line, as handoff §5.9 asks | **Not done**: NVDA is not installed here | The accessibility tree above is what a reader is given. A manual check is left to the owner |
+| 11 | Production server log: when a browser drops a static download partway (the page moves on), the server logs `ERROR … Unhandled error` (`ClientAbortException: Broken pipe`), then a `WARN`, because the general handler tries to write a JSON error into a `font/ttf` or `text/javascript` response | **Pre-existing backend defect**: log noise only, the student sees nothing. Unresolved: the fix is in the backend | Reproduced on purpose: 5 downloads dropped after their first chunk gave 4 `ERROR` + `WARN` pairs for the Newsreader font (452 KB), and 4 for the JS bundle (492 KB), which existed before the redesign. `GlobalExceptionHandler.handleOther` is unchanged since `cf73c16` (Phase 3). The self-hosted fonts of 5.1 only add more large files that can be dropped. These test runs left 16 more lines in that container's log |
+
+### Not done in 5.9
+- No fix for Findings 1, 2, 5 or 6. These need the owner's decision, and each would be frontend-only.
+- No fix for Finding 11: it is in the backend, outside 5.9.
+- No change to the date-dependent test scripts (Findings 3 and 4).
+- The docs listed under Files as waiting for the owner.
+- No new storyboard for DEMO_SCRIPT. The beat frames of the walk are in the scratchpad.
+
+### 5.9 corrections after the owner's review (2026-12-14)
+**Status:** done on the working tree, Monday 14 Dec, from about 09:45 to 12:28 (Paris); **not staged or committed**, awaiting the owner's review. The owner approved three corrections:
+- **A:** fix finding 2;
+- **B:** make the date-dependent scripts start on a study day, with a separate rest-day scenario (finding 3);
+- **C:** correct `DEMO_SCRIPT` beat 6 (finding 8).
+
+Findings 1, 4, 5, 6, 7 and 11 are not fixed and keep their classifications. No backend, API, database or engine file is changed.
+
+#### Files
+| File | Change |
+|---|---|
+| `frontend/src/features/ReviewCharts.tsx` | A: the rest row wraps; the Chart / Table switch wraps |
+| `frontend/scripts/demo-day.mjs` (new) | B: picks the demo day for the scripts |
+| `frontend/scripts/smoke-restday.mjs` (new) | B: Today on the rest day, on purpose (34 checks) |
+| `frontend/scripts/smoke-today.mjs`, `smoke-judge.mjs`, `smoke-session.mjs`, `reflow-320.mjs`, `a11y-audit.mjs` | B: start on a study day (table below). No check removed or loosened |
+| `docs/DEMO_SCRIPT.md` | C: beat 6, its check-list line, and a note that the storyboard frames show the screens before the redesign |
+| `design/screenshots/margin/states/review-text200-{320,320-tables,360}.png` and the folder's `README.md` | A: Review with text at 200% after the fix |
+| `README.md`, `docs/TEST_PLAN.md` | B: the date note and the script list |
+| `docs/handoffs/IMPLEMENTATION_LOG.md` | This section |
+
+#### A. Review with text at 200% (finding 2)
+The cause:
+- The chart rows are a grid with a `5.5rem` day column, which is 176 px with text at 200%.
+- The rest band can't shrink below its words plus its padding. So it ends at x = 400 whatever the width: 80 px too wide at 320, 40 px at 360 and 10 px at 390.
+- At 320 px the 5.8 Chart / Table switch is also too wide. Its two pills are at least `4rem` each, about 285 px, inside a 190 px column. That makes 30 px of sideways scroll, even in the Table view. I didn't test 320 px with text at 200% in the first 5.9 run. Review's acceptance check for A (no sideways scroll at 320 and 360) needs this fixed too, so it is fixed in the same file.
+
+The fix (CSS classes only; no words, roles or names change):
+- **Rest row:** a wrapping flex row instead of the grid. The day keeps its `5.5rem` (`6.5rem` from 640 px) width. The band grows to fill the row from where the bars start. When it can't fit beside the day, it moves under it.
+- **Switch:** may wrap (`flex-wrap`, `max-w-full`), and each pill grows to the group's width once wrapped. On phones the group's radius is `1.6875rem`: 27 px, half its one-line height, the same as `rounded-full` at normal text size. So wrapped pills keep concentric corners. From 640 px it stays `rounded-full`.
+
+| Check | Before | After |
+|---|---|---|
+| Review, text at 200%, sideways scroll at 320 / 360 / 390 px | 80 / 40 / 10 px | **0 / 0 / 0** |
+| Review's Table views, text at 200%, 320 px | 29 px (the switch) | **0** |
+| Rest band, text at 200% | ends at x = 400, beside the day | under the day, inside the row (320: 174 px wide, 4 balanced lines; 360 and 390: 2 lines) |
+| Review's two charts, chart and table views: 320, 360, 390, 768, 1280 and 1440 px, and 200% zoom from 768 and 1280 (32 element screenshots, HEAD against the fix, same account) | — | **pixel-identical, 32/32**: nothing changes at normal text size or with browser zoom |
+| Switch at 390 and 1280, normal text | 143 × 54 px, radius 27 px / 143 × 42 px, rounded-full | the same |
+
+The before/after sweep at 320 and 360 px with text at 200% also covered every other screen. Against the frontend before the redesign (`8d6c372`, same API):
+
+| Screen | `8d6c372`, 320 / 360 | After A, 320 / 360 | Class |
+|---|---|---|---|
+| Review | 49 / 9 px sideways (numbers spilling) | 0 / 0 | fixed |
+| Review, Table views | 315 / 275 px | 0 / 0 | fixed |
+| Profile | 17 px sideways and spills / spills | 9 px sideways and spills / spills | **finding 7**, pre-existing, not fixed (as approved) |
+| Update your plan? | 103 / 63 px sideways | 0 sideways; "Use the updated plan" spills its button by 2 px at 320 | **new finding 12**, minor, not fixed |
+| Study session | "Chemistry lab report" spills 25 px / passes | 21 px / passes | **new finding 13**, pre-existing, not fixed |
+
+#### B. The scripts start on a study day (finding 3)
+`frontend/scripts/demo-day.mjs` reads the demo account's simulated time (`/api/demo`) and its study and rest days (`/api/profile`). It works out how many "Next morning" moves the script needs (`morningsToStudyDay`), makes them through the API, accepts the new day's update, and prints the day it lands on. It never moves further than needed: on a study day before 15:00 most scripts start at the real time, as before.
+
+| Script | How its date is controlled | Moves (demo: Sunday rest) |
+|---|---|---|
+| `smoke-today` | today and the next morning (pressed later in the script) must be study days; after 15:00, the next morning first. Replaces the old "after 15:00, Next morning" block, now through the API | Mon–Thu: 0 (1 after 15:00); Fri: 0 (3 after 15:00); Sat: 2; Sun: 1 |
+| `smoke-judge` | still UI only: its own "Next morning" (or "Go to tomorrow morning"), then the demo bar's "Next morning" again while that morning is a rest day. The API is only read | 1, or 2 from a Saturday |
+| `smoke-session` | the next morning, or the first study day after it (was: always the next morning) | 1, or 2 from a Saturday |
+| `reflow-320` | a study day; after 15:00, the next morning first | 0 or 1; Sat after 15:00: 2; Sun: 1 |
+| `a11y-audit` (demo week, each viewport) | today and the next morning (pressed later) must be study days; its late-day fallback for the Log dialog is kept | 0; Sat: 2; Sun: 1 |
+| Shell audit (scratchpad copy, finding 3's 8 checks) | as `reflow-320` | as `reflow-320` |
+| `smoke-restday` (new) | the next rest day, or today if it is one; the update is accepted | Mon: 6 … Sat: 1; Sun: 0 |
+| `smoke-profile` | **not changed** (finding 4 is not fixed): it still fails on a demo created on a Sunday | — |
+
+`smoke-restday` checks Today on the rest day at 1440, 1280, 1180, 1024, 768, 390 and 320 px:
+- the API agrees it is the rest day;
+- the band "Rest day — protected" / "Nothing is planned today. Enjoy it.";
+- no check-in anywhere, the Notes column included (heading, Check in button, choices, Save);
+- no Log or session controls, no "Your steps", no room line;
+- no sideways scroll;
+- on the tab-bar widths, every Tab stop ends above the bar;
+- axe at 1280 and 390.
+
+These are the Sunday checks of finding 3, made rest-day-aware instead of skipped.
+
+How the date control was verified:
+1. **Pure logic:** 295/295 cases. Every day of the week, at 00:30, 08:30, 14:30, 15:30, 21:30 and 23:30, with each script's options, lands on study days, with the fewest moves, and never on the rest day. A Mon–Fri profile from a Friday afternoon lands on Monday.
+2. **At the real time** (Monday 14 Dec, a study day): all pass, with the days they printed:
+   - `smoke-today` 22/22 (Mon 14 Dec, no move);
+   - `smoke-judge` 13/13 (Tue 15 Dec 09:00, its own one move);
+   - `smoke-session` 18/18 (Tue 15 Dec 09:00);
+   - `reflow-320` 13/13 (Mon 14 Dec);
+   - `a11y-audit` 125/125 (Mon 14 Dec, each viewport);
+   - shell audit 265/265 (Mon 14 Dec);
+   - `smoke-restday` 34/34 (Sun 20 Dec 09:00, 6 moves).
+3. **Rehearsed weekend starts** (scratchpad only). A copy of the scripts whose helper first moves a fresh demo to Fri 18 Dec 18:00, Sat 19 Dec 09:00, Sat 19 Dec 18:00 or Sun 20 Dec 09:00; the scripts themselves are byte-identical to the repo. Results: every run landed on the day the table above gives, and none on the rest day. Each cell gives the day the script tested, its moves and its result:
+
+   | Start | `smoke-today` | `smoke-judge` | `smoke-session` | `reflow-320` | Shell audit | `a11y-audit` (desktop) |
+   |---|---|---|---|---|---|---|
+   | Fri 18:00 | Mon 21, 3 · 21/22 | Sat 19, 1 · 12/13 | Sat 19, 1 · 4/5 | Sat 19, 1 · 13/13 | Sat 19, 1 · 265/265 | Fri 18, 0 · 47/47 |
+   | Sat 09:00 | Mon 21, 2 · 21/22 | Mon 21, 2 · 13/13 | Mon 21, 2 · 18/18 | Sat 19, 0 · 13/13 | Sat 19, 0 · 265/265 | Mon 21, 2 · 47/47 |
+   | Sat 18:00 | Mon 21, 2 · 21/22 | Mon 21, 2 · 13/13 | Mon 21, 2 · 18/18 | Mon 21, 2 · 13/13 | Mon 21, 2 · 265/265 | Mon 21, 2 · 47/47 |
+   | Sun 09:00 | Mon 21, 1 · 21/22 | Mon 21, 1 · 13/13 | Mon 21, 1 · 18/18 | Mon 21, 1 · 13/13 | Mon 21, 1 · 265/265 | Mon 21, 1 · 47/47 |
+
+   The 6 failures depend on what the plan holds, not on the date. A rehearsed start pushes the demo 4–7 days past the day it was created, with nothing logged, which a real run never does:
+   - **`smoke-today`, "Chemistry lab report" (no goal) has no goal line (4):** the rehearsal reaches Mon 21 Dec, after the Chemistry task's due date (Thu 17). Today holds only past-due "Statistics midterm prep" blocks, so there is no Chemistry step to check.
+   - **`smoke-judge`, "Shorter blocks" (1):** the update lists the "too big" block under "Moved", with the reason "… planned in shorter blocks of up to 25 min".
+   - **`smoke-session` (1):** the first step is planned at exactly 25 min; see finding 14.
+
+   These runs are not counted as passes.
+4. **Earlier real weekend runs:** on Saturday 12 Dec and Sunday 13 Dec (5.3–5.7), scratch copies that seeded at the real time and moved past Sunday passed `smoke-today` 22/22, `smoke-judge` 13/13 (14/14), `smoke-session` 18/18, `reflow-320` 13/13 and `a11y-audit` 113/113. That is what the helper now does on those days. A real Friday-evening start (3 moves for `smoke-today`) hasn't run; Friday 18 Dec is the deadline day.
+
+#### C. DEMO_SCRIPT beat 6 (finding 8): my earlier reading was wrong
+- **The first 5.9 entry said** the update shows the block "placed again as one 40-min block", so "shorter blocks" doesn't hold. That came from reading the dialog's "40 min planned". It is the total of the work placed again, not one block.
+- **What a walk on Monday 14 Dec shows**, with the API's plan read before and after:
+  - the block logged is "Statistics problem set 5", 09:00–09:40 (40 min);
+  - the update lists it under "Added": "40 min planned, starting Wed 16 Dec, 09:00", with "Placed again because an earlier block didn't go as planned — within your limits, nothing doubled up" and "You said this felt too big, so it is planned in shorter blocks of up to 25 min";
+  - after "Use the updated plan" the plan has **two 20-min blocks**, 09:00–09:20 and 09:25–09:45, shown as two steps on Today.
+- **So the narration ("The update places that work again in shorter blocks …") is accurate** and is kept. My walk script's check was too narrow. It looked for a "Shorter blocks" heading, and this path files the change under "Added". The scripted smokes see "Shorter blocks", and a rehearsed start saw "Moved".
+- **Beat 6 now says** to scroll the dialog to that work (at 1280 × 720 it is below the fold). It is listed under whatever kind of change it is, with the "too big" reason. The row adds what the 14 Dec walk showed, labelled as that walk's, and says to point at the shorter blocks on Today. The check-list line adds "that work in shorter blocks on Today".
+- **The walk with checks for the corrected wording:** 21/21 (in the suite below), including:
+  - "beat 6: the update lists \"Statistics problem set 5\" again with its total time and \"shorter blocks of up to 25 min\" — Added: 40 min planned";
+  - "beat 6: Today shows that work in shorter blocks (09:00 20 min, 09:25 20 min)".
+
+#### Re-run of the QA suite on the corrected working tree
+| Check | Result |
+|---|---|
+| `tsc -b` · `vitest` · `vite build` | OK · **58/58** · OK; `dist/` has none of the dev routes or kit strings |
+| Contrast · kit audit | 23 text + 5 UI pairs, 0 failing · 35/35 |
+| e2e (`--repeat-each=10`) | **10/10** |
+| Smokes | auth (only the expected 401) · phase3 **18/18** · plan **17/17** · today **22/22** · review **28/28** · profile **20/20** · judge **13/13** · session **18/18** · restday **34/34**: 170 checks |
+| `reflow-320` · `a11y-audit` | **13/13** · **125/125, 108 screens, 0 violations** |
+| Step audits (scratchpad) | shell, study-day copy 265/265 · Today 409/409 · Log 290/290 · Replan **530/530** (re-run; see below) · Plan 1276/1276 · fit 422/422 in both modes · rest bands 12/12 · pick 9/9 · Review **2365/2365** · rest-row probe 7/7 · fold-focus, later-check and slow-plan pass |
+| Keyboard-only journey | 48/50. The 2 failures are finding 1 at 1280 and 390, as before |
+| 200% zoom, text at 200% (now also at 320 and 360 px), 320 px, reduced motion | 272/278. The 6 failures are Profile (finding 7: 4 checks), "Use the updated plan" (finding 12) and the session title (finding 13). Review passes all 60 of its checks. Reduced motion passes in full |
+| Accessibility tree, offline and server unreachable | **70/70** |
+| DEMO_SCRIPT walk (beat 6 checks the corrected wording) | **21/21** |
+| Production container, rebuilt from the corrected tree (port 8081) | The served CSS has the fix (`.rounded-\[1\.6875rem\]{border-radius:1.6875rem}`).<br>- `prod-check` **14/14** · e2e **1/1**;<br>- smokes phase3 18/18, plan 17/17, today 22/22, review 28/28, profile 20/20, judge 13/13, session 18/18, restday 34/34;<br>- `reflow-320` 13/13 · `a11y-audit` **125/125, 108 screens, 0 violations** · rest-row probe 7/7;<br>- Review at 320 and 360 px with text at 200%: 0 sideways scroll in both the chart and table views. The sweep's other 5 failures are findings 7, 12 and 13;<br>- DEMO_SCRIPT walk 21/21;<br>- container log: one `ERROR` + `WARN` pair, a font download dropped during the page checks (finding 11) |
+| Dev API log | 7 `ERROR`/`WARN` lines, all at 10:18Z. Windows put the machine to sleep for being idle ("System Idle", 09:56:58–10:18:01Z, Power-Troubleshooter event 1) during the Replan audit. On wake the pool's database connections were closed, and the audit's first run failed on a 30 s request timeout. Its re-run, with an idle-sleep block held for the run (`SetThreadExecutionState`; no setting changed), passed 530/530. Nothing else in the log |
+
+#### Findings after the corrections
+| # | Finding | Class now |
+|---|---|---|
+| 2 | Review rest band, text at 200% | **Fixed** (A), with the Chart / Table switch at 320 px |
+| 3 | The 8 Sunday shell checks | **Addressed** (B): the scripts start on a study day, and `smoke-restday` checks the rest day itself |
+| 8 | DEMO_SCRIPT beat 6 | **Corrected**: the claim holds (two 20-min blocks); my reading was wrong; beat 6 now describes the screen |
+| 1, 4, 5, 6, 7, 11 | As in the first 5.9 entry | Unchanged, not fixed (as approved) |
+| 12 (new) | Update your plan?, 320 px with text at 200%: "Use the updated plan" spills its button by 2 px | Minor. The dialog no longer scrolls sideways as it did on `8d6c372` (103 px). Not fixed |
+| 13 (new) | Study session, 320 px with text at 200%: the block title "Chemistry lab report" spills 21 px | Pre-existing (`8d6c372`: 25 px). Not fixed |
+| 14 (new) | `smoke-session` picks "25 min" by its exact text. When the step is planned at exactly 25 min, the label reads "25 min (as planned)" and the script times out | Script fragility, not a product defect; seen only in a rehearsed start. Not fixed: outside B, needs the owner's go-ahead |
+
+**Update after the owner's second review:** findings 12 and 14 are fixed in "5.9: findings 12 and 14" below, which also adds finding 15.
+
+#### Remaining limitations
+- `smoke-profile` still fails on a demo created on a Sunday (finding 4).
+- No real Friday-evening, Saturday or Sunday run of the new scripts yet. The evidence is the pure logic, the rehearsal and the earlier weekend runs above.
+- No screen-reader run (finding 10).
+
+### 5.9: findings 12 and 14 (2026-12-14)
+**Status:** done on the working tree, Monday 14 Dec, from about 12:40 to 15:20 (Paris); **not staged or committed**, awaiting the owner's final approval. The owner approved the corrections above and asked for two more fixes:
+- **finding 12:** "Use the updated plan" spilling out of its button at 320 px with text at 200%;
+- **finding 14:** `smoke-session` picking the 25 min focus length by its exact text.
+
+Findings 1, 4, 5, 6, 7, 11 and 13 are not fixed and keep their classifications. Finding 10 is still an outstanding manual screen-reader check. No backend, API, database or engine file is changed.
+
+#### Files
+| File | Change |
+|---|---|
+| `frontend/src/features/ReplanDialog.tsx` | 12: one class on the footer's two choices, and its comment |
+| `frontend/scripts/session-choices.mjs` (new) | 14: finds a focus length by role and name, in both label states |
+| `frontend/scripts/smoke-session.mjs` | 14: picks 25 min with the helper. Its 18 checks are unchanged |
+| `frontend/e2e/session-focus-choice.spec.ts` (new) | 14: the regression test for both label states |
+| `design/screenshots/margin/states/replan-text200-{320,360}.png` and the folder's `README.md` | 12: the dialog with text at 200% after the fix |
+| `README.md`, `docs/TEST_PLAN.md` | The end-to-end row: 2 tests |
+| `docs/handoffs/IMPLEMENTATION_LOG.md` | This section, and a pointer under the findings table above |
+
+#### Finding 12: "Use the updated plan" at 320 px with text at 200%
+The cause:
+- On phones, the footer's two choices share one row as two equal grid columns.
+- At 320 px with text at 200%, each column is 111 px wide. The word "updated" alone is about 115 px wide in the button's 32 px type.
+- So the word ran 2.1 px past both edges of the filled button. "current" fitted, 4.6 px from the edges of its outline.
+- No padding change could fix this: even with no padding, two columns are too narrow for that word.
+
+The fix (one class; no words, roles, names, colours, order or focus behaviour change):
+- The two columns are now `repeat(auto-fit, minmax(min(100%, 6rem), 1fr))`: as many 6rem columns as fit, sharing the row equally.
+- 6rem is room for the longest word ("updated", "current") plus the button's padding. It is measured in rem, so it grows with the text size.
+- At normal text size, and with browser zoom, two columns always fit (at 320 px each half has 135 px and needs 96). So the row is unchanged.
+- With text at 200% on phones (320 to 390 px), one column fits: the choices stack, full width, "Keep my current plan" first.
+- From 640 px the footer is a flex row of the two at their own width, as before.
+
+A flex row that wraps was tried first and dropped: it made the two halves 136 and 134 px at normal size (the outline's border counts against the outlined one), where they had been an exact 135 / 135.
+
+| Check (same probe before and after: a block logged "Didn't happen", "It felt too big", then "See the update") | Before | After |
+|---|---|---|
+| 320 px, text at 200%: "Use the updated plan" | 2 px past its button (2.1 px each side), side by side | **inside**, 61 px from each edge; stacked, full width, 3 lines |
+| 320 px, text at 200%: "Keep my current plan" | inside, 4.6 px from each edge | inside, 34 px from each edge; 2 lines |
+| 360 / 390 px, text at 200% | inside, the labels 7.9 / 15.4 px from the button edges (into the 32 px padding), 3–4 lines | stacked, full width, 2 lines each, the labels 48–54 / 41–42 px from the edges |
+| Sideways scroll, page and dialog, in all 10 modes (320, 390 and 1280 px; text at 200% at 320, 360, 390 and 1280 px; 200% zoom of 640, 768 and 1280 px) | 0 | **0** |
+| Footer probe | 69/70 (the spill) | **70/70** (its size check now tells side by side from stacked) |
+| Footer height, 320 × 720 with text at 200% | 227 px | 299 px |
+| Footer height, 360 and 390 px with text at 200% | 227 px | 259 px |
+| The choices row and the whole dialog, same account, HEAD against the fix: 320, 360, 390, 768, 1280 and 1440 px, 200% zoom of 640, 768 and 1280, text at 200% at 1280 (element screenshots) | — | the choices row **pixel-identical in all 10**. The whole dialog is identical in 5. In the other 5 only a 7–23 px strip at its top edge differs: the page behind the rounded corners, scrolled differently in the two runs |
+
+The trade-off: with text at 200% on a phone, the pinned footer is taller (32 px at 360 and 390 px, 72 px at 320 × 720), so less of the dialog's body shows above it. The body scrolls as before. The 5.9 screenshots of the dialog (`320/3-replan.png` and the others) are still exact, because nothing changes at normal text size.
+
+#### Finding 14: `smoke-session` and the 25 min choice
+- **Cause:** the script clicked `getByText('25 min', { exact: true })` in the "Focus for" group. SessionPage labels the block's planned length "N min (as planned)". So when the first step is planned at exactly 25 min, the choice reads "25 min (as planned)", and the script waited 15 s and failed. This was seen in a rehearsed start from Friday 18:00, with "History essay draft" 09:00–09:25.
+- **Fix:** `frontend/scripts/session-choices.mjs`:
+  - `focusChoiceName(25)` is `^25 min( \(as planned\))?$`, matched against the radio's whole accessible name;
+  - `focusChoice(page, 25)` is the radio with that name in the group named exactly "Focus for": read its state there;
+  - `chooseFocus(page, 25)` clicks the visible choice, the label that holds that one radio. The radio itself is visually hidden, so Playwright won't click it (tried first: it waits for a visible target).
+- `smoke-session` now calls `chooseFocus(page, 25)`. Its 18 checks are unchanged, including "focus timer starts at 25:00" and "the log is pre-filled with the 25 minutes of focus".
+- **Regression test** (`frontend/e2e/session-focus-choice.spec.ts`):
+  - **Pattern:** matches "25 min" and "25 min (as planned)", and not "45 min", "125 min", "2 h 25 min", "25 min planned", "25 min (as planned) " or "25 minutes".
+  - **Account:** a real demo account on a study-day morning (`startOnStudyDay`). The real session page opens for today's first step. Only its planned length is changed, in the browser's copy of `/api/today`, because that alone decides the label.
+  - **Planned at 40 min:** the choices are exactly "25 min", "40 min (as planned)", "45 min", "50 min". The helper finds one radio, named "25 min", not checked; choosing it checks it and unchecks the planned one; Start shows 25:00.
+  - **Planned at 25 min:** the choices are exactly "25 min (as planned)", "45 min", "50 min". The old exact-text match finds nothing. The helper finds one radio, named "25 min (as planned)", checked by default. Choosing 45 min and then 25 min again moves the choice back; Start shows 25:00.
+  - **No page errors.**
+
+How finding 14 was verified:
+| Check | Result |
+|---|---|
+| The spec against the dev servers | **1/1** |
+| The spec with the helper mutated back to the old exact-text click (scratch copy) | **fails** in the "25 min (as planned)" state, waiting for `getByText('25 min', { exact: true })`: the original bug |
+| The spec with the name pattern loosened to `25 min` (scratch copy) | **fails** on "125 min" |
+| `smoke-session` at the real time (first step not 25 min) | 18/18 (Tue 15 Dec 09:00) |
+| `smoke-session` in the scratch rehearsal from Fri 18 Dec 18:00, where it failed before (first step "History essay draft", 09:00–09:25, choice "25 min (as planned)") | **18/18**, with nothing mocked (was 4/5) |
+| e2e, both specs, 10 times each | **20/20** on the dev servers (both specs, `--repeat-each=10`) and **2/2** against the production container |
+
+#### Re-run of the QA suite
+| Check | Result |
+|---|---|
+| `tsc -b` · `vitest` · `vite build` | OK · **58/58** · OK; `dist/` has none of the dev routes or kit strings |
+| Contrast · kit audit | 23 text + 5 UI pairs, 0 failing · 35/35 |
+| e2e (`--repeat-each=10`) | **20/20**: `journey` and `session-focus-choice`, 10 times each |
+| Smokes | auth (only the expected 401) · phase3 **18/18** · plan **17/17** · today **22/22** · review **28/28** · profile **20/20** · judge **13/13** · session **18/18** · restday **34/34**: 170 checks |
+| `reflow-320` · `a11y-audit` | **13/13** · **125/125, 108 screens, 0 violations** |
+| Footer probe (finding 12) | **70/70** |
+| Step audits (scratchpad) | shell 265/265 · Today 409/409 · Log 290/290 · Replan **530/530**, its 18 checks that the two choices share the row at the same size on phones included · Plan 1276/1276 · fit 422/422 in both modes · rest bands 12/12 · pick 9/9 · Review 2365/2365 · rest-row probe 7/7 · fold-focus, later-check and slow-plan pass |
+| Keyboard-only journey | 48/50. The 2 failures are finding 1 at 1280 and 390, as before |
+| 200% zoom, text at 200% (320, 360, 390 and 1280 px), 320 px, reduced motion | **273/278** (was 272/278). The replan dialog now passes at 320 and 360 px with text at 200%. The 5 failures are Profile (finding 7: 4 checks) and the session title (finding 13) |
+| Accessibility tree, offline and server unreachable | **70/70** |
+| DEMO_SCRIPT walk | **21/21** |
+| Dev API log | no `ERROR` or `WARN` lines |
+| Production container, rebuilt from this working tree (port 8081) | The served CSS has the fix (`grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr))`).<br>- `prod-check` **14/14** · e2e **2/2**;<br>- smokes phase3 18/18, plan 17/17, today 22/22, review 28/28, profile 20/20, judge 13/13, session 18/18, restday 34/34;<br>- `reflow-320` 13/13 · `a11y-audit` **125/125, 108 screens, 0 violations** · footer probe **70/70** · rest-row probe 7/7;<br>- the 320 and 360 px sweep with text at 200%: Review and the replan dialog pass at both widths. The 4 failures of the screen-by-screen run (16/20) and the 4 of the full sweep's two text modes (86/90) are findings 7 and 13;<br>- DEMO_SCRIPT walk 21/21;<br>- container log: no `ERROR` or `WARN` lines this time (finding 11's dropped font download didn't recur; it stays classed as before) |
+
+#### Findings after these fixes
+| # | Finding | Class now |
+|---|---|---|
+| 2, 3, 8 | As in the corrections above | Fixed / addressed / corrected |
+| 12 | "Use the updated plan" spilling at 320 px with text at 200% | **Fixed**: the two choices stack when each can't have 6rem |
+| 14 | `smoke-session`'s exact-text "25 min" | **Fixed**: by role and name, with a regression test for both label states |
+| 1, 4, 5, 6, 7, 11, 13 | As classified above | Unchanged, not fixed (as approved) |
+| 10 | No screen-reader run | Outstanding manual check |
+| 15 (new) | The Margin type sets 65 text sizes in px (`text-[15px]` 30 times, `text-[13px]` 15, and others); `8d6c372` had 7. Browser zoom scales them, but a larger default text size in the browser (Chrome's Font size setting, the 200% text check here) doesn't. Example: the dialog's choices stay 15 px from 640 px up with text at 200%. Seen while checking 12 | Introduced by the redesign (5.2, 5.4, 5.7). Zoom (WCAG 1.4.4) is met, and the layout checks pass. **Not fixed**; needs the owner's decision |
+
+**Correction after the finding 15 investigation:** row 15 is kept as it was written, but two of its statements are wrong:
+- **"the 200% text check here" is not Chrome's Font size setting.** That check changed the page's CSS root size (see the method note at the top of 5.9). The browser's setting was first tested in the investigation below.
+- **The px sizes come from more steps.** They were last written in 5.2 to 5.8, not only in 5.2, 5.4 and 5.7.
+
+Finding 15 is open: see "5.9: finding 15 investigation" below.
+
+#### Remaining limitations
+- `smoke-profile` still fails on a demo created on a Sunday (finding 4).
+- No real Friday-evening, Saturday or Sunday run of the browser scripts yet (the rehearsal and earlier weekend runs above are the evidence).
+- No screen-reader run (finding 10).
+- With text at 200% on phones, the replan footer is taller than before (above).
+
+### 5.9: finding 15 investigation (2026-12-14)
+**Status:** investigation only, Monday 14 Dec, from about 15:20 to 15:55 (Paris). The owner's decision came the same day. The method note at the top of 5.9 and the correction under the findings table above were added on 14 Dec; this section on Wednesday 16 Dec. No app code, test, script, backend, API, database or engine file changed for it.
+
+**The owner's decision:**
+- Finding 15 stays an **open accessibility limitation** in 5.9.
+- Its fix is a separate step, **5.10**. The owner approved the approach below.
+- 5.10 starts only after 5.9 is reviewed and committed, and after the Design session has given its position.
+
+#### Files
+| File | Change |
+|---|---|
+| `docs/handoffs/IMPLEMENTATION_LOG.md` | The method note at the top of 5.9, the correction under the findings table above, and this section |
+
+#### Method
+- **The browser's font-size preference:** set with the Chrome DevTools Protocol's `Page.setFontSizes` (standard 32 px, fixed 26 px), on each page before it loads.
+  - It sets the page's default font sizes, the values that Chrome's Font size setting controls.
+  - Checked: the root is 32 px, and the rem breakpoint `sm` (40rem) switches at 1280 px.
+  - Setting it in a Chrome profile's Preferences file had no effect in the test browser, so that route isn't used.
+  - Also run at 20 px (125%) and 24 px (150%).
+- **Browser zoom at 200%:** windows of 1280, 768 and 640 px, shown at 640, 384 and 320 CSS px with 2 device pixels per px.
+- **Fixed text:**
+  - Each visible text element's size is read with the preference on, then with the root forced back to 16 px. Text whose size doesn't change is fixed.
+  - Each fixed element is traced to the px class, or `body`, that sets its size.
+- **Layout:** sideways scroll, text spilling out of its box, text cut off.
+- **Reduced motion is off in these runs:** the app's reduced-motion rule (`transition-duration: 0.01ms` on every element, with `transition-property: all`) makes a font-size change transition. A size read straight after the change gives the old value.
+- **Screens:** Login, Today, Plan, Why here?, Review, What matters, Profile, Log, Update your plan? and the study session.
+  - A demo account on a study day (`startOnStudyDay`).
+  - At 320, 390 and 1280 px, plus 1440 and 1920 px for the wider checks.
+- **Where the evidence is:** the scripts and results are in the session scratchpad, not in the repo.
+
+#### How many declarations are affected
+- **66 typography declarations ignore the preference:**
+  - 65 `text-[Npx]` classes in 17 files;
+  - `body { font-size: 16px }` in `index.css`. It was 15 px before 5.1, and the design handoff prescribes `16px`.
+- **63 reach production:** KitPage's 3 are on a dev-only route.
+- **In the built CSS:** 16 distinct font-size rules.
+- **No other px typography:**
+  - no px line height: `leading-[1.05]`, `[1.2]` and `[1.45]` have no unit;
+  - no px letter spacing: `tracking-[0.06em]` is in em;
+  - no inline or SVG font sizes.
+- **History:** `8d6c372` had 7, all `text-[15px]`. Of today's 65, 62 were last written in 5.2 to 5.8 (5.2: 9, 5.3: 3, 5.4: 14, 5.5: 2, 5.6: 3, 5.7: 22, 5.8: 9). The other 3 are unchanged since before the redesign.
+- **By size:**
+
+| Size | Uses |
+|---|---|
+| 13 px | 15 |
+| 14 px | 1 |
+| 15 px | 30 (one `sm:`) |
+| 17 px | 3 (one `sm:`) |
+| 19 px | 1 |
+| 21 px | 1 |
+| 22 px | 6 (one `sm:`) |
+| 25 px | 2 |
+| 26 px | 1 (`lg:`) |
+| 28 px | 1 (`sm:`) |
+| 30 px | 1 (`@min-[620px]:`) |
+| 38 px | 3 |
+
+- **By file:** PlanPage 22, TodayPage 13, ReviewPage 9, KitPage 3, ReplanDialog 3, NoticedSection 2, ChoiceGroup 2, Button 2. One each in ReviewCharts, LogDialog, CheckInCard, Toast, RoomLine, MarginNote, EmptyState, Dialog and Chip.
+- **The other 118 px classes are layout and stay in px:**
+
+| Kind | Uses |
+|---|---|
+| Container-query thresholds | 47: `@min-[620px]` 41, `@min-[560px]` 3, `@min-[720px]` 3 |
+| Borders and outlines | 18 |
+| Viewport breakpoints | 16: `min-[1180px]` 13; `min-[360px]`, `max-[359px]` and `min-[640px]` 1 each |
+| Spacing | 10 |
+| Rounded corners | 10 |
+| Sizes | 8 |
+| Shadows | 4 |
+| Grid templates | 3 |
+| Offset | 1 |
+| Minimum size | 1 |
+
+- **The JS media queries are in px too:** 1024 (Plan's grid), 1180 (Notes column), 1440, and 639.98 (the phone check-in).
+
+#### Results: browser zoom at 200%
+0 sideways scroll, 0 spills and 0 cut text, on all 10 screens in all three windows. All text grows, px text included.
+
+#### Results: browser font-size preference at 200% (32 px)
+| Screen | 390 px: fixed elements · share of characters | 1280 px: fixed elements |
+|---|---|---|
+| Today | 57/84 · 69% | 36/101 |
+| Plan | 92/123 · 73% | 86/123 |
+| Review | 25/74 · 45% | 20/74 |
+| What matters | 57/86 · 72% | 36/86 |
+| Profile | 41/88 · 46% | 39/88 |
+| Log dialog | 10/19 · 35% | 12/19 |
+| Update your plan? | 18/28 · 73% | 12/28 |
+| Why here? | 1/9 · 17% | 1/9 |
+| Study session | 6/27 · 15% | 2/27 |
+| Login | 1/9 · 11% | 2/9 |
+
+**What stays fixed on phones:**
+- page titles (38 px);
+- step titles (17 px), the current step and the room figure (25 px);
+- all 13 px meta, "For:" and chip text;
+- Plan's day headings (19 px), and its time, title and length rows;
+- Review's numbers (22 px) and its suggestion title (21 px);
+- the Log choices and the text of Update your plan?;
+- button text;
+- text that inherits `body`'s 16 px: "Check in", goal and task titles, the replan block titles, the login subtitle.
+
+**What stays fixed on desktop:** the `sm:` sizes. These are Start, Log, Save check-in and Skip, the room figure, the "left today" line, and Review's section titles.
+
+**The heading order flips:** on Plan, the title "This week" stays at 38 px, while the verdict heading under it (`text-2xl`, in rem) grows to 48 px.
+
+**At 125% and 150%:** the same declarations stay fixed. At 125% on 1280 px, for example, Plan's week grid titles stay at 14 px.
+
+**Layout faults with the preference today** (browser zoom has none):
+- **320 px:**
+  - Profile scrolls 9 px sideways and has 8 spills (finding 7);
+  - the session title spills (finding 13);
+  - Review scrolls 2 px sideways. The chart's planned-time marker is `w-0.5` (0.125rem, so 4 px here), but it is placed at `calc(… - 2px)`, so it ends 2 px past the track. It predates the redesign: Phase 6, `a787c43`, unchanged on `8d6c372`.
+- **390 px:**
+  - Profile has 2 spills (finding 7);
+  - the tab bar breaks labels inside words ("Revie/w", "What/mat-/ters"). The labels already use rem, so the px text sizes don't cause this.
+- **1280 px:** the layout is mixed. `lg` (64rem) is 2048 px, so the phone tab bar shows, but the Notes column (`min-[1180px]`) shows as well.
+
+**At the normal setting:** 0 faults on all screens at 320, 390 and 1280 px.
+
+#### Classification
+**A genuine accessibility limitation, open.**
+- **Who it affects:** people who enlarge the browser's default text size instead of zooming. 11–73% of each screen's text keeps its normal size, including most meta lines, titles, headings and phone buttons.
+- **It is broad:** it is not a small subset of declarations.
+- **WCAG 1.4.4 (Resize Text) is met** through browser zoom (technique G142), and the zoom results above pass.
+- **Not tested:** phone system text settings.
+
+#### A rem conversion, simulated in the test browser (no file changed)
+- **What was simulated:** the 16 font-size rules were rewritten to rem in the page's style sheet, with the same values at 16 px.
+- **At the normal setting:** 0 of 12,484 measurements of font size and box changed. This covered Today, Plan, Review, What matters and Profile at 1280, 1440, 768, 390 and 320 px.
+- **With the preference at 200%:** no text stays fixed on any screen.
+- **New faults the conversion causes** (the six layout fixes for 5.10):
+
+| # | Where | Fault | Cause |
+|---|---|---|---|
+| 1 | Update your plan? | 75 px sideways at 320 px; 5 px and a spill at 390 px | The reason chips don't wrap. `Chip` already has a `wrap` option |
+| 2 | What matters | 69 px sideways at 320 px | The goal header row (title and Remove) doesn't wrap |
+| 3 | Log dialog | 13 px sideways at 320 px | `ChoiceGroup`'s segment row doesn't wrap ("Didn't happen") |
+| 4 | Today | 13 px sideways at 320 px | The "Check in ›" button doesn't wrap or shrink |
+| 5 | Plan, 1920 px at 200% | "Ways to make room" spills by 17–33 px | VerdictSheet's two columns switch at `@min-[720px]`, in px |
+| 6 | Plan's week grid, 1920 px at 150% | "Statistics" and "Chemistry" break inside the word | `useWeekFit` measures titles at a fixed 13 or 14 px |
+
+Profile (finding 7) also gets one more spill at 1920 px (+37 px).
+
+**Other results of the simulation:**
+- **Text-holding widths stay in px.** These are the 86 px time column, `pl-[98px]`, the 96 px and 240 px row columns, and the Notes column's `clamp(240px, 24vw, 360px)`. Converting them without the breakpoints made things worse:
+  - the Today title spilled by 104 px at 1280 px;
+  - Review spilled by 50–96 px;
+  - Plan and Why here? scrolled 5 px sideways at 320 px.
+- **Buttons and navigation don't change:** button heights already use rem and grow with the text. The tab bar labels and the `lg` switch already use rem.
+- **Tokens:** 5.1 defines no text-size tokens. In Tailwind 4, a `--text-*` entry in `@theme` creates a `text-*` class. If the entry has no `--line-height` of its own, the class sets only the font size, as today's `text-[15px]` does. This was checked in Tailwind's source.
+
+#### Planned 5.10 scope (approach approved by the owner on 2026-12-14; not started)
+**Conditions:**
+- 5.10 starts after 5.9 is reviewed and committed, and after the Design session has given its position.
+- The Design session approves before the documented type scale (`docs/design/DESIGN_SYSTEM.md` §3) or the design handoff's `body: 16px` changes.
+- The appearance at the normal browser setting stays the same.
+
+**The work:**
+1. **Rem type tokens:**
+   - about 12 `--text-*` tokens in `@theme`, named after the design system's roles, with today's values at 16 px. For example: `meta` 0.8125rem, `ui` 0.9375rem, `item` 1.0625rem, `day` 1.1875rem, `step` 1.5625rem, `h1` 2.375rem;
+   - all 65 classes replaced;
+   - `body { font-size: 1rem }`.
+2. **The six layout fixes in the table above:**
+   - the replan reason chips wrap;
+   - the What matters goal header row wraps;
+   - `ChoiceGroup`'s segments wrap;
+   - the "Check in" row wraps;
+   - VerdictSheet's `@min-[720px]` becomes `@min-[45rem]`, and ReplanDialog's `@min-[560px]` becomes `@min-[35rem]`, the same pattern;
+   - `useWeekFit` scales its measuring sizes by the root size ÷ 16.
+3. **Permanent regression tests:**
+   - a script that fails if a px font size comes back;
+   - an end-to-end test that sets the browser's default font size and checks that a page title doubles and that no page scrolls sideways.
+4. **Not in 5.10 unless the owner decides otherwise:**
+   - the px viewport breakpoints and the JS media queries, which cause the mixed layout at 1280 px;
+   - the text-holding px widths;
+   - the tab bar's word breaks;
+   - findings 7 and 13;
+   - the Review chart marker's `- 2px` offset (one line: `0.125rem`).
+5. **Scope:** about 19 frontend files (the 17 above, `index.css` and `MattersPage`), a test script, an end-to-end spec and the docs. No backend, API, database or engine change.
+
+#### Verification plan for 5.10
+1. **The normal setting is unchanged:** the 12,484-measurement comparison over every screen and dialog, from 320 to 1920 px, shows 0 differences.
+2. **No fixed text:** with the preference at 32 px, every visible text element is exactly twice its normal size.
+3. **Preference sweep:**
+   - settings of 16, 20, 24 and 32 px, at 320, 360, 390, 768, 1280, 1440 and 1920 px;
+   - checks for sideways scroll, spills, cut text, words broken inside (week grid, tab bar), and the page ending above the tab bar;
+   - the six faults above at 0.
+4. **Browser zoom at 200%** (windows of 640, 768 and 1280 px): still 0 faults.
+5. **The permanent tests of 5.10** pass, and fail when a px size is put back.
+6. **The full existing suite, then the production container:** typecheck, unit tests, build, end-to-end tests, `a11y-audit`, `reflow-320`, the smokes, the step audits and reduced motion.
+7. **Optional:** a manual check with Chrome's or Edge's Font size set to Very large.
+
+None of the measurement runs uses reduced motion (see Method).
+
+#### Remaining limitations
+- **Finding 15 is open in 5.9:** with the browser's default font size enlarged, most of the redesign's text keeps its normal size. Browser zoom works.
+- **The earlier "text at 200%" results** describe only the CSS root change (see the method note at the top of 5.9).

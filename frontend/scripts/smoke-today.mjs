@@ -2,6 +2,7 @@
 // log) -> low-energy check-in -> replan preview (lighter day) -> accept -> next morning -> "too big" miss ->
 // shorter blocks -> keep / accept -> "enough for today". Usage: node scripts/smoke-today.mjs <screenshotDir>
 import { chromium } from '@playwright/test';
+import { startOnStudyDay } from './demo-day.mjs';
 
 const out = process.argv[2] ?? '.';
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
@@ -30,14 +31,9 @@ check('empty Today offers a plan and the demo week', await seen(page.getByRole('
 await page.getByRole('button', { name: 'Try it with a demo week' }).click();
 check('demo bar says the data is made up', await seen(page.getByRole('region', { name: 'Demo controls' }).getByText('made-up data')));
 
-// If it's late in the real day, start the demo on the next morning so today has steps.
-const status = await api('GET', '/api/demo', token);
-if (Number(status.now.slice(11, 13)) >= 15) {
-  await page.getByRole('button', { name: 'Next morning' }).click();
-  await page.waitForTimeout(800);
-  await api('POST', '/api/adapt/preview', token).then((p) => p.proposalId && api('POST', `/api/adapt/${p.proposalId}/apply`, token));
-  await page.reload();
-}
+// Start on a study day with steps, and one whose next morning (pressed below) is a study day too: late in the day the
+// demo moves to the next morning, and past the rest day (scripts/demo-day.mjs).
+if ((await startOnStudyDay(page.request, base, token, { days: 2, lateHour: 15 })).mornings > 0) await page.reload();
 check('check-in card shown', await seen(page.getByRole('heading', { name: "How's today looking?" })));
 const steps = page.getByRole('list').filter({ has: page.getByRole('button', { name: /^Log / }) });
 check('today lists steps with a Log button', await seen(steps.getByRole('button', { name: /^Log / })));

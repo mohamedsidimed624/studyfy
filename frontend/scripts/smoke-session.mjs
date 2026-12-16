@@ -2,6 +2,8 @@
 // focus timer, pause (time stops) -> focus ends -> break prompt -> back to Today shows "Resume" -> break ends ->
 // "Log this block" with the minutes pre-filled -> logged on Today. Usage: node scripts/smoke-session.mjs <screenshotDir>
 import { chromium } from '@playwright/test';
+import { startOnStudyDay } from './demo-day.mjs';
+import { chooseFocus } from './session-choices.mjs';
 
 const out = process.argv[2] ?? '.';
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
@@ -23,13 +25,12 @@ const api = async (method, path, token, body) => {
 };
 
 try {
-  // A demo account at a simulated morning, so today has steps
+  // A demo account at a simulated morning, so today has steps: the next morning, or the first study day after it
+  // when that is the rest day (scripts/demo-day.mjs)
   const { token } = await api('POST', '/api/auth/register', null, { email: `session-${Date.now()}@example.test`, password: 'correct-horse-1', displayName: 'Sam' });
   await api('PATCH', '/api/profile', token, { timezone: tz, consentData: true, onboardingCompleted: true });
   await api('POST', '/api/demo/seed', token);
-  await api('POST', '/api/demo/clock', token, { advance: 'NEXT_MORNING' });
-  const preview = await api('POST', '/api/adapt/preview', token);
-  if (preview.proposalId) await api('POST', `/api/adapt/${preview.proposalId}/apply`, token);
+  await startOnStudyDay(page.request, base, token, { min: 1 });
   await context.addInitScript((t) => localStorage.setItem('studyfy.token', t), token);
   await page.clock.install();
 
@@ -41,7 +42,8 @@ try {
   check('session page names the block', await seen(page.getByRole('heading', { level: 1, name: title })));
   check('focus length offers the planned length', await seen(page.getByRole('group', { name: 'Focus for' }).getByText(/as planned/)));
   check('break length is the student\'s choice, no "right" length claimed', await seen(page.getByText("There's no single right length")));
-  await page.getByRole('group', { name: 'Focus for' }).getByText('25 min', { exact: true }).click();
+  // The 25 min choice by role and name: it reads "25 min (as planned)" when the step is planned at 25 min
+  await chooseFocus(page, 25);
   await page.getByRole('group', { name: 'Then a break of' }).getByText('5 min', { exact: true }).click();
   await page.screenshot({ path: `${out}/session-setup.png`, fullPage: true });
   await page.getByRole('button', { name: 'Start', exact: true }).click();

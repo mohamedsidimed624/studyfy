@@ -65,3 +65,29 @@ Word scan over `SessionPage.tsx`, `session.ts` and the Today and log-dialog chan
 - It replaces a false "Finished or removed" / "You finished a task." Running over an estimate is framed as ordinary (the planning fallacy is common), with no "over budget", "late" or "behind".
 
 **Result: pass.** The screens were reviewed in `design/screenshots/phase6/` (including `profile-noticed-desktop.png` and `profile-noticed-mobile.png`) (review desktop, table view, mobile, accept → preview), `design/screenshots/phase5/` (Today, log dialog, replan previews) and in earlier phases. Rerun this audit after any copy change and before recording the video (8.4).
+
+### Margin redesign (design steps 5.1–5.8, scan 2026-12-14)
+The redesign restyles the screens and keeps their wording. These are the only new strings (handoff §6.2, plus the approved goal labels, C2):
+- **Today.**
+  - "{time} left today" over the room line, with the line "{done} done · {planned} planned · limit {limit}".
+  - The eyebrow "Now" on the current step.
+  - On phones, the folded check-in row "How's today looking?" with "Check in ›".
+  - "For: {goal}" under a step whose task has a goal.
+  - Screen readers: the room line is the meter "Today's time", read as "{done} done of {planned} planned; limit {limit}".
+- **Plan.**
+  - Each day's room line reads "{planned} planned · limit {limit}", or "No study time" when a day has neither.
+  - "For: {goal}" under a block, and "For your goal: {goal}" in the "Why here?" dialog.
+  - From 1180 px the Notes column repeats the "Why here?" title as its eyebrow.
+  - "Not one of your study days." lost its full stop, as a band label.
+- **Update your plan?**
+  - "Still true after this change", listing "No day goes over {max}", "Nothing after {time}" and "{day} stays free" / "{days} stay free". These come from the plan's own limits.
+  - Screen readers hear each moved or resized block as "was {old}, now {new}" in place of the struck-through pair.
+- **Shell.** The desktop side column is labelled "Notes" for screen readers.
+- **No new words on:** the Log dialog or Review. The design boards' example sentences that are not in §6.2 were not used ("An empty day is not a missed day.", "Nothing applied yet", "Why plans slipped this week"…).
+
+**Word scan.** The list above (plus optimal, pomodoro, productive, best) over `frontend/src` at `e3439b2`, compared with `8d6c372` (before the redesign):
+- New hits: two code comments and the variable `wasLogged`, which compares against the `MISSED` enum. None is shown to the user.
+- No hit was removed except that variable's old name.
+- The keyboard and accessibility runs of 5.9 check the replan dialog for "missed", "failed", "behind", "lazy" and "should have": none.
+
+**Result: pass.** Screens reviewed: `design/screenshots/margin/` (Today, Log, Update your plan?, Plan and Review at 390, 768, 1280 and 1440 px, 320 px, and the rest day).

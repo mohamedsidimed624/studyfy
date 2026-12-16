@@ -60,10 +60,14 @@ Development defaults match `docker-compose.yml`, so no `.env` is needed locally.
 | What | Command | Result at last run |
 |---|---|---|
 | Backend: planning engine (property tests for caps, rest, no-cram, determinism, calibration), insight rules, API integration tests on a real database | `cd backend && ./mvnw test` (needs `docker compose up -d db`; uses the separate `studyfy_test` database) | 1040 / 1040 |
-| Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 17 / 17 |
-| End-to-end: register → onboard → plan → a block that didn't happen → preview → accept | `cd frontend && npm run e2e` (both servers running) | 1 / 1 |
-| Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge,session}.mjs <dir>` | 132 checks pass |
-| Accessibility (axe-core, WCAG 2.2 A/AA) and responsive audit at 1280 / 768 / 360 px, plus 320 px reflow | `node frontend/scripts/a11y-audit.mjs <dir>`, `node frontend/scripts/reflow-320.mjs` | 0 violations on 105 screen scans |
+| Frontend: types, build, unit tests | `cd frontend && npm run build && npm test` | OK, 58 / 58 |
+| End-to-end: register → onboard → plan → a block that didn't happen → preview → accept; and the study session's 25 min focus choice, found by role and name whether it reads "25 min" or "25 min (as planned)" | `cd frontend && npm run e2e` (both servers running) | 2 / 2 |
+| Browser smoke tests with screenshots | `node frontend/scripts/smoke-{phase3,plan,today,review,profile,judge,session,restday}.mjs <dir>` | 170 checks pass (see the note below) |
+| Accessibility (axe-core, WCAG 2.2 A/AA) and responsive audit at 1280 / 768 / 360 px, plus 320 px reflow | `node frontend/scripts/a11y-audit.mjs <dir>`, `node frontend/scripts/reflow-320.mjs` | 0 violations on 108 screen scans (125 checks); 320 px: 13 / 13 |
+
+**Dates in the browser scripts.** A new demo starts at the real date and time. On the demo week's rest day (a Sunday) Today has nothing to check in on, log or start, and late in a day nothing is left to log. So the scripts that test those controls first move the demo clock with "Next morning" until they're on a study day: the Today, judge and session scripts, the 320 px check and the accessibility audit's demo week. Each prints the day it used ([frontend/scripts/demo-day.mjs](frontend/scripts/demo-day.mjs)). `smoke-restday.mjs` checks Today on the rest day itself.
+
+**Known limitation:** the profile script fails when the demo is created on a Sunday. The made-up past week then starts on its rest day, so "What Studyfy has noticed" holds back the weekly figure. The app behaves as designed. The details are in [docs/handoffs/IMPLEMENTATION_LOG.md](docs/handoffs/IMPLEMENTATION_LOG.md).
 
 The backend suite also runs a **synthetic** three-week simulation: 200 made-up students under an assumed behaviour model. It checks that the rules hold on every one of 4,200 plans (0 violations). It is not evidence about real students: [docs/SIMULATION.md](docs/SIMULATION.md).
 

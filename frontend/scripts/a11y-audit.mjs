@@ -11,6 +11,7 @@
 // keeps memory low on a busy machine. Without one, all three run.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
+import { startOnStudyDay } from './demo-day.mjs';
 import { chromium } from '@playwright/test';
 
 const out = process.argv[2] ?? '.';
@@ -160,7 +161,10 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
   // 4. The demo week: every screen and dialog
   await section(`${vp.name} · demo week`, async () => {
     const page = await newContext(vp);
-    await account(page, { demo: true });
+    const token = await account(page, { demo: true });
+    // Today and the next morning pressed below must be study days: the rest day has no check-in, log or session to
+    // scan (scripts/demo-day.mjs; the rest day itself is checked by scripts/smoke-restday.mjs).
+    await startOnStudyDay(page.request, base, token, { days: 2 });
     await page.goto(`${base}/`);
     await page.getByRole('heading', { name: "How's today looking?" }).waitFor({ timeout: 8000 }).catch(() => {});
     await scan(page, vp, 'today with check-in');

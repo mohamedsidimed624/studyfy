@@ -2,6 +2,7 @@
 // -> Today -> next morning -> a block that didn't happen ("too big") -> replan preview -> accept -> Plan "Why here?"
 // -> Review -> Profile. Needs demo mode on (DEMO_ENABLED). Usage: node scripts/smoke-judge.mjs <screenshotDir>
 import { chromium } from '@playwright/test';
+import { dayLabel, morningsToStudyDay, readDemoDay } from './demo-day.mjs';
 
 const out = process.argv[2] ?? '.';
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
@@ -41,14 +42,28 @@ try {
   await page.screenshot({ path: `${out}/judge-today.png`, fullPage: true });
 
   // 3. Next morning: the plan catches up with the new day. Late in the real day Today is empty, and it offers
-  //    the jump itself; otherwise the demo bar's "Next morning" does the same.
+  //    the jump itself; otherwise the demo bar's "Next morning" does the same. When that morning is the demo's rest
+  //    day (a Saturday start), the demo bar's "Next morning" goes on to the next study day before the checks that
+  //    need steps (scripts/demo-day.mjs; the API is only read here).
+  const token = await page.evaluate(() => localStorage.getItem('studyfy.token'));
+  const start = await readDemoDay(page.request, base, token);
+  const extra = morningsToStudyDay(start.now, start, { min: 1 }) - 1;
+  const demoBar = page.getByRole('region', { name: 'Demo controls' });
+  const moved = async (click) => {
+    const before = await demoBar.innerText();
+    await click();
+    await page.waitForFunction((b) => document.querySelector('[aria-label="Demo controls"]')?.innerText !== b, before);
+  };
   if (await page.getByText('Nothing planned for the rest of today.').isVisible()) {
     const tomorrow = page.getByRole('button', { name: 'Go to tomorrow morning' });
     check('empty demo Today offers tomorrow morning', await seen(tomorrow));
-    await tomorrow.click();
+    await moved(() => tomorrow.click());
   } else {
-    await page.getByRole('button', { name: 'Next morning' }).click();
+    await moved(() => demoBar.getByRole('button', { name: 'Next morning' }).click());
   }
+  for (let i = 0; i < extra; i++) await moved(() => demoBar.getByRole('button', { name: 'Next morning' }).click());
+  const now = (await readDemoDay(page.request, base, token)).now;
+  console.log(`      demo day: ${dayLabel(now)} (the next study morning; started ${dayLabel(start.now)}, ${1 + extra} "Next morning" move${extra ? 's' : ''}; rest days: ${start.restDays.join(', ')})`);
   const update = page.getByRole('button', { name: 'See the update' });
   if (await seen(update)) {
     await update.click();
