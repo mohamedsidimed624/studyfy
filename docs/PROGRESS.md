@@ -57,6 +57,9 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | Git identity (real email vs noreply) before the repo goes public | 8.6 | Privacy |
 | Project licence (for example MIT), or none, before the repo goes public | 8.6 | There is no LICENSE file yet; third-party credits are in the README |
 | Pilot kit review: [pilot/CONSENT.md](pilot/CONSENT.md) and [pilot/SCRIPT.md](pilot/SCRIPT.md) | Before 7.7 | The consent wording is yours to approve (plan task 7.6: "consent reviewed by you") |
+| Re-read the consent page after the 2026-12-11 update (planning questions; categories only; about 30 min) | Before 7.7 | The pilot is approved (PD-6); the new wording is in [pilot/CONSENT.md](pilot/CONSENT.md) |
+| PRE-2 hands-on test of Shovel and Todait ([product/COMPETITOR_HANDS_ON.md](product/COMPETITOR_HANDS_ON.md)) | Dec 15 | Decides how strongly the innovation can be compared with other apps (PD-7) |
+| PD-4 tagline and PD-5 narration ([product/PRODUCT_DECISION.md](product/PRODUCT_DECISION.md) §7) | Dec 15 | Needed before recording; beat 8 also waits for C1 |
 
 ## Task 0.1 — rules review (2026-12-10)
 | Check | Result |
@@ -100,6 +103,9 @@ Hard deadline 2026-12-18 07:45 UTC; internal target 2026-12-18 01:45 UTC. Milest
 | 2026-12-10 | Calibration and the weekly review compare logged time with a task's **first estimate**, the one it had before any time was logged (V8 `first_estimate_min`; edits before starting still count as the forecast). A task re-estimated after starting is planned at the new estimate as given | Agent (7.1 defect found by the 7.8 simulation: a raised estimate erased the underestimate) |
 | 2026-12-10 | 7.8 built as a test-only synthetic simulation, labelled synthetic in every place it is mentioned. Its descriptive results are framed as "under the assumed model", never as outcomes for students. The design option it suggests (a margin before due dates) is recorded, not built | Agent (P2; nothing else agent-side was open) |
 | 2026-12-10 | Audit and reflow scripts no longer depend on the time of day: they reach the log dialog and "Why here?" from the next simulated morning when the real evening has no blocks | Agent (test reliability; found when a late run skipped a screen) |
+| 2026-12-11 | **Repositioning (PD-1):** the pitch leads with reason-aware replanning ("asks why a plan slipped and fixes the right thing, inside limits it never breaks and only with your OK"); feasibility and protected rest become the guarantees. No uniqueness claims ("only", "first", "no other app"); no academic or mental-health outcome claims. See docs/product/PRODUCT_DECISION.md | Owner |
+| 2026-12-11 | **C1 "Why plans slipped this week" approved (PD-2)** and **C2 goal on Today and Plan approved (PD-3)**; acceptance criteria in PRODUCT_SPEC §10; tasks 9.1–9.5; target Dec 14, with cut-offs (C1 counts only, C2 dropped). C2 is a frontend join (no backend change); C1 adds one additive review field, read as outside the redesign's "no backend changes" rule (owner to correct if not). Built in Margin style, slotted into the design build order. Not built yet | Owner |
+| 2026-12-11 | **Pilot prompts A–D approved (PD-6)**: categories only, consent wording updated, about 30 min. **Hands-on test of Shovel and Todait approved (PD-7)**: protocol in docs/product/COMPETITOR_HANDS_ON.md; comparative wording depends on the result. Open: PD-4 tagline, PD-5 narration, PD-8 abstracts, PD-9 RESEARCH additions | Owner |
 
 ## Technical debt
 - `GET /api/plan` recomputes the input fingerprint on every read (cheap now; revisit if task lists get large).

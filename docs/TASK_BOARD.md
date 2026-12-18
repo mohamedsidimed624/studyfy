@@ -5,7 +5,7 @@
 > (2 only if one task is Blocked). **In Review** = tests green and the change inspected. **Done** = acceptance met, committed, PROGRESS.md updated.
 > Estimates are planning references in hours (likely case, +/-40%); they are not execution limits.
 
-Generated: 2026-12-10T23:34:30.226Z
+Generated: 2026-12-11T21:08:47.855Z
 
 | Metric | Value |
 |---|---|
@@ -14,23 +14,28 @@ Generated: 2026-12-10T23:34:30.226Z
 | Actual hours logged | 36.7 |
 | Work in progress | 4 (**over WIP limit**) |
 
-## Backlog (1)
+## Backlog (4)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
 | 8.5 | Record, edit, caption, upload video (user records voice/screen) (user+claude) | P0 | 2.2 |  | 8.4 | |
+| 9.2 | Demo week shows >= 2 reasons in C1 (F2): one seeded reason value | P1 | 0.5 |  | 9.1 | ENGINEERING_HANDOFF_NEXT_PHASE 4. Existing smoke expectations must stay unchanged. |
+| 9.3 | C1 frontend: Why plans slipped this week on ReviewPage | P1 | 2 |  | 9.1 | PRODUCT_SPEC 10.1; handoff 3.4-3.6. Margin style, after design step 5.8 (DESIGN_IMPLEMENTATION_HANDOFF); if 5.8 is not in by Dec 14 midday, build on the current styling. Fallback: counts only. |
+| 9.5 | C1/C2 docs, screenshots, storyboard; report what demo beat 8 shows | P1 | 1 |  | 9.3, 9.4 | Handoff 7-8; done with design step 5.9 (one screenshot pass). DEMO_SCRIPT narration waits for PD-5 (owner). |
 
-## Ready (7)
+## Ready (9)
 
 | ID | Task | Pri | Est h | Actual h | Depends on | Notes |
 |---|---|---|---|---|---|---|
 | PRE-1 | Register on Ryze + Devpost; store Submission ID privately (outside repo) (user) | P0 | 0.3 |  | - | Needs the user's account. Not blocking until Phase 8. |
-| PRE-2 | Hands-on check of Shovel / My Study Life / Motion trial; correct RESEARCH.md competitor table (user) | P1 | 1.5 |  | - | Optional; competitor table is public-description-only until done. |
+| PRE-2 | Hands-on check of Shovel and Todait (approved 2026-12-11, PD-7); record in COMPETITOR_MATRIX (user) | P1 | 1.5 |  | - | Protocol, record sheet and wording rules: docs/product/COMPETITOR_HANDS_ON.md. Until done, no named competitor in a negative claim (PRODUCT_DECISION 3.3). |
 | PRE-3 | Open abstracts for any warning-tagged evidence row before citing it (user) | P1 | 1.5 |  | - | |
 | PRE-5 | Convert deadlines to local time; blackout days; confirm track opt-in at registration (user) | P0 | 0.3 |  | - | |
 | 2.5 | Deploy-skeleton spike: multi-stage Dockerfile + hosted URL | P0 | 1.5 | 1.2 | 2.4 | Dockerfile + SPA routing verified in container (18/18 journey, dev secret rejected); hosted URL still needs a hosting account |
-| 7.7 | Pilot: 3-5 classmates, think-aloud, notes (user recruits participants) (user+claude) | P0 | 3 |  | 7.6, 7.3 | Needs the user's classmates and their consent. |
+| 7.7 | Pilot: 3-5 classmates, think-aloud, notes (user recruits participants) (user+claude) | P0 | 3 |  | 7.6, 7.3 | Needs the user's classmates and their consent. Prompts A-D approved 2026-12-11 (PD-6) and added to docs/pilot (SCRIPT, NOTES_TEMPLATE); CONSENT updated: categories only, about 30 min. |
 | 8.1 | Final deploy + smoke test | P0 | 1.2 |  | 5.8 | |
+| 9.1 | C1 backend: insight/Slipped + slipped field on GET /api/review/week | P1 | 2.5 |  | - | Approved 2026-12-11 (PD-2). PRODUCT_SPEC 10.1; ENGINEERING_HANDOFF_NEXT_PHASE 3.1-3.3. The only API change of this phase (additive). No migration. Invariant I21. Do first: no UI conflict with the Margin redesign. |
+| 9.4 | C2: For: goal line on Today steps, Plan day rows and Why here? (frontend join of tasks + goals) | P1 | 1.5 |  | - | Approved 2026-12-11 (PD-3); answers design Q1. PRODUCT_SPEC 10.2; handoff 5. No backend change. After design 5.4 and 5.7. Accessible names unchanged. First to cut if late. Invariant I22. |
 
 ## In Progress (4)
 

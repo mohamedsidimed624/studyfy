@@ -5,17 +5,19 @@ _Read this with the participant before the session. Keep the signed copy (paper 
 ## What this is
 Studyfy is a student study planner built for the Ryze Hacks 2026 hackathon. It plans a week from your limits (hours, rest days, a daily maximum) and changes the plan, with your approval, when a day doesn't go as planned.
 
-We'd like you to try it for about 25 minutes and say out loud what you're thinking while you use it. We're testing **the app**, not you. There are no right or wrong answers, and confusion is useful to us.
+We'd like you to try it for about 30 minutes and say out loud what you're thinking while you use it. We're testing **the app**, not you. There are no right or wrong answers, and confusion is useful to us.
 
 ## What you'll do
 - Create an account with a **made-up** email (for example `p3@example.test`) and a made-up name.
 - Add one or two pretend tasks. You don't need to use your real courses or deadlines.
 - Look at the plan, use a demo week, and answer a few short questions at the end.
+- Answer a few short questions about how you usually plan your study, for example what tends to get in the way of a planned study session. Answer in **general terms only**; you can skip any of them.
 
 ## What we record
 - Written notes about what you do and say, and how long some steps take.
 - Short quotes. They are written down, never recorded as audio or video unless you tick the box below.
 - You are identified only as a participant ID (P1, P2, …). Your name never appears in our notes, the repository or the submission.
+- For the questions about how you plan, we write down only a **general category** (for example "ran out of time" or "personal"), never details about your health, your courses or your private life.
 
 We do **not** collect your real email, grades, courses or health information. Studyfy doesn't measure stress or wellbeing, and this session doesn't either.
 

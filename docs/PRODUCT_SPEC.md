@@ -2,20 +2,26 @@
 
 Status: living document. Priorities: **P0** must ship · **P1** only after P0 is working and tested · **P2** optional, default off.
 
+**Positioning (approved 2026-12-11, [PRODUCT_DECISION](product/PRODUCT_DECISION.md)):**
+> Studyfy is a study planner that asks why a plan slipped and fixes the right thing, inside limits it never breaks and only with your OK.
+
+- Reason-aware replanning (§4, "Reason → adaptation") is the headline. The wellbeing rules (§3) are the guarantees around it.
+- Two approved additions make the headline visible: C1 and C2 (§10).
+
 ## 1. Modules
 | # | Module | Responsibility | Pri | Phase |
 |---|---|---|---|---|
 | — | Auth | Register / login, JWT | P0 | 2 |
 | 1 | Student Assessment | Short, progressive, skippable questionnaire (context, goals, motivation, time, preferences, obstacles, rest preferences) + consent | P0 | 3 |
 | 2 | Student Profile | Evolving profile separating **self-reported**, **observed**, **system-estimated** facts | P0 | 3, 6 |
-| 3 | Goal Management | "What matters this term": term/month/week goals with importance, linked to tasks | P0 | 3 |
+| 3 | Goal Management | "What matters this term": term/month/week goals with importance, linked to tasks. **C2 (approved 2026-12-11, not built):** the goal is shown on Today steps and Plan blocks (§10.2) | P0 (C2: P1) | 3 (C2: 9) |
 | 4 | Task Management | Tasks with deadline, importance, estimate, type, status, first step, optional if-then cue, split into steps | P0 | 3 |
 | 5 | Planning Engine | Deterministic schedule from capacity, priority, deadlines, constraints, calibrated estimates | P0 | 4 |
 | 6 | Feasibility Analysis | Detect overcommitment **before** scheduling; explain; offer alternatives | P0 | 4 |
 | 7 | Daily Check-in | Available time, self-reported energy and focus | P0 | 5 |
 | 8 | Execution Tracking | Planned vs actual, completion, optional miss reason; **Today screen** | P0 | 5 |
 | 9 | Adaptive Engine | Recalculate on change/miss; old-vs-new diff; the student decides | P0 | 5 |
-| 10 | Weekly Review | Planned vs actual, estimate accuracy, rest honoured, one suggestion | P1 | 6 |
+| 10 | Weekly Review | Planned vs actual, estimate accuracy, rest honoured, one suggestion. **C1 (approved 2026-12-11, not built):** "Why plans slipped this week", the reasons and what Studyfy changed (§10.1) | P1 | 6 (C1: 9) |
 | — | Basic analytics | Two charts | P1 | 6 |
 | — | Study session + break prompt | Timer with user-set break prompt; feeds the session log | P1 — shipped (6.6) | 6 |
 | — | Optional AI recommendations | Gated; deterministic fallback; no PII | P2 | — |
@@ -100,8 +106,58 @@ Hours/commitments/days off/max hours → capacity caps · session length/time of
 ## 7. Profile layers
 Each field is tagged `SELF_REPORTED | OBSERVED | SYSTEM_ESTIMATED`. Observed layer (computed): completion by time of day, estimate ratio per task type, actual session length, rest honoured, miss-reason mix. Stated-vs-observed insights are **proposed, never auto-applied**.
 
+The miss-reason mix was not shown anywhere as of 2026-12-11. C1 (§10.1) shows it in the weekly review, as counts of the student's own reasons.
+
 ## 8. Non-goals
 Mood/stress/wellbeing scoring · burnout or mental-health prediction · breathing/meditation content · chat companion · social features, leaderboards, streaks · calendar/LMS integrations · any claim of clinical benefit · learning-style personalisation.
 
 ## 9. Privacy
 Pseudonymous accounts; minimal data; consent screen at signup; visible "what we store" list; export and delete (P0); demo uses clearly labelled fake data; no third-party analytics; no personal data in logs; any optional LLM feature (P2) is off by default and never receives PII.
+
+## 10. Approved additions (2026-12-11): acceptance criteria
+Approved by the owner on 2026-12-11 ([PRODUCT_DECISION](product/PRODUCT_DECISION.md) PD-2, PD-3). **Not built yet.** The build instructions are in [ENGINEERING_HANDOFF_NEXT_PHASE](handoffs/ENGINEERING_HANDOFF_NEXT_PHASE.md).
+
+- **Target:** green by Dec 14, end of day.
+- **If late:** C1 falls back to counts only (marked *Fallback* below); C2 is dropped.
+- **Recording a criterion as met:** write the test or smoke check that proves it next to it.
+- **Visual style:** the approved Margin redesign ([DESIGN_IMPLEMENTATION_HANDOFF](handoffs/DESIGN_IMPLEMENTATION_HANDOFF.md)). These criteria are about behaviour and wording, and hold in either style.
+
+### 10.1 C1: "Why plans slipped this week" (Weekly Review)
+| # | Criterion | Fallback |
+|---|---|---|
+| C1-1 | The review page shows a section headed **"Why plans slipped this week"** whenever the review has data, after "This week in numbers" and before the suggestion. With no data, the existing "Nothing to review yet" state is unchanged and this section is absent | Yes |
+| C1-2 | It covers **the same 7 complete days** as the rest of the review. Never today, never older days | Yes |
+| C1-3 | **What slipped:** one row per reason with at least one *partly done* or *didn't happen* log in the window. Each row uses the log dialog's own label ("It felt too big", "Hard to get started", "Low energy", "Something came up", "Ran out of time") and the count in words ("3 blocks", "1 block"). *Done* logs never count | Yes |
+| C1-4 | Partly done or didn't-happen logs without a reason are counted in one neutral row, **"No reason given"** | Yes |
+| C1-5 | **Not-logged** blocks are shown apart from the reasons, in the existing neutral wording ("counted as unknown"). They are never treated as a reason or as slipped | Yes |
+| C1-6 | **Consistency:** reason counts + "No reason given" = partly done + didn't happen in the page's own counts, and the not-logged count equals the page's. Tested on random inputs | Yes |
+| C1-7 | **What Studyfy changed:** each update the student decided in the window is shown as a fix in words ("Shorter blocks, up to 25 min", "A 10-minute first step", "A lighter day", "Work placed again later"), with "you used this update" or "you kept your plan". An update counts once per fix, however many blocks it changed. With no decided updates: one neutral line | No (dropped in fallback) |
+| C1-8 | When "Ran out of time" or "Something came up" appears and estimate data exists, one line points to the existing "How long your tasks took" section. No new calculation | No |
+| C1-9 | If nothing slipped: one neutral sentence ("No block was logged as didn't happen or partly done in these 7 days."), with no celebration and no score | Yes |
+| C1-10 | **Copy:** no percentages, rates, scores, rankings, "missed", "failed", "behind", "streak", outcome claims or inferred feelings. It passes the COPY_AUDIT word scan; the strings are recorded in COPY_AUDIT | Yes |
+| C1-11 | **Accessibility:** a section with a heading; counts are text, not colour or shape alone; axe shows 0 violations at 1280, 768 and 360 px; reflow at 320 px passes | Yes |
+| C1-12 | **Read-only:** opening the review never changes the plan, profile, logs or decisions | Yes |
+| C1-13 | **Demo:** the labelled demo week shows at least 2 different reasons in the section, and every number the existing review smoke checks is unchanged | Yes |
+| C1-14 | **API:** `GET /api/review/week` gains one field, `slipped` (`null` without data). No existing field changes. Another student's data never appears | Yes |
+
+### 10.2 C2: the goal behind each step (Today and Plan)
+| # | Criterion |
+|---|---|
+| C2-1 | Each **Today** work step whose task is linked to a goal shows **"For: ‹goal title›"** under the task title. A split step shows its parent task's goal |
+| C2-2 | In **Plan**, each work block in the **day view** shows the same line, and the **"Why here?"** dialog shows "For your goal: ‹goal title›" above the reasons. The narrow week grid doesn't show it |
+| C2-3 | No line for tasks without a goal, tasks whose goal is archived, or breaks |
+| C2-4 | The title shown is the goal's **current** title, in the student's own words. No importance number is shown, because DD-08 is not decided |
+| C2-5 | **Existing accessible names are unchanged:** `Log ‹title›`, `Start a session: ‹title›`, `Why now?`, `Split into steps`, the week-grid button `‹title›. Why here?`, and the dialog name `Why here?`. The e2e journey and every smoke pass without locator changes |
+| C2-6 | Long goal titles wrap to at most 2 lines, then clamp. The full text stays available to screen readers. Reflow at 320 px passes, and axe shows 0 violations at 1280, 768 and 360 px |
+| C2-7 | **No API change:** the goal comes from the task and goal data the app already loads (a frontend join). Another student's goal can never appear, because both lists are the student's own. If either list fails to load, no goal line is shown and the page works as before |
+
+### 10.3 Non-regression (applies to both)
+| # | Criterion |
+|---|---|
+| NR-1 | Every existing feature works as before: onboarding, What matters, plan and feasibility, "Why here?", check-in, Today, log, replan preview with accept/keep, review suggestion, noticed, study session, demo and judge path, export, delete |
+| NR-2 | All existing tests are kept and green: backend (last full run 1040), frontend unit (17), e2e journey (1/1), browser smokes, axe (0 violations), reflow at 320 px, contrast. New tests are added, not substituted |
+| NR-3 | No engine behaviour change; no edit to migrations V1–V8; no new migration without the owner's OK |
+| NR-4 | The only API change is C1's additive `slipped` field on `GET /api/review/week` |
+| NR-5 | The wellbeing rules in §3 and the non-goals in §8 are unchanged |
+| NR-6 | The demo seed changes by one value only: a reason on one seeded *partly done* log. Demo data stays labelled as made up |
+| NR-7 | Docs are updated in the same commits: API_SPEC, TEST_PLAN (I21, I22), COPY_AUDIT, PROGRESS, the board |
