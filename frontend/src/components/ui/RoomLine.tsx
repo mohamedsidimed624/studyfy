@@ -1,9 +1,6 @@
 import { duration } from '../../lib/format';
 import { cn } from './cn';
 
-/** A planned-but-not-done stretch: a light ink hatch on the sheet. */
-const HATCH = 'repeating-linear-gradient(90deg, #c9ceda 0 2px, var(--color-sheet) 2px 5px)';
-
 export interface RoomLineParts {
   /** Width of the done stretch, in % of the bar. */
   donePct: number;
@@ -72,7 +69,8 @@ export function RoomBar({ donePct, restPct, hasLimit, size = 'full' }: { donePct
       )}
     >
       <span className="h-full bg-ink" style={{ width: `${donePct}%` }} />
-      <span className="h-full" style={{ width: `${restPct}%`, backgroundImage: HATCH }} />
+      {/* Planned, not done yet: a solid tint (hatching is kept for protected rest only). */}
+      <span className="h-full bg-planned" style={{ width: `${restPct}%` }} />
     </span>
   );
 }
@@ -97,7 +95,7 @@ interface Props {
 
 /**
  * The room line (Margin's Vessel line): a bar whose full width is the daily limit. Done is ink, the rest of the
- * planned time a light hatch, the room left is the sheet, and a 2 px ink tick marks the limit. It is a `meter`
+ * planned time a light solid tint, the room left is the sheet, and a 2 px ink tick marks the limit. It is a `meter`
  * whose value is the time done (or, with `measure="planned"`, the time planned), with the whole picture in words.
  */
 export function RoomLine({ done, planned, limit, label, size = 'full', showText = true, measure = 'done', className }: Props) {
@@ -115,7 +113,7 @@ export function RoomLine({ done, planned, limit, label, size = 'full', showText 
       >
         <RoomBar donePct={parts.donePct} restPct={parts.restPct} hasLimit={parts.hasLimit} size={size} />
       </div>
-      {showText && <p className={cn('text-graphite tabular-nums', size === 'full' ? 'text-[13px] sm:text-sm' : 'text-xs')}>{text}</p>}
+      {showText && <p className={cn('text-graphite tabular-nums', size === 'full' ? 'text-meta sm:text-sm' : 'text-xs')}>{text}</p>}
     </div>
   );
 }

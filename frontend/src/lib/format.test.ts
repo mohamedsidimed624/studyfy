@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duration, hhmm, parseDate, shortDay, todayIso, titleCase } from './format';
+import { duration, hhmm, parseDate, ratioWords, shortDay, todayIso, titleCase } from './format';
 
 describe('duration', () => {
   it('formats minutes, hours and mixed values', () => {
@@ -30,5 +30,28 @@ describe('dates', () => {
   });
   it('title-cases enum names', () => {
     expect(titleCase('READING')).toBe('Reading');
+  });
+});
+
+describe('ratioWords', () => {
+  it('says a ratio as a share longer or shorter, to the nearest 5%', () => {
+    expect(ratioWords(1.38, 'you estimated')).toBe('about 40% longer than you estimated');
+    expect(ratioWords(1.15, 'your estimate')).toBe('about 15% longer than your estimate');
+    expect(ratioWords(0.9, 'your estimate')).toBe('about 10% shorter than your estimate');
+    expect(ratioWords(1.08, 'you estimated')).toBe('about 10% longer than you estimated');
+  });
+  it('is "close to" the estimate within 2.5%', () => {
+    expect(ratioWords(1.02, 'your estimate')).toBe('close to your estimate');
+    expect(ratioWords(1, 'you estimated')).toBe('close to what you estimated');
+    expect(ratioWords(0.98, 'you estimated')).toBe('close to what you estimated');
+  });
+  it('counts times from about twice as long', () => {
+    expect(ratioWords(2.04, 'you estimated')).toBe('about twice as long as you estimated');
+    expect(ratioWords(2.6, 'your estimate')).toBe('about 2.5 times as long as your estimate');
+    expect(ratioWords(1.9, 'your estimate')).toBe('about 90% longer than your estimate');
+  });
+  it('says nothing for a ratio that cannot be one', () => {
+    expect(ratioWords(0, 'your estimate')).toBe('');
+    expect(ratioWords(Number.NaN, 'your estimate')).toBe('');
   });
 });

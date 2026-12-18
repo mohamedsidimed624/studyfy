@@ -55,7 +55,8 @@ await dayRows.nth(1).hover();
 check('hover shows the day breakdown', await seen(page.getByText('1 done · 1 partly done', { exact: true })));
 check('morning meter: 7 of 7 logged blocks done', (await page.getByRole('meter', { name: 'Morning: 7 of 7 logged blocks done' }).count()) === 1);
 check('evening breakdown keeps not-logged separate', await seen(page.getByText("2 partly done · 1 didn't happen · 1 not logged")));
-check('estimates: reading planned at 1.15×', await seen(page.getByText(/Studyfy now plans\s+reading at/)) && await seen(page.getByText('1.15×')));
+// The ratio in words since the UI/UX pass (2026-12-17): 1.15× is "about 15% longer than your estimate".
+check('estimates: reading planned about 15% longer', await seen(page.getByText(/Studyfy now plans\s+reading about 15% longer than your estimate\./)) && await seen(page.getByText('about 15% longer than your estimate', { exact: true })));
 await page.screenshot({ path: `${out}/review-desktop.png`, fullPage: true });
 
 await page.getByRole('group', { name: 'Show planned and logged time as' }).getByRole('button', { name: 'Table' }).click();

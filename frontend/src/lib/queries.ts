@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
+import { browserStore, clearCheckInSkip } from './checkinSkip';
 import type {
   CheckIn, CheckInInput, DemoAdvance, DemoStatus, Goal, LogInput, Noticed, Plan, PlanEnvelope, Profile, ProfileUpdate, ReplanPreview, ReviewAnswer,
   SessionResult, Task, TodayView, WeekReview,
@@ -146,7 +147,11 @@ export function useSeedDemo() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api<DemoStatus>('/api/demo/seed', { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries(),
+    // A demo that starts over starts without a check-in skipped (its week, and its first day, are new).
+    onSuccess: () => {
+      clearCheckInSkip(browserStore());
+      return qc.invalidateQueries();
+    },
   });
 }
 

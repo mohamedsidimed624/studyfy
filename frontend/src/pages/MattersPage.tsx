@@ -22,9 +22,9 @@ export function MattersPage() {
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <p className="text-xs uppercase tracking-widest text-muted">Goals and tasks</p>
+        <p className="text-xs uppercase tracking-widest text-graphite">Goals and tasks</p>
         <h1 className="text-3xl">What matters</h1>
-        <p className="mt-1 max-w-2xl text-muted">Goals give your tasks priority. Tasks are what Studyfy plans — it checks they fit your week before scheduling them.</p>
+        <p className="mt-1 max-w-2xl text-graphite">Goals give your tasks priority. Tasks are what Studyfy plans — it checks they fit your week before scheduling them.</p>
       </header>
 
       <GoalsSection goals={goals.data} loading={goals.isPending} />
@@ -32,7 +32,7 @@ export function MattersPage() {
       <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="tasks-h" className="text-2xl">Tasks</h2>
-          <label className="ml-auto flex items-center gap-2 text-sm text-muted">
+          <label className="ml-auto flex items-center gap-2 text-sm text-graphite">
             <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show completed
           </label>
           <Button onClick={() => setEditing('new')}>Add task</Button>
@@ -94,16 +94,17 @@ function TaskRow({ task, steps, goal, onEdit }: { task: Task; steps: Task[]; goa
             <input type="checkbox" aria-label={`Mark “${task.title}” as done`} className="mt-1 size-5 accent-[var(--color-sage)]" checked={done} onChange={() => setStatus(task, done ? 'TODO' : 'DONE')} />
           )}
           <div className="min-w-0 flex-1">
-            <p className={done ? 'font-semibold text-muted line-through' : 'font-semibold'}>{task.title}</p>
+            <p className={done ? 'break-words font-semibold text-graphite line-through' : 'break-words font-semibold'}>{task.title}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              <Chip>{TASK_TYPE_LABEL[task.type]}</Chip>
+              {/* wrap: with large text a chip wider than the card wraps between its words (5.10). */}
+              <Chip wrap>{TASK_TYPE_LABEL[task.type]}</Chip>
               <Chip>{duration(task.estimateMin)}</Chip>
-              {task.dueDate && <Chip tone="amber">Due {shortDay(task.dueDate)}</Chip>}
+              {task.dueDate && <Chip tone="amber" wrap>Due {shortDay(task.dueDate)}</Chip>}
               <Chip>Matters {task.importance}/5</Chip>
-              {goal && <Chip tone="accent" wrap>{goal.title}</Chip>}
+              {goal && <Chip tone="pencil" wrap>{goal.title}</Chip>}
               {task.status === 'SPLIT' && <Chip tone="sage">{steps.length} steps</Chip>}
             </div>
-            {task.firstStep && <p className="mt-2 text-sm text-muted">First step: {task.firstStep}</p>}
+            {task.firstStep && <p className="mt-2 text-sm text-graphite">First step: {task.firstStep}</p>}
           </div>
           <div className="flex gap-1 max-sm:w-full max-sm:justify-end">
             {task.status === 'TODO' && <Button size="sm" variant="ghost" onClick={() => setSplitOpen(true)}>Split</Button>}
@@ -112,12 +113,12 @@ function TaskRow({ task, steps, goal, onEdit }: { task: Task; steps: Task[]; goa
           </div>
         </div>
         {steps.length > 0 && (
-          <ol className="ml-8 flex flex-col gap-1 border-l-2 border-line pl-3">
+          <ol className="ml-8 flex flex-col gap-1 border-l-2 border-rule pl-3">
             {steps.map((s) => (
               <li key={s.id} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" aria-label={`Mark step “${s.title}” as done`} className="size-4 accent-[var(--color-sage)]" checked={s.status === 'DONE'} onChange={() => setStatus(s, s.status === 'DONE' ? 'TODO' : 'DONE')} />
-                <span className={s.status === 'DONE' ? 'text-muted line-through' : ''}>{s.title}</span>
-                <span className="text-muted">· {duration(s.estimateMin)}</span>
+                <span className={s.status === 'DONE' ? 'text-graphite line-through' : ''}>{s.title}</span>
+                <span className="text-graphite">· {duration(s.estimateMin)}</span>
               </li>
             ))}
           </ol>
@@ -166,13 +167,14 @@ function GoalsSection({ goals, loading }: { goals?: Goal[]; loading: boolean }) 
           return (
             <Card key={h} className="flex flex-col gap-2">
               <h3 className="text-lg">{HORIZON_LABEL[h]}</h3>
-              {list.length === 0 && <p className="text-sm text-muted">Nothing yet.</p>}
+              {list.length === 0 && <p className="text-sm text-graphite">Nothing yet.</p>}
               <ul className="flex flex-col gap-2">
                 {list.map((g) => (
-                  <li key={g.id} className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{g.title}</p>
-                      <p className="text-xs text-muted">Matters {g.importance}/5{g.reason ? ` · ${g.reason}` : ''}</p>
+                  // Wraps (Remove under the title) when large text leaves no room beside it; long words break.
+                  <li key={g.id} className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                    <div className="min-w-0 flex-1 basis-40">
+                      <p className="break-words font-medium">{g.title}</p>
+                      <p className="text-xs text-graphite">Matters {g.importance}/5{g.reason ? ` · ${g.reason}` : ''}</p>
                     </div>
                     <Button size="sm" variant="ghost" onClick={() => remove(g)} aria-label={`Remove goal “${g.title}”`}>Remove</Button>
                   </li>

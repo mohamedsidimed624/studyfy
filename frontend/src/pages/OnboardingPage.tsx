@@ -136,11 +136,11 @@ export function OnboardingPage() {
     <main id="main" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-8">
       <div className="flex items-center justify-between">
         <Logo />
-        <p className="text-sm text-muted" aria-live="polite">
+        <p className="text-sm text-graphite" aria-live="polite">
           Step {step + 1} of {STEPS.length}
         </p>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
+      <div className="h-1.5 overflow-hidden rounded-full bg-rule" aria-hidden="true">
         <div className="h-full bg-sage transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
       </div>
       <h1 className="text-3xl">{STEPS[step]}</h1>
@@ -149,7 +149,7 @@ export function OnboardingPage() {
         {step === 0 && (
           <>
             <p>Studyfy builds a week you can actually do. A few quick questions (about 3 minutes) help it respect your limits. Skip anything you like.</p>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-graphite">
               <li>We store what you enter: your limits, goals, tasks, check-ins and what you log.</li>
               <li>Energy and focus check-ins only size your day. Studyfy does not diagnose or score anything.</li>
               <li>You can export or delete everything from your profile at any time.</li>
@@ -160,14 +160,14 @@ export function OnboardingPage() {
               <span>I understand what Studyfy stores and agree to it being used to plan my week.</span>
             </label>
             {demo.data?.enabled && (
-              <div className="flex flex-col gap-2 border-t border-line pt-4 text-sm">
+              <div className="flex flex-col gap-2 border-t border-rule pt-4 text-sm">
                 <p>
                   <strong>Just looking around?</strong> Skip the questions and explore a made-up student's week instead. Simulated time lets you see the plan adapt.
                 </p>
                 <Button variant="secondary" size="sm" className="self-start" disabled={!consent} loading={seedDemo.isPending} onClick={exploreDemo}>
                   Explore a demo week
                 </Button>
-                {!consent && <span className="text-xs text-muted">Tick the box above first.</span>}
+                {!consent && <span className="text-xs text-graphite">Tick the box above first.</span>}
               </div>
             )}
           </>
@@ -207,9 +207,9 @@ export function OnboardingPage() {
         )}
         {step === 5 && (
           <>
-            <p className="text-sm text-muted">Add up to three things with a deadline. You can add more later.</p>
+            <p className="text-sm text-graphite">Add up to three things with a deadline. You can add more later.</p>
             {tasks.map((t, i) => (
-              <div key={i} className="grid gap-3 rounded-md border border-line p-3 sm:grid-cols-2">
+              <div key={i} className="grid gap-3 rounded-md border border-rule p-3 sm:grid-cols-2">
                 <TextField label={`Task ${i + 1}`} placeholder="e.g. Statistics problem set 5" value={t.title} onChange={(e) => setTasks(tasks.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} maxLength={200} />
                 <SelectField label="Type" value={t.type} onChange={(e) => setTasks(tasks.map((x, j) => (j === i ? { ...x, type: e.target.value as TaskType } : x)))}>
                   {(Object.keys(TASK_TYPE_LABEL) as TaskType[]).map((k) => <option key={k} value={k}>{TASK_TYPE_LABEL[k]}</option>)}
@@ -249,15 +249,15 @@ function Summary({ onContinue }: { onContinue: () => void }) {
       <Card className="p-5">
         {!p ? null : (
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted">Weekly study time</dt><dd className="font-semibold">{p.weeklyHours != null ? `${p.weeklyHours} h` : 'Default (10 h)'}</dd></div>
-            <div><dt className="text-muted">Most on any day</dt><dd className="font-semibold">{p.maxMinutesPerDay ? duration(p.maxMinutesPerDay) : 'Default (4 h)'}</dd></div>
-            <div><dt className="text-muted">Rest days (never scheduled)</dt><dd className="font-semibold">{p.restDays.length ? p.restDays.map((d) => DAY_SHORT[d]).join(', ') : 'None set'}</dd></div>
-            <div><dt className="text-muted">Protected evenings</dt><dd className="font-semibold">{p.noStudyAfter ? `Nothing after ${p.noStudyAfter.slice(0, 5)}` : 'Not set'}</dd></div>
-            <div><dt className="text-muted">Best focus</dt><dd className="font-semibold">{p.preferredTime ? PREFERRED_TIME_LABEL[p.preferredTime] : 'Not set'}</dd></div>
-            <div><dt className="text-muted">What gets in the way</dt><dd className="font-semibold">{p.obstacles.length ? p.obstacles.map((o) => OBSTACLE_LABEL[o]).join(', ') : 'Not set'}</dd></div>
+            <div><dt className="text-graphite">Weekly study time</dt><dd className="font-semibold">{p.weeklyHours != null ? `${p.weeklyHours} h` : 'Default (10 h)'}</dd></div>
+            <div><dt className="text-graphite">Most on any day</dt><dd className="font-semibold">{p.maxMinutesPerDay ? duration(p.maxMinutesPerDay) : 'Default (4 h)'}</dd></div>
+            <div><dt className="text-graphite">Rest days (never scheduled)</dt><dd className="font-semibold">{p.restDays.length ? p.restDays.map((d) => DAY_SHORT[d]).join(', ') : 'None set'}</dd></div>
+            <div><dt className="text-graphite">Protected evenings</dt><dd className="font-semibold">{p.noStudyAfter ? `Nothing after ${p.noStudyAfter.slice(0, 5)}` : 'Not set'}</dd></div>
+            <div><dt className="text-graphite">Best focus</dt><dd className="font-semibold">{p.preferredTime ? PREFERRED_TIME_LABEL[p.preferredTime] : 'Not set'}</dd></div>
+            <div><dt className="text-graphite">What gets in the way</dt><dd className="font-semibold">{p.obstacles.length ? p.obstacles.map((o) => OBSTACLE_LABEL[o]).join(', ') : 'Not set'}</dd></div>
           </dl>
         )}
-        <p className="mt-4 text-sm text-muted">These are your own answers. You can change them any time on your profile.</p>
+        <p className="mt-4 text-sm text-graphite">These are your own answers. You can change them any time on your profile.</p>
       </Card>
       <Button className="self-start" onClick={onContinue}>See my week</Button>
     </main>

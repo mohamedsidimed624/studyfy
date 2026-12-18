@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Banner, Button, Card, ChoiceGroup, Skeleton } from '../components/ui';
+import { Banner, Button, Card, ChoiceGroup, Eyebrow, Skeleton } from '../components/ui';
 import { LogDialog } from '../features/LogDialog';
 import { duration, hhmm } from '../lib/format';
 import { useToday } from '../lib/queries';
@@ -101,8 +101,8 @@ export function SessionPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div>
-        <p className="text-sm uppercase tracking-wide text-muted">Study session · {hhmm(item.start)}–{hhmm(item.end)}</p>
-        <h1 className="text-3xl">{item.title}</h1>
+        <Eyebrow>Study session · {hhmm(item.start)}–{hhmm(item.end)}</Eyebrow>
+        <h1 className="break-words text-3xl">{item.title}</h1>
       </div>
       <p role="status" className="sr-only">{session ? PHASE_ANNOUNCEMENT[session.phase](session) : ''}</p>
 
@@ -128,10 +128,10 @@ export function SessionPage() {
 
       {!logged && session && (phase === 'focus' || phase === 'paused') && (
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
-          <p className="text-sm font-semibold text-muted">{phase === 'paused' ? 'Paused' : 'Focus'}</p>
+          <p className="text-sm font-semibold text-graphite">{phase === 'paused' ? 'Paused' : 'Focus'}</p>
           <p role="timer" aria-label="Focus time left" className="font-serif text-6xl tabular-nums">{clock(focusRemainingMs(session, now))}</p>
           <TimeBar doneMs={focusElapsedMs(session, now)} totalMs={session.focusMin * 60_000} />
-          <p className="text-sm text-muted">{duration(Math.floor(focusElapsedMs(session, now) / 60_000))} of {duration(session.focusMin)} · then a {duration(session.breakMin)} break</p>
+          <p className="text-sm text-graphite">{duration(Math.floor(focusElapsedMs(session, now) / 60_000))} of {duration(session.focusMin)} · then a {duration(session.breakMin)} break</p>
           <div className="flex flex-wrap justify-center gap-2">
             {phase === 'focus'
               ? <Button variant="secondary" onClick={() => act(pause)}>Pause</Button>
@@ -144,7 +144,7 @@ export function SessionPage() {
       {!logged && session && phase === 'break' && (
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
           <h2 className="text-2xl">Time for a {duration(session.breakMin)} break</h2>
-          <p className="text-sm text-muted">Step away from the screen if you can. You did {duration(focusMinutes(session, now))} of focus.</p>
+          <p className="text-sm text-graphite">Step away from the screen if you can. You did {duration(focusMinutes(session, now))} of focus.</p>
           <p role="timer" aria-label="Break time left" className="font-serif text-5xl tabular-nums">{clock(breakRemainingMs(session, now))}</p>
           <div className="flex flex-wrap justify-center gap-2">
             <Button onClick={() => setLogOpen(true)}>Log this block</Button>
@@ -156,7 +156,7 @@ export function SessionPage() {
       {!logged && session && phase === 'finished' && (
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
           <h2 className="text-2xl">Break's over</h2>
-          <p className="text-sm text-muted">You did {duration(focusMinutes(session, now))} of focus on this block. Log how it went when you're ready.</p>
+          <p className="text-sm text-graphite">You did {duration(focusMinutes(session, now))} of focus on this block. Log how it went when you're ready.</p>
           <Button onClick={() => setLogOpen(true)}>Log this block</Button>
         </Card>
       )}
@@ -172,7 +172,7 @@ export function SessionPage() {
 function TimeBar({ doneMs, totalMs }: { doneMs: number; totalMs: number }) {
   const pct = totalMs > 0 ? Math.min(100, (doneMs / totalMs) * 100) : 0;
   return (
-    <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-line" aria-hidden="true">
+    <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-rule" aria-hidden="true">
       <div className="h-full rounded-full bg-sage" style={{ width: `${pct}%` }} />
     </div>
   );

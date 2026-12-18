@@ -2,7 +2,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { cn } from './cn';
 
 const control =
-  'w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-ink placeholder:text-muted/80 ' +
+  'w-full rounded-md border border-rule-strong bg-sheet px-3 py-2 text-ink placeholder:text-graphite/80 ' +
   'aria-[invalid=true]:border-danger';
 
 interface FieldShellProps {
@@ -19,11 +19,11 @@ function FieldShell({ id, label, hint, error, optional, children }: FieldShellPr
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
-        {optional && <span className="ml-1 font-normal text-muted">(optional)</span>}
+        {optional && <span className="ml-1 font-normal text-graphite">(optional)</span>}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-sm text-graphite">
           {hint}
         </p>
       )}

@@ -39,8 +39,11 @@ await context.addInitScript((t) => localStorage.setItem('studyfy.token', t), tok
 // First visit: the first plan is made automatically
 await page.goto(`${base}/plan`);
 check('first plan generated automatically with a verdict', await seen(page.getByText('This week fits')));
-const columns = page.locator('section[aria-label]').filter({ has: page.getByRole('meter') });
-check(`week shows study days with load meters (${await columns.count()})`, (await columns.count()) >= 5);
+// Since the UI/UX pass (2026-12-17) every study day states its load in words and only a day near its limit keeps the
+// meter (the meters are checked against their limits below, once the week is full).
+const columns = page.locator('section[aria-label]').filter({ hasText: /\d+ (h|min)( \d+ min)? planned/ });
+check(`week shows study days with their planned load (${await columns.count()})`, (await columns.count()) >= 5);
+check('the usual daily limit stated once', (await page.getByText(/^Daily limit \d/).count()) === 1);
 check('rest day shown as protected', await seen(page.getByText('Rest day — protected')));
 check('protected evening shown', await seen(page.getByText('Free after 21:00')));
 check('profile-shaped panel present', await seen(page.getByRole('heading', { name: 'How your profile shaped this plan' })));

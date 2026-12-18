@@ -10,7 +10,6 @@ import {
   EmptyState,
   HardToStartGlyph,
   Highlight,
-  LoadMeter,
   LogoMark,
   LowEnergyGlyph,
   MarginNote,
@@ -50,7 +49,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Caption({ children }: { children: ReactNode }) {
-  return <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{children}</p>;
+  return <p className="text-xs font-semibold uppercase tracking-[0.06em] text-graphite">{children}</p>;
 }
 
 const NAV_ICONS: [string, ComponentType<IconProps>][] = [
@@ -78,7 +77,7 @@ export function KitPage() {
   return (
     <main id="main" className="mx-auto flex max-w-4xl flex-col gap-12 px-5 py-10 sm:px-6">
       <header className="flex flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Margin · shared components</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-graphite">Margin · shared components</p>
         <h1 className="flex items-center gap-3 text-4xl sm:text-5xl"><LogoMark size={40} />Component kit</h1>
       </header>
 
@@ -163,11 +162,6 @@ export function KitPage() {
           <RoomLine size="compact" label="Wed" done={0} planned={120} limit={120} />
           <RoomLine size="compact" label="Thu" done={0} planned={0} limit={120} />
         </div>
-        <Caption>LoadMeter (kept for one release; same words and values as before)</Caption>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <LoadMeter planned={130} capacity={140} label="Today" />
-          <LoadMeter planned={90} capacity={180} label="Tue load" compact />
-        </div>
       </Section>
 
       <Section title="Rest band">
@@ -194,9 +188,9 @@ export function KitPage() {
           <Chip>Reading</Chip>
           <Chip tone="sage">Done</Chip>
           <Chip tone="amber">Demo data</Chip>
-          <Chip tone="accent">Moved</Chip>
+          <Chip tone="pencil">Moved</Chip>
         </div>
-        <div className="max-w-56"><Chip tone="accent" wrap>For: Pass Statistics 201 with a B+ this term</Chip></div>
+        <div className="max-w-56"><Chip tone="pencil" wrap>For: Pass Statistics 201 with a B+ this term</Chip></div>
       </Section>
 
       <Section title="Messages">
@@ -214,7 +208,7 @@ export function KitPage() {
       <Section title="Sheet, empty and loading">
         <Card className="flex flex-col gap-2">
           <p className="font-semibold">A raised sheet</p>
-          <p className="text-sm text-muted">Kept for one current thing: the current step, the check-in, the verdict, a suggestion.</p>
+          <p className="text-sm text-graphite">Kept for one current thing: the current step, the check-in, the verdict, a suggestion.</p>
         </Card>
         <EmptyState title="Nothing planned today." action={<Button>Add your first task</Button>} note="An empty day is not a missed day.">
           Add a task and Studyfy will fit it around your limits and rest.
@@ -225,13 +219,13 @@ export function KitPage() {
       <Section title="Tabs">
         <TabsRoot defaultValue="week">
           <TabsList label="Plan view" tabs={[{ value: 'week', label: 'Week' }, { value: 'day', label: 'Day' }]} />
-          <TabsContent value="week" className="mt-3 text-sm text-muted">Week view content</TabsContent>
-          <TabsContent value="day" className="mt-3 text-sm text-muted">Day view content</TabsContent>
+          <TabsContent value="week" className="mt-3 text-sm text-graphite">Week view content</TabsContent>
+          <TabsContent value="day" className="mt-3 text-sm text-graphite">Day view content</TabsContent>
         </TabsRoot>
       </Section>
 
       <Section title="Dialogs">
-        <p className="text-sm text-muted">Below 640 px each one opens as a full-height sheet with its footer pinned.</p>
+        <p className="text-sm text-graphite">Below 640 px each one opens as a full-height sheet with its footer pinned.</p>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={() => setOpen(true)}>Open dialog</Button>
           <Button variant="secondary" onClick={() => setWideOpen(true)}>Open a wide dialog</Button>
@@ -270,19 +264,19 @@ export function ShellPreviewPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Margin · app shell</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-graphite">Margin · app shell</p>
         <h1 className="text-4xl sm:text-5xl">Shell preview</h1>
       </header>
-      <p className="max-w-prose text-[15px] text-muted">The notes below sit in the column on the right from 1180 px, and inline here below that.</p>
+      <p className="max-w-prose text-ui text-graphite">The notes below sit in the column on the right from 1180 px, and inline here below that.</p>
       <MarginColumn>
         <MarginNote clamp={false}>Studyfy explains itself here: why a step is where it is, what changed.</MarginNote>
         <Card>
           <p className="font-semibold">A note sheet</p>
-          <p className="text-[15px] text-muted">The check-in or a suggestion would sit here.</p>
+          <p className="text-ui text-graphite">The check-in or a suggestion would sit here.</p>
         </Card>
       </MarginColumn>
       <Section title="A long page">
-        <p className="text-[15px] text-muted">Long enough to scroll: the tab bar stays at the bottom of the screen and never covers the last row.</p>
+        <p className="text-ui text-graphite">Long enough to scroll: the tab bar stays at the bottom of the screen and never covers the last row.</p>
         <ol className="flex flex-col">
           {Array.from({ length: 24 }, (_, i) => (
             <li key={i} className="border-b border-rule py-3">

@@ -48,7 +48,7 @@ export function SplitDialog({ task, open, onOpenChange }: { task: Task; open: bo
           <TextField key={i} label={`Step ${i + 1}`} optional={i >= 2} value={s} maxLength={200} onChange={(e) => setSteps(steps.map((x, j) => (j === i ? e.target.value : x)))} />
         ))}
         {steps.length < 6 && <Button variant="ghost" size="sm" className="self-start" onClick={() => setSteps([...steps, ''])}>Add a step</Button>}
-        {filled.length >= 2 && <p className="text-sm text-muted">About {duration(each)} each.</p>}
+        {filled.length >= 2 && <p className="text-sm text-graphite">About {duration(each)} each.</p>}
       </div>
     </Dialog>
   );

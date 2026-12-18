@@ -2,18 +2,8 @@ import { createContext, useContext, useLayoutEffect, useState, useSyncExternalSt
 import { createPortal } from 'react-dom';
 
 /** From this width the shell shows the notes column (DESIGN_SYSTEM §4). */
-export const NOTES_COLUMN_QUERY = '(min-width: 1180px)';
-
-/**
- * The narrowest the notes column may become when a page needs the room (Plan's week grid, so no word in it breaks).
- * Below DESIGN_SYSTEM's usual 240 px, so it is only ever used when needed.
- */
-export const NOTES_MIN_WIDTH = 184;
-
-/** The notes column's usual width: the same `clamp(240px, 24vw, 360px)` as AppShell's `aside`. */
-export function notesUsualWidth(): number {
-  return Math.min(360, Math.max(240, 0.24 * window.innerWidth));
-}
+// In rem: 1180 px at the usual text size; with larger text the notes stay inline until the window is as much wider.
+export const NOTES_COLUMN_QUERY = '(min-width: 73.75rem)';
 
 /** The shell's `aside` "Notes", once it is mounted. */
 export const NotesSlotContext = createContext<HTMLElement | null>(null);
@@ -57,17 +47,10 @@ export function useNotesRow(): { width: number; gap: number } | null {
 /**
  * A page's notes (why this is here, the check-in, a suggestion): in the shell's notes column from 1180 px,
  * and inline, where this element stands, below that. Use at most one per page, so the column keeps the page's order.
- * `width` (px) narrows the column while this is shown, for a page that needs the room; leave it out for the usual width.
+ * (Plan uses none since the UI/UX pass of 2026-12-17: its week grid takes the whole row.)
  */
-export function MarginColumn({ children, width }: { children: ReactNode; width?: number | null }) {
+export function MarginColumn({ children }: { children: ReactNode }) {
   const slot = useContext(NotesSlotContext);
   const wide = useMediaQuery(NOTES_COLUMN_QUERY);
-  useLayoutEffect(() => {
-    if (!slot || !wide || width == null) return;
-    slot.style.width = `${width}px`;
-    return () => {
-      slot.style.width = '';
-    };
-  }, [slot, wide, width]);
   return wide && slot ? createPortal(children, slot) : <>{children}</>;
 }

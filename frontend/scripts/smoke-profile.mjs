@@ -51,7 +51,8 @@ check('weekly: said 14 h', await seen(noticed.getByText('14 h a week')));
 check('weekly: 6 h 30 min over 7 days', await seen(noticed.getByText(/About\s*6 h 30 min\s*a week logged, averaged over the 7 days since your first plan/)));
 const est = noticed.getByRole('listitem').filter({ hasText: 'Reading' });
 check('estimates: reading with observed and system-estimated tags', await seen(est.getByText('System-estimated')) && await seen(est.getByText('Observed')));
-check('estimates: reading planned at 1.15×', await seen(est.getByText('1.15×')));
+// The ratio in words since the UI/UX pass (2026-12-17): 1.15× is "about 15% longer than your estimate".
+check('estimates: reading planned about 15% longer', await seen(est.getByText('about 15% longer than your estimate', { exact: true })));
 await page.screenshot({ path: `${out}/profile-noticed-desktop.png`, fullPage: true });
 
 // 2. Editing a setting updates the comparison in place (profile update invalidates it)

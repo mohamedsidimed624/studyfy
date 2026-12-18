@@ -27,37 +27,52 @@
 }
 
 /* Studyfy design tokens: direction "Margin" (approved 2026-12-11). Contrast: docs/design/DESIGN_SYSTEM.md §2.3,
-   checked by scripts/contrast.mjs. Calm Paper names are kept as aliases so existing classes keep working. */
+   checked by scripts/contrast.mjs. One name per colour: the Calm Paper aliases (surface, muted, line, accent, *-soft)
+   were retired in the UI/UX pass of 2026-12-17. */
 @theme {
   --color-paper: #f8f6f1;
   --color-sheet: #fffefa;
-  --color-surface: #fffefa; /* alias of sheet */
   --color-ink: #1a2230;
   --color-graphite: #545c68;
-  --color-muted: #545c68; /* alias of graphite */
   --color-rule: #e2ddd2;
-  --color-line: #e2ddd2; /* alias of rule */
   --color-rule-strong: #8a8374;
-  --color-line-strong: #8a8374; /* alias of rule-strong */
   --color-pencil: #2148b0; /* Studyfy's voice: notes, links, focus */
   --color-pencil-wash: #e9eefa;
-  --color-accent: #2148b0; /* alias of pencil */
-  --color-accent-soft: #e9eefa; /* alias of pencil-wash */
   --color-highlight: #f5e7a1; /* the current step only */
   --color-sage: #3a6a52;
   --color-sage-wash: #e3eee6;
-  --color-sage-soft: #e3eee6; /* alias of sage-wash */
   --color-amber: #85550f;
   --color-amber-wash: #f7ebd3;
-  --color-amber-soft: #f7ebd3; /* alias of amber-wash */
   --color-danger: #a3332a;
   --color-danger-soft: #f8e4e1;
+  /* Planned time not done yet, in a room line: a solid tint (it replaced a thin vertical hatch, so hatching now only
+     ever means protected rest). The words beside the bar carry the values. */
+  --color-planned: #d5dae4;
+  /* Skeleton lines while something loads (DESIGN_SYSTEM §2.3 skeleton ground). */
+  --color-skeleton: #ece8df;
   /* Charts: unchanged from Calm Paper (validated with the dataviz palette checker: chroma, lightness band,
      ≥ 3:1 on surface). The brand sage reads as grey in a chart, so logged time uses a stronger step of the same green. */
   --color-chart-logged: #2a7a4f;
   --color-chart-track: #d6e8dd;
   --color-chart-planned: #ddd6ca;
   --color-chart-marker: #8a8272;
+
+  /* Text sizes in rem (step 5.10): the same sizes as before at the browser's normal 16 px, and they follow the
+     reader's own default font size. No line height of their own, so each class sets only the font size.
+     Named by role (DESIGN_SYSTEM §3). A unit test (src/pxText.test.ts) refuses px text sizes. */
+  --text-meta: 0.8125rem; /* 13 px: times, lengths, captions under a value */
+  --text-caption: 0.875rem; /* 14 px: week-grid titles when there is room */
+  --text-ui: 0.9375rem; /* 15 px: controls, dialog text, list rows */
+  --text-item: 1.0625rem; /* 17 px: a step's title */
+  --text-day: 1.1875rem; /* 19 px: a day row's heading */
+  --text-card: 1.3125rem; /* 21 px: the suggestion's title on phones */
+  --text-section: 1.375rem; /* 22 px: section titles, review numbers */
+  --text-step: 1.5625rem; /* 25 px: the current step's title on phones */
+  --text-lead: 1.625rem; /* 26 px: the verdict's title on desktop */
+  --text-figure: 1.75rem; /* 28 px */
+  --text-now: 1.875rem; /* 30 px: the current step's title on desktop */
+  --text-title: 2.375rem; /* 38 px: page titles on phones */
+  --text-hero: 3rem; /* 48 px: the one big number of a screen (Today's room left) */
 
   --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
@@ -78,7 +93,7 @@
   }
   body {
     min-height: 100vh;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.5;
   }
   h1,

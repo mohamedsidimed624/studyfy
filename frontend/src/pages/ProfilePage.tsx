@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Card, Chip, Dialog, Skeleton, TextField, useToast } from '../components/ui';
+import { Banner, Button, Card, Chip, Dialog, Eyebrow, Skeleton, TextField, useToast } from '../components/ui';
 import { NoticedSection } from '../features/NoticedSection';
 import { ProfileEditor } from '../features/ProfileEditor';
 import { api } from '../lib/api';
@@ -12,7 +12,8 @@ import type { DayOfWeek } from '../lib/types';
 
 const ENERGY_LABEL: Record<number, string> = { 1: 'Low', 2: 'Okay', 3: 'Good' };
 const days = (d: DayOfWeek[]) => (d.length ? d.map((x) => DAY_SHORT[x]).join(', ') : 'None');
-const notSet = <span className="text-muted">Not set</span>;
+const listOrNone = (d: DayOfWeek[]) => (d.length ? days(d) : 'None — any day can be planned');
+const notSet = <span className="text-graphite">Not set</span>;
 
 export function ProfilePage() {
   const profile = useProfile();
@@ -21,11 +22,12 @@ export function ProfilePage() {
   const p = profile.data;
 
   return (
-    <div className="flex flex-col gap-8">
+    // As wide as the main column of the pages with a notes column (Today, Review), not the whole row.
+    <div className="flex w-full max-w-3xl flex-col gap-8">
       <header>
-        <p className="text-xs uppercase tracking-widest text-muted">Your profile</p>
-        <h1 className="text-3xl">{user?.displayName ? `${user.displayName}'s profile` : 'Profile'}</h1>
-        <p className="mt-1 max-w-2xl text-muted">
+        <Eyebrow>Your profile</Eyebrow>
+        <h1 className="break-words text-3xl">{user?.displayName ? `${user.displayName}'s profile` : 'Profile'}</h1>
+        <p className="mt-1 max-w-2xl text-graphite">
           Each fact is labelled by where it came from: what you told Studyfy, and what it has noticed from your logged sessions. Nothing here is a
           judgement or a diagnosis — it only shapes how your plan is built.
         </p>
@@ -38,26 +40,26 @@ export function ProfilePage() {
         <section aria-labelledby="self-h" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <h2 id="self-h" className="text-2xl">What you told Studyfy</h2>
-            <Chip tone="accent">Self-reported</Chip>
+            <Chip tone="pencil">Self-reported</Chip>
             <Button className="ml-auto" variant="secondary" onClick={() => setEditing(true)}>Edit</Button>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             <Card>
               <h3 className="mb-2 text-lg">Time and rest</h3>
               <Facts>
-                <Fact label="Weekly study time">{p.weeklyHours != null ? `${p.weeklyHours} h` : notSet}</Fact>
+                <Fact label="Weekly study time">{p.weeklyHours != null ? `${p.weeklyHours} h a week` : notSet}</Fact>
                 <Fact label="Study days">{days(p.studyDays)}</Fact>
-                <Fact label="Rest days (never scheduled)">{days(p.restDays)}</Fact>
-                <Fact label="Most on one day">{p.maxMinutesPerDay != null ? duration(p.maxMinutesPerDay) : notSet}</Fact>
-                <Fact label="No study after">{p.noStudyAfter ? p.noStudyAfter.slice(0, 5) : 'No limit'}</Fact>
+                <Fact label="Rest days (never scheduled)">{listOrNone(p.restDays)}</Fact>
+                <Fact label="Most on one day">{p.maxMinutesPerDay != null ? `Up to ${duration(p.maxMinutesPerDay)}` : notSet}</Fact>
+                <Fact label="Evenings">{p.noStudyAfter ? `Nothing planned after ${p.noStudyAfter.slice(0, 5)}` : 'No end time set'}</Fact>
               </Facts>
             </Card>
             <Card>
               <h3 className="mb-2 text-lg">How studying usually goes</h3>
               <Facts>
                 <Fact label="Focus best">{p.preferredTime ? PREFERRED_TIME_LABEL[p.preferredTime] : notSet}</Fact>
-                <Fact label="Session length">{p.sessionLengthMin != null ? duration(p.sessionLengthMin) : notSet}</Fact>
-                <Fact label="Study when planned (1–5)">{p.planAdherence ?? notSet}</Fact>
+                <Fact label="Session length">{p.sessionLengthMin != null ? `${duration(p.sessionLengthMin)} blocks` : notSet}</Fact>
+                <Fact label="Study when planned">{p.planAdherence != null ? `${p.planAdherence} on a scale of 1 to 5` : notSet}</Fact>
                 <Fact label="What gets in the way">{p.obstacles.length ? p.obstacles.map((o) => OBSTACLE_LABEL[o]).join(', ') : notSet}</Fact>
                 <Fact label="Typical energy">{p.typicalEnergy != null ? ENERGY_LABEL[p.typicalEnergy] : notSet}</Fact>
                 <Fact label="Time zone">{p.timezone}</Fact>
@@ -80,15 +82,16 @@ export function ProfilePage() {
   );
 }
 
+/** One fact a row: the label above its value, so neither is squeezed into half a card (or broken mid-word). */
 function Facts({ children }: { children: ReactNode }) {
-  return <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">{children}</dl>;
+  return <dl className="flex flex-col divide-y divide-rule">{children}</dl>;
 }
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <>
-      <dt className="text-muted">{label}</dt>
-      <dd className="font-medium">{children}</dd>
-    </>
+    <div className="flex min-w-0 flex-col gap-0.5 py-2 first:pt-0 last:pb-0">
+      <dt className="text-caption text-graphite">{label}</dt>
+      <dd className="break-words text-ui font-medium text-ink">{children}</dd>
+    </div>
   );
 }
 
@@ -134,7 +137,7 @@ function DataSection() {
     <section aria-labelledby="data-h" className="flex flex-col gap-3">
       <h2 id="data-h" className="text-2xl">Your data</h2>
       <Card className="flex flex-col gap-4">
-        <p className="text-sm text-muted">
+        <p className="text-sm text-graphite">
           Studyfy stores your profile answers, goals, tasks, plans and what you log. It is not shared with anyone. You can take a copy or delete
           everything at any time.
         </p>
@@ -143,6 +146,10 @@ function DataSection() {
           <Button variant="danger" onClick={() => setConfirmOpen(true)}>Delete my account</Button>
         </div>
       </Card>
+      {/* The phone and tablet top bar has no Sign out (AppShell): it is here instead. */}
+      <div className="lg:hidden">
+        <Button variant="secondary" onClick={logout}>Sign out</Button>
+      </div>
       <Dialog
         open={confirmOpen}
         onOpenChange={(o) => { setConfirmOpen(o); if (!o) setConfirmText(''); }}

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { RestBand, cn } from '../components/ui';
+import { RestBand, TickIcon, cn } from '../components/ui';
 import { duration, shortDay } from '../lib/format';
 import type { OutcomeCounts, ReviewDay, ReviewTime, TimeOfDay } from '../lib/types';
 
@@ -17,7 +17,7 @@ const TIME_LABEL: Record<TimeOfDay, string> = { MORNING: 'Morning', AFTERNOON: '
 function ChartHeading({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b-[1.5px] border-ink pb-1.5">
-      <h2 id={id} className="text-[22px] leading-tight text-balance sm:text-2xl">{title}</h2>
+      <h2 id={id} className="text-section leading-tight text-balance sm:text-2xl">{title}</h2>
       {children}
     </div>
   );
@@ -49,10 +49,14 @@ function ViewToggle({ table, onChange, label }: { table: boolean; onChange: (t: 
           aria-pressed={table === t}
           onClick={() => onChange(t)}
           className={cn(
-            'inline-flex min-h-11 min-w-16 grow items-center justify-center rounded-full px-4 text-sm sm:min-h-8',
-            table === t ? 'bg-ink font-semibold text-surface' : 'text-muted hover:text-ink',
+            'inline-flex min-h-11 min-w-16 grow items-center justify-center gap-1.5 rounded-full border px-4 text-sm sm:min-h-8',
+            // Chosen: the pencil wash, ink border and tick of every chosen answer (ChoiceGroup), not the ink fill.
+            table === t
+              ? 'border-ink bg-pencil-wash font-semibold text-ink shadow-[inset_0_0_0_0.5px_var(--color-ink)]'
+              : 'border-transparent text-graphite hover:text-ink',
           )}
         >
+          {table === t && <TickIcon size={14} className="shrink-0" />}
           {t ? 'Table' : 'Chart'}
         </button>
       ))}
@@ -80,8 +84,8 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Planned and logged time for each of the last 7 days</caption>
-            <thead className="text-muted">
-              <tr className="border-b border-line">
+            <thead className="text-graphite">
+              <tr className="border-b border-rule">
                 <th scope="col" className="py-2 pr-3 font-normal">Day</th>
                 <th scope="col" className="py-2 pr-3 font-normal">Planned</th>
                 <th scope="col" className="py-2 pr-3 font-normal">Logged</th>
@@ -91,12 +95,12 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
             </thead>
             <tbody>
               {days.map((d) => (
-                <tr key={d.date} className="border-b border-line last:border-0">
+                <tr key={d.date} className="border-b border-rule last:border-0">
                   <th scope="row" className="py-2 pr-3 font-normal text-ink">{shortDay(d.date)}</th>
                   <td className="py-2 pr-3">{duration(d.plannedMin)}</td>
                   <td className="py-2 pr-3">{duration(d.loggedMin)}</td>
                   <td className="py-2 pr-3">{duration(d.notLoggedMin)}</td>
-                  <td className="py-2 text-muted">{dayNote(d) ?? outcomeText(d.counts)}</td>
+                  <td className="py-2 text-graphite">{dayNote(d) ?? outcomeText(d.counts)}</td>
                 </tr>
               ))}
             </tbody>
@@ -104,7 +108,7 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
         </div>
       ) : (
         <>
-          <ul aria-label="Legend" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+          <ul aria-label="Legend" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-graphite">
             <li className="flex items-center gap-2">
               <span aria-hidden="true" className="relative inline-block h-3 w-6 rounded-r-[4px] bg-chart-planned">
                 <span className="absolute right-0 top-0 h-3 w-0.5 bg-chart-marker" />
@@ -131,42 +135,44 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
                   aria-label={summary}
                   className={cn(
                     'group relative items-center gap-x-3 gap-y-0.5 rounded px-1 py-2 hover:bg-paper focus:bg-paper',
-                    // The rest row wraps instead of using the grid: beside the day, the band starts where the bars do
-                    // and fills the row; when large text leaves it no room there, it moves under the day.
-                    restBand ? 'flex flex-wrap' : 'grid grid-cols-[5.5rem_1fr] sm:grid-cols-[6.5rem_1fr_12rem]',
+                    // A row without bars (the rest band, "Nothing planned") wraps instead of using the grid: beside the
+                    // day, its band or words start where the bars do; when large text leaves no room there, they move
+                    // under the day (5.10: "Nothing planned" ran off a 320 px screen with text at 200%).
+                    note !== null ? 'flex flex-wrap' : 'grid grid-cols-[5.5rem_1fr] sm:grid-cols-[6.5rem_1fr_12rem]',
                   )}
                 >
-                  <span className={cn('text-sm text-ink', restBand && 'w-[5.5rem] shrink-0 sm:w-[6.5rem]')}>{shortDay(d.date)}</span>
+                  <span className={cn('text-sm text-ink', note !== null && 'w-[5.5rem] shrink-0 sm:w-[6.5rem]')}>{shortDay(d.date)}</span>
                   {restBand ? (
                     // The rest day the chart marks as kept free: the same hatched band as on Today and Plan, its words
                     // on a sheet chip (balanced if a 320 px phone wraps them). Not a study day / nothing planned stay
                     // plain text.
                     <RestBand label={note} className="py-1! grow basis-0 [&>p]:text-balance" />
                   ) : note ? (
-                    <span className="text-sm text-muted sm:col-span-2">{note}</span>
+                    <span className="text-sm text-graphite">{note}</span>
                   ) : (
                     <>
                       <div aria-hidden="true" className="relative h-5">
                         {d.plannedMin > 0 && (
                           <>
                             <div className="absolute inset-y-0 left-0 rounded-r-[4px] bg-chart-planned" style={{ width: pct(d.plannedMin) }} />
-                            <div className="absolute inset-y-0 w-0.5 bg-chart-marker" style={{ left: `calc(${pct(d.plannedMin)} - 2px)` }} />
+                            {/* As wide as w-0.5 (0.125rem), so it ends at the planned point at any text size. */}
+                            <div className="absolute inset-y-0 w-0.5 bg-chart-marker" style={{ left: `calc(${pct(d.plannedMin)} - 0.125rem)` }} />
                           </>
                         )}
                         {d.loggedMin > 0 && (
                           <div
-                            className="absolute left-0 top-1.5 h-2 rounded-r-[4px] bg-chart-logged shadow-[0_0_0_2px_var(--color-surface)]"
+                            className="absolute left-0 top-1.5 h-2 rounded-r-[4px] bg-chart-logged shadow-[0_0_0_2px_var(--color-sheet)]"
                             style={{ width: pct(d.loggedMin) }}
                           />
                         )}
                       </div>
-                      <span aria-hidden="true" className="col-start-2 text-sm text-muted sm:col-start-auto">
+                      <span aria-hidden="true" className="col-start-2 text-sm text-graphite sm:col-start-auto">
                         <strong className="font-semibold text-ink">{duration(d.loggedMin)}</strong> of {duration(d.plannedMin)}
                         {d.overMax && maxMinutesPerDay ? <span className="block text-xs text-amber">More than your {duration(maxMinutesPerDay)} daily limit</span> : null}
                       </span>
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute -top-6 left-24 z-10 hidden whitespace-nowrap rounded bg-ink px-2 py-1 text-xs text-surface group-hover:block group-focus:block sm:left-28"
+                        className="pointer-events-none absolute -top-6 left-24 z-10 hidden whitespace-nowrap rounded bg-ink px-2 py-1 text-xs text-sheet group-hover:block group-focus:block sm:left-28"
                       >
                         {breakdown}
                       </span>
@@ -178,7 +184,7 @@ export function PlannedVsLogged({ days, maxMinutesPerDay }: { days: ReviewDay[];
           </ul>
         </>
       )}
-      <figcaption className="text-sm text-muted">
+      <figcaption className="text-sm text-graphite">
         Planned time comes from the plan that applied at that moment. Blocks you didn't log count as not logged: Studyfy doesn't guess what happened.
       </figcaption>
     </figure>
@@ -196,8 +202,8 @@ export function DoneByTimeOfDay({ byTime }: { byTime: ReviewTime[] }) {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Logged blocks by time of day</caption>
-            <thead className="text-muted">
-              <tr className="border-b border-line">
+            <thead className="text-graphite">
+              <tr className="border-b border-rule">
                 <th scope="col" className="py-2 pr-3 font-normal">Time</th>
                 <th scope="col" className="py-2 pr-3 font-normal">Done</th>
                 <th scope="col" className="py-2 pr-3 font-normal">Partly</th>
@@ -207,7 +213,7 @@ export function DoneByTimeOfDay({ byTime }: { byTime: ReviewTime[] }) {
             </thead>
             <tbody>
               {byTime.map((t) => (
-                <tr key={t.time} className="border-b border-line last:border-0">
+                <tr key={t.time} className="border-b border-rule last:border-0">
                   <th scope="row" className="py-2 pr-3 font-normal text-ink">{TIME_LABEL[t.time]}</th>
                   <td className="py-2 pr-3">{t.counts.done}</td>
                   <td className="py-2 pr-3">{t.counts.partial}</td>
@@ -229,7 +235,7 @@ export function DoneByTimeOfDay({ byTime }: { byTime: ReviewTime[] }) {
               <li key={t.time} className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="text-ink">{TIME_LABEL[t.time]}</span>
-                  <span className="text-muted">
+                  <span className="text-graphite">
                     {logged > 0 ? <><strong className="font-semibold text-ink">{c.done} of {logged}</strong> done</> : 'No logged blocks'}
                   </span>
                 </div>
@@ -246,13 +252,13 @@ export function DoneByTimeOfDay({ byTime }: { byTime: ReviewTime[] }) {
                     <div className="h-full rounded-full bg-chart-logged" style={{ width: `${(c.done / logged) * 100}%` }} />
                   </div>
                 )}
-                {rest && <span className="text-xs text-muted">{rest}</span>}
+                {rest && <span className="text-xs text-graphite">{rest}</span>}
               </li>
             );
           })}
         </ul>
       )}
-      <figcaption className="text-sm text-muted">
+      <figcaption className="text-sm text-graphite">
         By each block's planned start: morning before 12:00, afternoon until 17:00, evening after. Only blocks you logged count toward “done”.
       </figcaption>
     </figure>

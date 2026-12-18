@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn';
 
-type Tone = 'neutral' | 'sage' | 'amber' | 'accent';
+type Tone = 'neutral' | 'sage' | 'amber' | 'pencil';
 const tones: Record<Tone, string> = {
   neutral: 'bg-sheet text-graphite',
   sage: 'bg-sage-wash text-sage',
   amber: 'bg-amber-wash text-amber',
-  accent: 'bg-pencil-wash text-pencil',
+  pencil: 'bg-pencil-wash text-pencil',
 };
 
 /**
@@ -17,7 +17,7 @@ export function Chip({ children, tone = 'neutral', wrap = false }: { children: R
   return (
     <span
       className={cn(
-        'inline-flex h-fit w-fit items-center rounded-full border border-rule-strong px-2.5 py-0.5 text-[13px] font-medium leading-snug',
+        'inline-flex h-fit w-fit items-center rounded-full border border-rule-strong px-2.5 py-0.5 text-meta font-medium leading-snug',
         wrap ? 'max-w-full whitespace-normal break-words' : 'whitespace-nowrap',
         tones[tone],
       )}

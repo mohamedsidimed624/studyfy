@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Banner, Button, Chip, Dialog, KIND_GLYPH, MarginNote, Skeleton } from '../components/ui';
 import { ApiError } from '../lib/api';
+import { appliesTo, appliesToAll, ownReasons, sharedReason } from '../lib/notes';
 import { useApplyReplan, usePreviewReplan, useRejectReplan } from '../lib/queries';
 import { changeLine, changeSpoken, stillTrue } from '../lib/replan';
 import type { ChangeKind, PlanChange, ReplanTrigger } from '../lib/types';
@@ -36,9 +37,9 @@ const NOW = 'rounded-[3px] bg-pencil-wash px-1 font-semibold text-pencil no-unde
 /** The before → after line of one change. Screen readers get "was …, now …" in place of the struck-through pair. */
 function ChangeLineView({ change }: { change: PlanChange }) {
   const line = changeLine(change);
-  if (!line.tracked) return <p className="text-[15px]"><span className={NOW}>{line.text}</span></p>;
+  if (!line.tracked) return <p className="text-ui"><span className={NOW}>{line.text}</span></p>;
   return (
-    <p className="text-[15px]">
+    <p className="text-ui">
       <span className="sr-only">{changeSpoken(line)}</span>
       <span aria-hidden="true">
         {line.lead && `${line.lead}: `}<del className={WAS}>{line.was}</del> → <ins className={NOW}>{line.now}</ins>
@@ -47,9 +48,69 @@ function ChangeLineView({ change }: { change: PlanChange }) {
   );
 }
 
+/** Rows a group shows before "Show n more". */
+const FOLDED_ROWS = 2;
+
+/**
+ * One kind of change (Moved, Shorter blocks…): its heading, a reason shared by several of its rows once, then the
+ * rows, two at first. The rest are one "Show n more" away (a disclosure button after the list; focus stays on it).
+ * On each row the first note is in Studyfy's voice, any further one in plain graphite.
+ */
+function ChangeGroup({ kind, items, headingId }: { kind: ChangeKind; items: PlanChange[]; headingId: string }) {
+  const [all, setAll] = useState(false);
+  const listId = useId();
+  const Glyph = KIND_GLYPH[kind];
+  const texts = items.map((c) => c.reasons.map((r) => r.text));
+  const shared = items.length > 1 ? sharedReason(texts) : null;
+  const titled = items.map((c, i) => ({ title: c.title, reasons: texts[i] ?? [] }));
+  const hiddenCount = all ? 0 : Math.max(0, items.length - FOLDED_ROWS);
+  return (
+    <section aria-labelledby={headingId} className="@container flex flex-col">
+      <h3 id={headingId}
+        className="flex items-center gap-2 border-b-[1.5px] border-ink pb-1.5 font-sans text-ui font-bold leading-normal text-ink">
+        {Glyph && <Glyph />}
+        {KIND_LABEL[kind]}
+      </h3>
+      {shared && (
+        <div className="flex flex-col gap-1 border-b border-rule py-2.5">
+          <MarginNote clamp={false}>{shared}</MarginNote>
+          <p className="pl-[calc(0.625rem+1.5px)] text-sm text-graphite">
+            {appliesToAll(titled, shared) ? 'Applies to every change below.' : `Applies to: ${appliesTo(titled, shared)}`}
+          </p>
+        </div>
+      )}
+      <ul id={listId}>
+        {items.map((c, i) => {
+          const notes = ownReasons(texts[i] ?? [], shared);
+          return (
+            <li key={`${c.taskId ?? 'day'}-${i}`} hidden={!all && i >= FOLDED_ROWS}
+              className="flex flex-col gap-1.5 border-b border-rule py-2.5 @min-[35rem]:grid @min-[35rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] @min-[35rem]:gap-x-5">
+              <p className="break-words font-semibold">{c.title}</p>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <ChangeLineView change={c} />
+                {notes.length > 0 && (
+                  <ul className="flex flex-col gap-1">
+                    {notes.map((r, j) => <li key={j}><MarginNote clamp={false} tone={j === 0 ? 'voice' : 'plain'}>{r}</MarginNote></li>)}
+                  </ul>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {items.length > FOLDED_ROWS && (
+        <Button size="sm" variant="ghost" className="mt-1 self-start" aria-expanded={all} aria-controls={listId} onClick={() => setAll((a) => !a)}>
+          {all ? 'Show fewer' : `Show ${hiddenCount} more`}
+        </Button>
+      )}
+    </section>
+  );
+}
+
 /**
  * Replan preview: what changed and why, as a before → after list. The student decides; nothing changes
  * until they choose "Use the updated plan".
+ * Order: what changed → the verdict (if the week is still tight) → what stays true → the changes, group by group.
  */
 export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const preview = usePreviewReplan();
@@ -140,41 +201,9 @@ export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               {p.triggers.map((t) => <li key={t}><MarginNote clamp={false}>{TRIGGER_TEXT[t]}</MarginNote></li>)}
             </ul>
           </div>
-          {p.noChanges ? (
-            <p>Nothing in the rest of your plan needs to move.</p>
-          ) : (
-            groups.map((g) => {
-              const Glyph = KIND_GLYPH[g.kind];
-              return (
-                <section key={g.kind} aria-labelledby={`${ids}-${g.kind}`} className="@container flex flex-col">
-                  <h3 id={`${ids}-${g.kind}`}
-                    className="flex items-center gap-2 border-b-[1.5px] border-ink pb-1.5 font-sans text-[15px] font-bold leading-normal text-ink">
-                    {Glyph && <Glyph />}
-                    {KIND_LABEL[g.kind]}
-                  </h3>
-                  <ul>
-                    {g.items.map((c, i) => (
-                      <li key={`${c.taskId ?? 'day'}-${i}`}
-                        className="flex flex-col gap-1.5 border-b border-rule py-2.5 @min-[560px]:grid @min-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] @min-[560px]:gap-x-5">
-                        <p className="font-semibold">{c.title}</p>
-                        <div className="flex flex-col gap-1.5">
-                          <ChangeLineView change={c} />
-                          {c.reasons.length > 0 && (
-                            <ul className="flex flex-col gap-1">
-                              {c.reasons.map((r, j) => <li key={j}><MarginNote clamp={false}>{r.text}</MarginNote></li>)}
-                            </ul>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })
-          )}
           {p.proposal && p.proposal.verdict !== 'ON_TRACK' && (
             <p className="text-sm">
-              <Chip tone="amber">{p.proposal.verdict === 'TIGHT' ? 'Still tight' : 'Still more work than time'}</Chip>{' '}
+              <Chip tone="amber" wrap>{p.proposal.verdict === 'TIGHT' ? 'Still tight' : 'Still more work than time'}</Chip>{' '}
               The updated plan keeps your daily limits — anything that doesn't fit is listed, not squeezed in.
             </p>
           )}
@@ -185,6 +214,11 @@ export function ReplanDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 {stillTrue(p.proposal.limits).map((t) => <li key={t}>{t}</li>)}
               </ul>
             </section>
+          )}
+          {p.noChanges ? (
+            <p>Nothing in the rest of your plan needs to move.</p>
+          ) : (
+            groups.map((g) => <ChangeGroup key={g.kind} kind={g.kind} items={g.items} headingId={`${ids}-${g.kind}`} />)
           )}
           {(apply.isError && !outdated) || reject.isError ? (
             <Banner tone="error" role="alert" title="Could not save your choice">

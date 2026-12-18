@@ -1471,3 +1471,218 @@ The verification project and its image and volumes were removed afterwards.
 - **The production database keeps its first password:** a database created with one password keeps it.
 - **The development database** still listens on port 5433 on all interfaces, with its local password. It is for development only, and unchanged.
 - **No licence file** in the repository.
+
+## UI/UX pass and step 5.10: rem text sizes (2026-12-17)
+**Status:** done on branch `margin-polish` (from `main` = `f63d4d9`), one local commit, **not pushed**. `main` is unchanged; the owner merges. Frontend only: no backend, API, database, migration or planning-engine change. Work dates: Thursday 17 Dec, from about 21:15 Paris time, to Friday 18 Dec, about 07:20 Paris time.
+
+**Scope (the owner's brief "FULL UI/UX IMPROVEMENT — MARGIN"):**
+- every actionable finding of the UI/UX review that compared Margin with the reference screens (P1, P2, P3);
+- step 5.10 (finding 15): text sizes in rem, so the browser's own font-size setting applies everywhere;
+- a second look at 5.9's findings 1, 5, 6, 7, 10, 13 and 15.
+
+**Baseline note:** the brief names `7be086b`, the 5.9 commit before the email rewrite. Its hash is now `9db9f67`, and `main` is `f63d4d9`, so the pass started from `f63d4d9`.
+
+### What changed, screen by screen
+**Today**
+- **The hero:** the time left today is the page's largest figure (`text-title`, `text-hero` from 640 px); "Today" is a smaller title under the date.
+- **The current step ("Now")** is unchanged.
+- **The other steps** show their title, length and due date, the outcome chip, one note, "Why now?", and quieter Start and Log buttons (new `quiet` variant: a rule-strong outline). Their goal, first step and cue sit behind a "Details" button (`aria-expanded`, `aria-controls`, named "Details: ‹title›"). The button is there only when the step has one of them.
+- **A reason found on two or more steps** is shown once under "Your steps", with "Applies to: ‹titles›", or "Applies to all your steps below." when every step has it (`lib/notes.ts`). "Why now?" still lists every reason.
+- **`MarginNote`:** no `‸` mark. A 1.5 px pencil rule on the left instead, and a `plain` tone (graphite, roman) for second notes.
+
+**The check-in**
+- **Time choices:** a 3 × 2 grid from 20 rem of width, 2 × 3 below (`ChoiceGroup` layout `grid3`).
+- **Save check-in** stays enabled. With nothing chosen it says "Choose at least one answer" (`role="alert"`, linked by `aria-describedby`) and sends nothing.
+- **"Skip for today"** is remembered for that day (`lib/checkinSkip.ts`): `localStorage` key `studyfy.checkinSkip` holds the user id and the Today date. It survives a reload. A new date brings the card back, including the demo's "Next morning". "Start over" and Sign out clear it. A damaged value counts as not skipped.
+- **The folded phone row** wraps at large text sizes.
+
+**Chosen answers everywhere**
+- A chosen choice (check-in, Log, profile editor), the active Week/Day tab, the Chart/Table switch and the chosen day in Plan's Day view are now marked the same way: pencil-wash background, ink border and text, and a tick.
+- The solid ink fill now belongs to actions only.
+
+**The demo bar and the shell (phones)**
+- **Below 640 px:** one row with "Demo · made-up data · Fri 09:00", "Next morning" and a "More" disclosure. "More" opens the full date and time, "+3 hours", "Real time" and "Start over". Escape closes it and returns focus to "More".
+- **From 640 px:** unchanged.
+- **Sign out** has left the top bar below 1024 px; it is at the end of Profile instead. The desktop rail is unchanged.
+- **New offline note (finding 5):** while the browser is offline, a status line reads "You're offline. What you save now is sent when the connection is back — keep this page open." The live region is always present.
+
+**The replan dialog**
+- **Order:** What changed → the verdict (still tight or more work than time; its chip now wraps) → "Still true after this change" → the changes.
+- **Each group** shows two rows, then "Show n more" / "Show fewer" (`aria-expanded`, `aria-controls`; focus stays on the button).
+- **A reason shared by several rows of a group** is shown once under the heading. On each row, the first note is in Studyfy's voice and any further one is plain.
+- **The two-column rows** start from `@min-[35rem]` (was `@min-[560px]`).
+
+**Plan**
+- **The verdict:** a title and one sentence. "By deadline" and "Ways to make room" fold beneath it, both closed at first. The sheet is one column.
+- **The protected evening:** one "Free after 21:00 — Every study evening stays free." band below the week, in the grid and in the rows. It is no longer on each day. Day view is unchanged.
+- **No Notes column on Plan.** The grid takes the whole row (1 144 px at 1440). "Why here?" opens the dialog as before, and the opened block stays marked in the grid. The hover, focus and pick logic is gone, and with it `MarginColumn`'s `width` prop and two helpers that only Plan used.
+- **Loads (`dayLoads` in `lib/plan.ts`):**
+  - "Daily limit 2 h 20 min." is stated once above the week. Each day says "{planned} planned", and adds "· limit X" when its own limit differs.
+  - A day at 95 % of its limit or more keeps the compact meter, with an amber "Near limit" chip.
+  - In a full week (every day with work near its limit), the chips are left out. The line above says "Every day with work planned is at or near its limit." instead.
+- **`useWeekFit` follows the root font size:** measuring sizes and padding scale with it, and so does the 14 px title threshold (`weekFit` gets `scale`).
+- **The day rows:** a block's "40 min · didn't happen" goes under its title when large text leaves no room.
+
+**Review**
+- **The suggestion's two buttons** stack, full width, the suggestion first.
+- **Ratios in words (`ratioWords` in `lib/format.ts`):** "2 h 45 min logged against 2 h estimated, about 40% longer than you estimated. Studyfy now plans reading **about 15% longer than your estimate**."
+  - They are rounded to the nearest 5 %; within 2.5 % they read "close to"; from about 2× they read "about twice as long as".
+  - The same wording is used in Profile's "What Studyfy has noticed".
+  - "Nothing here is a score" is kept.
+- **Chart rows without bars** ("Nothing planned", the rest band) wrap under the day when large text leaves no room.
+- **The chart marker's offset** is `0.125rem` (was 2 px).
+
+**Profile (finding 7)**
+- **The page is limited to `max-w-3xl`,** like the main column of Today and Review.
+- **The facts are rows,** each label above its value, which wraps.
+- **The values read as phrases:** "14 h a week", "Up to 3 h", "Nothing planned after 21:00", "50 min blocks", "3 on a scale of 1 to 5".
+
+**Other screens**
+- **What matters:** the goal row wraps (Remove goes under the title); task titles and the type and due-date chips wrap.
+- **Session (finding 13):** the title breaks long words, and its eyebrow is the shared `Eyebrow`.
+
+**Dialogs (finding 1)**
+- **When the opener has gone,** focus goes to the page's `h1` (made focusable with `tabindex="-1"`), never to `body`.
+- **A dialog without a description** has no `aria-describedby`; the hidden "Dialog" text is removed.
+- **The close button** is a 16 px `CloseIcon` (stroke 1.7, like the other icons), still named "Close", 44 px.
+
+### Step 5.10: text sizes in rem
+- **The 65 `text-[Npx]` classes in 17 files** are now 13 tokens in `index.css` `@theme`, each the same size at a 16 px root:
+  - `meta` 0.8125rem, `caption` 0.875rem, `ui` 0.9375rem, `item` 1.0625rem;
+  - `day` 1.1875rem, `card` 1.3125rem, `section` 1.375rem, `step` 1.5625rem;
+  - `lead` 1.625rem, `figure` 1.75rem, `now` 1.875rem, `title` 2.375rem;
+  - plus a new `hero` 3rem.
+- **`body`** is `1rem` (was 16px).
+- **Container queries in rem:** `@min-[560px]` became `@min-[35rem]`. Plan's `@min-[720px]` went with the one-column verdict.
+- **The Log dialog's reason grid** switches to two columns at a group width of 19.875rem (was `min-[360px]`). It is the same at a 16 px root (318 px of group in a 360 px window), and it follows the text size. Before, the words ran out of their tiles at 360–390 px with text at 200 %.
+- **Three breakpoints moved to rem because the text-size grid showed faults.** Each equals its old px value at 16 px:
+  - **The phone demo bar** stays on one row from `min-[22.5rem]` (was `min-[360px]`). Its label is `flex-[1_1_5rem]` with no `min-w-0`, so it never shrinks below "made-up data". At 20–24 px it used to run under the buttons.
+  - **The Notes column** (AppShell, `MarginColumn`'s query, check-in and Review sheets) starts at `73.75rem` (was 1 180 px). At 32 px it was too narrow for its words; now the notes stay inline until the window is twice as wide.
+  - **Profile's Noticed rows** break long words (`break-words`).
+- **The other px classes stay:** layout, borders and the other breakpoints, as the 5.9 investigation decided.
+- **A permanent guard, `src/pxText.test.ts`:** it reads every `.ts`, `.tsx` and `.css` file in `src` and fails on a Tailwind `text-[Npx]`, a CSS `font-size` in px, or a `fontSize` in px or as a bare number. It checks it finds the files, and that it catches each pattern.
+
+### Clean-up
+- **One name per colour:**
+  - The Calm Paper aliases are retired: `surface`, `muted`, `line`, `line-strong`, `accent`, `accent-soft`, `sage-soft` and `amber-soft`.
+  - Their uses are renamed to the Margin names: `sheet`, `graphite`, `rule`, `rule-strong`, `pencil`, `pencil-wash`, `sage-wash` and `amber-wash`.
+  - `Chip`'s `accent` tone is now `pencil`.
+- **New tokens:** `--color-planned` (`#d5dae4`, the room line's planned stretch, a solid tint in place of the vertical hatch) and `--color-skeleton` (`#ece8df`, was hard-coded).
+- **Pure white is gone:** `positive` buttons use `text-sheet`.
+- **Disabled buttons:** a paper fill, graphite text and a dashed outline, in place of 60 % opacity.
+- **`SectionHeading` and `Eyebrow`** (new `components/ui/SectionHeading.tsx`) replace the three local copies of `EYEBROW` and `RULED_H2`.
+- **`LoadMeter` and `ProtectedBlock` are deleted.** Only the component kit used them, and a search found no dynamic import. The kit's LoadMeter section went with them.
+- **`scripts/contrast.mjs`:** the `white` and hard-coded `skeleton` constants are removed. It now also checks `ink`/`planned`, `graphite` and `ink` on `pencil-wash`, `planned` on `sheet`, and `sheet` on `sage`. Result: 25 text pairs ≥ 4.5:1, 7 UI pairs ≥ 3:1, 0 failing.
+
+### Files
+46 tracked files changed (906 lines in, 577 out), 2 deleted, 7 new. All are under `frontend/`, plus `scripts/contrast.mjs`.
+- **New:**
+  - `src/components/ui/SectionHeading.tsx`;
+  - `src/lib/checkinSkip.ts` and `src/lib/notes.ts`, each with its test;
+  - `src/pxText.test.ts`;
+  - `e2e/margin-polish.spec.ts`.
+- **Deleted:** `src/components/ui/LoadMeter.tsx` and `src/components/ui/ProtectedBlock.tsx`.
+- **Shared components:**
+  - `components/AppShell.tsx` (offline note, Sign out) and `components/MarginColumn.tsx`;
+  - `components/ui/`: `Button`, `Chip`, `ChoiceGroup`, `Dialog`, `EmptyState`, `Field`, `MarginNote`, `RoomLine`, `Skeleton`, `Tabs`, `Toast`, `icons` and `index`.
+- **Features:** `CheckInCard`, `DemoBar`, `LogDialog`, `NoticedSection`, `ReplanDialog`, `ReviewCharts` and `SplitDialog`.
+- **Pages:** `Auth`, `Kit`, `Matters`, `Onboarding`, `Plan`, `Profile`, `Review`, `Session` and `Today`.
+- **Helpers:**
+  - `lib/format.ts` (`ratioWords`) and `lib/plan.ts` (`dayLoads`, `weekFit` scale), with their tests;
+  - `lib/auth.tsx` and `lib/queries.ts`, which clear the skip.
+- **Styles:** `index.css` (tokens).
+- **Smokes:** `scripts/smoke-{phase3,plan,profile,review,today}.mjs`.
+
+Nothing else was touched:
+- no backend, `docs/design/` or image folder;
+- no other handoff document besides this log;
+- none of the 71 uncommitted files of other sessions. Their sha256 was checked identical before and after.
+
+### Tests changed (none removed, none weakened)
+- **Unit tests (Vitest): 86 tests in 10 files.** This pass adds:
+  - `checkinSkip` (9): same day, next day, another user, damaged value, clearing;
+  - `notes` (7);
+  - `ratioWords` (rounding, "close to", "twice", invalid input);
+  - `dayLoads` and `weekFit` with `scale`;
+  - `pxText` (3).
+- **New e2e spec, `e2e/margin-polish.spec.ts` (9 tests):**
+  - the skip survives a reload and returns after "Next morning";
+  - Save with nothing chosen gives a message and sends nothing;
+  - the chosen style is pencil-wash, not the Save fill;
+  - Today's shared note is shown once;
+  - Replan's order, and "Show n more" / "Show fewer" (the preview is mocked with three extra rows, so the test does not depend on the day's data);
+  - Plan at 1440: the grid is wider than 1 000 px, there is no Notes column, one "Free after" band and one "Daily limit";
+  - dialogs: no `aria-describedby` without a description, and focus goes to the `h1` when the opener has gone;
+  - phones: the demo bar's "More", and Sign out in Profile;
+  - text at 32 px: the `h1` is twice its 16 px size, with no sideways scroll at 320 px on Today, Plan, Review, Profile and Session;
+  - offline: the status line.
+- **Repo smokes, changed only where the design changed, each as strict as before:**
+  - `smoke-review` and `smoke-profile`: `1.15×` → "about 15% longer than your estimate";
+  - `smoke-phase3`: "Up to 2 h 30 min" (the new Profile value);
+  - `smoke-plan`: the day columns are found by `/\d+ (h|min)( \d+ min)? planned/` (at least 5), and "Daily limit" is stated once (it was a meter on every day);
+  - `smoke-today`: opens every "Details: …" before checking "First step (10 min):".
+- **The e2e "Plan at 1440" waits up to 15 s for the first week grid** (one run in ten took more than 5 s under load: the first visit builds the plan).
+- **QA audits (scratchpad, not in the repo), adapted to the new design:**
+  - `today-audit`: steps follow `#steps-h ~ ol`; "Details" are opened before reading the goals;
+  - `log-audit`: the chosen answer is pencil-wash with ink text (was ink-filled); the outcome chip's last span;
+  - `shell-audit`: no Sign out in the top bar below 1 024 px; at least 5 ring stops;
+  - `replan-audit`: groups expanded; row notes read from the list; the shared note counted;
+  - `fit-check`: days off are `.protected-hatch`; "the Notes column" became "no Notes column on Plan";
+  - `plan-audit`: the new sentences, folds, meters only near the limit, "Near limit" / full week, one band, the picked block still marked;
+  - `review-audit`: stacked buttons, the ratio words;
+  - `demo-walk`: opens "Details" (beat 4) and "Ways to make room" (beat 7).
+  - The old `pick-check` (Plan's hover and pick in the Notes column) is retired with the feature.
+
+### Results
+All on the working tree of `margin-polish`, demo data and the dev API. The final run started Thu 17 Dec, 22:39 UTC; the reruns after the last fixes were on Fri 18 Dec, before 07:00 UTC.
+- **Build checks:** typecheck 0 errors; unit tests 86/86 (10 files); build OK; no dev-only route in `dist`; contrast 25 text pairs ≥ 4.5:1 and 7 UI pairs ≥ 3:1, 0 failing; component kit 35/35.
+- **e2e:**
+  - × 10 repeats: 109/110. The one failure was "Plan at 1440" waiting 5 s for the first week grid; it now waits up to 15 s, and passes.
+  - After the last fixes, one full pass: 11/11.
+- **Smokes:** auth OK; phase3 18/18; plan 18/18; today 22/22; review 28/28; profile 20/20; judge 13/13; session 18/18; restday 34/34.
+  - After the last fixes: profile 20/20, review 28/28.
+- **Audits:**
+  - layout: reflow-320 13/13; footer probe 70/70; shell 265/265 (rerun after the last demo-bar fix);
+  - screens: Today 409/409; Log 290/290; Replan 530/530; Plan 1 355/1 355; Review 2 365/2 365;
+  - Plan fit: fit-hidden and fit-scroll 0 failures; rest band 0 failures; rest row all pass;
+  - focus and timing: fold focus, later-check and slow-plan PASS.
+- **Accessibility:** axe 125/125 on 108 screens; keyboard journey 50/50; zoom 200 % + reduced motion 278/278; ARIA and offline 70/70.
+- **Demo walk: 19/21.** The two misses depend on the demo day, not on the interface:
+  - the walk started on a Saturday, which had 4 steps instead of 5;
+  - that morning's update moved one block, but did not place "Chemistry lab report" again.
+- **Text size, the brief's grid** (16, 20, 24 and 32 px × 320, 360, 390, 768, 1 280, 1 440 and 1 920 px, 10 screens each, 280 screens):
+  - 0 sideways scroll, 0 cut text, 0 content under the tab bar, 0 dialog footer out of view;
+  - 0 text at a fixed size: every element scales with the setting.
+  - **31 spills, now fixed:**
+    - 30 came from the phone demo bar's label at 20–24 px. The row now stays on one line from 22.5rem, and the label never shrinks below its longest piece.
+    - 1 came from a Noticed row in Profile at 32 px.
+    - Rechecked on 200 screens: 0 spills.
+  - **At 32 px on desktop widths, the Notes column was too narrow for its words.** Its breakpoint is now 73.75rem (1 180 px at 16 px), so with large text the notes stay inline.
+  - Words still broken: see the limitations.
+- **Identity at 16 px:** after the rem conversion, and before the design changes, the A/B comparison with `f63d4d9` showed 0 of 7 458 measurements different (font size and box of every element, 320–1 920 px). The later breakpoint moves (22.5rem, 19.875rem, 73.75rem) equal their old px values at 16 px. The demo bar was measured: same boxes at 320, 360 and 390 px.
+
+### 5.9 findings, reviewed again
+- **1, dialog focus when the opener has gone: fixed.** Focus goes to the page's `h1`, not to `body`. The keyboard journey and the e2e dialog test check it.
+- **5, offline: feedback added, behaviour unchanged.**
+  - A status line appears while the browser reports it is offline, and goes when it is back (e2e).
+  - The wording relies on TanStack Query's default (`networkMode: 'online'`): a save made offline is held and sent when the connection returns, as long as the page stays open.
+  - Nothing is stored for later sessions; no service worker.
+- **6, the native date picker's focus ring: not fixed.** It is drawn by the browser; it is a browser limit.
+- **7, Profile on phones and at large text: fixed.** The facts are rows, each label above its value, which wraps; the page is limited to `max-w-3xl`.
+- **10, screen-reader run: not done.** No NVDA or VoiceOver is installed here. The automatic checks (axe, roles, names, live regions, focus order) pass, but no manual screen-reader test was performed.
+- **13, Session title: fixed.** It breaks long words, and its size is a token.
+- **15, rem text sizes: done (step 5.10, above).** Measured at 16, 20, 24 and 32 px text (see Results).
+
+### Remaining limitations (not fixed in this pass)
+- **No manual screen-reader test (finding 10).** NVDA and VoiceOver are not installed here. Only the automatic checks ran.
+- **The native date picker's focus ring (finding 6)** is drawn by the browser.
+- **Words broken inside, at large text only:**
+  - the tab bar's labels ("Review", "What matters", "Profile") at 24–32 px on 320–390 px;
+  - long single words wider than their column at 32 px on phones ("Chemistry", "Statistics");
+  - "mornings" in Profile's Noticed row at 32 px, 1 920 px.
+  - Breaks after a hyphen or a dash ("all-nighter", "09:00–09:40") are ordinary line breaks.
+- **The Sunday failure of `smoke-profile` (finding 4)** is untouched: it comes from the backend seed, out of scope.
+- **`firstUpcoming` in `lib/plan.ts`** is no longer used by a page; it is kept, with its tests.
+- **The type scale table in `docs/design/`** (untracked, another session's) is unchanged. The tokens above are the current scale.
+- **The production container check was not run in this pass:** both disks had under 300 MB free. The production bundle was built (`npm run build`).
+- **The demo video** was recorded on the 5.9 interface; it is not part of this commit.

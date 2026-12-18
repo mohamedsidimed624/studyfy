@@ -24,10 +24,10 @@ function AuthLayout({ title, intro, children }: { title: string; intro: string; 
       <Logo />
       <div>
         <h1 className="text-3xl">{title}</h1>
-        <p className="mt-1 text-muted">{intro}</p>
+        <p className="mt-1 text-graphite">{intro}</p>
       </div>
       <Card className="p-5">{children}</Card>
-      <p className="text-xs text-muted">
+      <p className="text-xs text-graphite">
         Studyfy plans around the limits you set and asks before changing your plan. It does not diagnose anything, and
         energy check-ins are only used to size your day.
       </p>
@@ -58,7 +58,7 @@ export function LoginPage() {
         <TextField label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register('email')} />
         <TextField label="Password" type="password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register('password')} />
         <Button type="submit" loading={form.formState.isSubmitting}>Sign in</Button>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-graphite">
           New here? <Link to="/register">Create an account</Link>
         </p>
       </form>
@@ -91,7 +91,7 @@ export function RegisterPage() {
         <TextField label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register('email')} />
         <TextField label="Password" type="password" autoComplete="new-password" hint="At least 8 characters." error={form.formState.errors.password?.message} {...form.register('password')} />
         <Button type="submit" loading={form.formState.isSubmitting}>Create account</Button>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-graphite">
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
       </form>

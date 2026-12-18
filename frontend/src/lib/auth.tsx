@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, setUnauthorizedHandler, tokenStore } from './api';
+import { browserStore, clearCheckInSkip } from './checkinSkip';
 import type { AuthResponse, User } from './types';
 
 interface AuthState {
@@ -20,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     tokenStore.clear();
+    clearCheckInSkip(browserStore());
     setUser(null);
     queryClient.clear();
   }, [queryClient]);

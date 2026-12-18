@@ -10,6 +10,7 @@ export { SelectField, TextArea, TextField } from './Field';
 export { Highlight } from './Highlight';
 export {
   CameUpGlyph,
+  CloseIcon,
   HardToStartGlyph,
   KIND_GLYPH,
   LogoMark,
@@ -25,11 +26,10 @@ export {
   TooBigGlyph,
   type IconProps,
 } from './icons';
-export { LoadMeter } from './LoadMeter';
 export { MarginNote } from './MarginNote';
-export { ProtectedBlock } from './ProtectedBlock';
 export { RestBand } from './RestBand';
 export { RoomLine, roomLineParts, roomLineWords, type RoomMeasure } from './RoomLine';
+export { EYEBROW, Eyebrow, SectionHeading } from './SectionHeading';
 export { Skeleton } from './Skeleton';
 export { TabsContent, TabsList, TabsRoot } from './Tabs';
 export { ToastProvider, useToast } from './Toast';

@@ -1,3 +1,4 @@
+import { duration } from './format';
 import type { DayLoad, PlanBlock } from './types';
 
 /**
@@ -35,6 +36,11 @@ export interface WeekFitInput {
    * narrowest it may become to give the grid room.
    */
   notes: { open: boolean; possible: boolean; usual: number; min: number };
+  /**
+   * The root font size ÷ 16 (default 1): with larger text, the share from which titles are 14 px grows with it
+   * (TITLE_14_FROM is in px at a 16 px root).
+   */
+  scale?: number;
 }
 
 export interface WeekFit {
@@ -56,7 +62,7 @@ export const TITLE_14_FROM = 104;
  * column may stay. Whether to use rows is decided as if the Notes column were open (at its narrowest), so picking a
  * block never swaps the grid for rows; the title size and the Notes width follow what shows now.
  */
-export function weekFit({ columns, offColumn, row, gap, notes }: WeekFitInput): WeekFit {
+export function weekFit({ columns, offColumn, row, gap, notes, scale = 1 }: WeekFitInput): WeekFit {
   const study = columns.filter((c) => c !== null);
   const off = (columns.length - study.length) * offColumn;
   const need = (px: 13 | 14) => off + study.reduce((sum, c) => sum + (px === 13 ? c.px13 : c.px14), 0);
@@ -64,7 +70,7 @@ export function weekFit({ columns, offColumn, row, gap, notes }: WeekFitInput): 
   const now = notes.open ? row - gap - notes.usual : row;
   const most = notes.possible ? row - gap - notes.min : row;
   const share = study.length > 0 ? (now - off) / study.length : Infinity;
-  const titlePx = share >= TITLE_14_FROM && need(14) <= now ? 14 : 13;
+  const titlePx = share >= TITLE_14_FROM * scale && need(14) <= now ? 14 : 13;
   const widths = columns.map((c) => (c === null ? offColumn : titlePx === 13 ? c.px13 : c.px14));
   if (need(13) > most) return { layout: 'rows', titlePx, columns: widths, notesWidth: null };
   const notesWidth = notes.open && need(titlePx) > now ? Math.floor(row - gap - need(titlePx)) : null;
@@ -81,4 +87,43 @@ export function firstUpcoming(blocks: readonly PlanBlock[], today: string): Plan
       .filter((b) => b.kind !== 'BREAK' && b.status === 'PLANNED' && b.date >= today)
       .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))[0] ?? null
   );
+}
+
+/** A study day is "near its limit" from this share of it: the only days whose load is drawn as a bar. */
+export const NEAR_LIMIT = 0.95;
+
+export interface DayLoadView {
+  plannedMin: number;
+  /** This day's limit when it differs from the usual one (a lighter day, today's time already gone); else `null`. */
+  ownLimit: number | null;
+  near: boolean;
+  /** "2 h 20 min planned", "3 h planned · limit 2 h"; empty when nothing is planned (the day says "Free"). */
+  words: string;
+}
+
+/**
+ * The week's loads in words: the usual daily limit once (the most common limit among study days, ties going to the
+ * larger), and for each study day what is planned, its own limit only when it differs, and whether it is near it.
+ * `allNear`: two or more days have work and every one of them is near its limit (a full week), which the screen says
+ * once instead of marking each day.
+ */
+export function dayLoads(days: readonly DayLoad[]): { usualLimit: number | null; allNear: boolean; byDate: Map<string, DayLoadView> } {
+  const study = days.filter((d) => d.status === 'STUDY');
+  const count = new Map<number, number>();
+  for (const d of study) if (d.capacityMin > 0) count.set(d.capacityMin, (count.get(d.capacityMin) ?? 0) + 1);
+  let usualLimit: number | null = null;
+  for (const [limit, n] of count) {
+    const best = usualLimit === null ? 0 : (count.get(usualLimit) ?? 0);
+    if (n > best || (n === best && usualLimit !== null && limit > usualLimit)) usualLimit = limit;
+  }
+  const byDate = new Map<string, DayLoadView>();
+  for (const d of study) {
+    const planned = Math.max(0, d.plannedMin);
+    const ownLimit = d.capacityMin > 0 && d.capacityMin !== usualLimit ? d.capacityMin : null;
+    const near = d.capacityMin > 0 && planned >= NEAR_LIMIT * d.capacityMin;
+    const words = planned > 0 ? `${duration(planned)} planned${ownLimit !== null ? ` · limit ${duration(ownLimit)}` : ''}` : '';
+    byDate.set(d.date, { plannedMin: planned, ownLimit, near, words });
+  }
+  const busy = [...byDate.values()].filter((v) => v.plannedMin > 0);
+  return { usualLimit, allNear: busy.length >= 2 && busy.every((v) => v.near), byDate };
 }

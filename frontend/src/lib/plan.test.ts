@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstUpcoming, openByDefault, planToday, weekFit } from './plan';
+import { dayLoads, firstUpcoming, openByDefault, planToday, weekFit } from './plan';
 import type { DayLoad, PlanBlock } from './types';
 
 const day = (date: string): DayLoad => ({ date, capacityMin: 140, plannedMin: 140, status: 'STUDY', lowEnergy: false });
@@ -93,5 +93,48 @@ describe('firstUpcoming', () => {
   it('skips breaks and logged blocks, and is null when nothing is left', () => {
     expect(firstUpcoming([block('2026-12-14', '09:00:00', { status: 'MISSED' }), block('2026-12-14', '09:40:00', { kind: 'BREAK' })], '2026-12-14')).toBeNull();
     expect(firstUpcoming([], '2026-12-14')).toBeNull();
+  });
+});
+
+describe('weekFit with larger text', () => {
+  it('needs a wider share for 14 px titles as the root font grows', () => {
+    const columns = Array.from({ length: 7 }, () => ({ px13: 80, px14: 86 }));
+    const input = { columns, offColumn: 44, row: 7 * 110, gap: 40, notes: { open: false, possible: false, usual: 0, min: 0 } };
+    expect(weekFit(input).titlePx).toBe(14);
+    expect(weekFit({ ...input, scale: 1.25 }).titlePx).toBe(13);
+  });
+});
+
+describe('dayLoads', () => {
+  const day = (date: string, plannedMin: number, capacityMin: number, status: DayLoad['status'] = 'STUDY'): DayLoad =>
+    ({ date, plannedMin, capacityMin, status, lowEnergy: false });
+
+  it('states the usual limit once and only the days that differ', () => {
+    const { usualLimit, allNear, byDate } = dayLoads([
+      day('2026-12-14', 140, 140), day('2026-12-15', 120, 180), day('2026-12-16', 180, 180),
+      day('2026-12-17', 0, 180), day('2026-12-18', 60, 180), day('2026-12-19', 0, 0, 'REST_DAY'),
+    ]);
+    expect(usualLimit).toBe(180);
+    expect(byDate.get('2026-12-14')).toEqual({ plannedMin: 140, ownLimit: 140, near: true, words: '2 h 20 min planned · limit 2 h 20 min' });
+    expect(byDate.get('2026-12-15')).toEqual({ plannedMin: 120, ownLimit: null, near: false, words: '2 h planned' });
+    expect(byDate.get('2026-12-16')?.near).toBe(true);
+    expect(byDate.get('2026-12-17')?.words).toBe('');
+    expect(byDate.has('2026-12-19')).toBe(false);
+    expect(allNear).toBe(false);
+  });
+
+  it('says a week is full when every day with work is near its limit (two days at least)', () => {
+    expect(dayLoads([day('a', 140, 140), day('b', 180, 180), day('c', 0, 180), day('d', 0, 0, 'REST_DAY')]).allNear).toBe(true);
+    expect(dayLoads([day('a', 140, 140), day('b', 0, 180)]).allNear).toBe(false);
+  });
+
+  it('marks a day near its limit from 95 %, and over it too', () => {
+    const { byDate } = dayLoads([day('a', 171, 180), day('b', 170, 180), day('c', 200, 180)]);
+    expect([byDate.get('a')?.near, byDate.get('b')?.near, byDate.get('c')?.near]).toEqual([true, false, true]);
+  });
+
+  it('breaks a tie between limits towards the larger, and has none without study days', () => {
+    expect(dayLoads([day('a', 0, 120), day('b', 0, 180)]).usualLimit).toBe(180);
+    expect(dayLoads([day('a', 0, 0, 'REST_DAY')]).usualLimit).toBeNull();
   });
 });

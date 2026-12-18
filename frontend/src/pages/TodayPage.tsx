@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MarginColumn } from '../components/MarginColumn';
 import {
-  Banner, Button, Chip, Dialog, EmptyState, Highlight, MarginNote, RestBand, RoomLine, Skeleton, TickIcon, cn,
+  Banner, Button, Chip, Dialog, EmptyState, Eyebrow, EYEBROW, Highlight, MarginNote, RestBand, RoomLine, SectionHeading, Skeleton,
+  TickIcon, cn,
 } from '../components/ui';
 import { CheckInCard } from '../features/CheckInCard';
 import { DemoTomorrowButton, TryDemoButton } from '../features/DemoBar';
@@ -11,23 +12,21 @@ import { ReplanDialog } from '../features/ReplanDialog';
 import { SplitDialog } from '../features/SplitDialog';
 import { duration, hhmm, longDay, shortDay } from '../lib/format';
 import { goalTitleFor } from '../lib/goals';
+import { appliesTo, appliesToAll, ownReasons, sharedReason } from '../lib/notes';
 import { todayRoom, type TodayRoom } from '../lib/room';
 import { sessionInProgress } from '../lib/session';
 import { useGoals, usePlan, useProfile, useTasks, useToday } from '../lib/queries';
 import type { Outcome, TodayItem, TodayView } from '../lib/types';
-
-const EYEBROW = 'text-xs font-semibold uppercase tracking-[0.06em]';
-/** A section title drawn as Margin's ruled eyebrow: small capitals on a 1.5 px ink rule. Still a real H2. */
-const RULED_H2 = cn(EYEBROW, 'border-b-[1.5px] border-ink pb-1.5 font-sans leading-normal text-ink');
 
 export function TodayPage() {
   const today = useToday();
   const t = today.data;
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      <header className="flex flex-col gap-1">
-        <p className={cn(EYEBROW, 'text-graphite')}>{t ? longDay(t.date) : 'Today'}</p>
-        <h1 className="text-[38px] leading-[1.05] lg:text-5xl">Today</h1>
+      {/* The page's name stays its h1, but the one big figure of the screen is the room left (RoomLeft, below). */}
+      <header className="flex flex-col gap-0.5">
+        <Eyebrow>{t ? longDay(t.date) : 'Today'}</Eyebrow>
+        <h1 className="text-lead leading-tight">Today</h1>
       </header>
       {today.isPending && <Skeleton className="h-64" label="Loading today" />}
       {today.isError && (
@@ -78,8 +77,12 @@ function TodayBody({ t }: { t: TodayView }) {
     .sort((a, b) => a.start.localeCompare(b.start))[0]?.blockId;
   // "For: ‹goal›" from the task and goal lists the page can already read; nothing while they load or if they fail.
   const goalOf = (i: TodayItem) => goalTitleFor(i.taskId, tasks.data, goals.data);
+  // A reason that two or more steps give ("Placed again because…") is said once, above the steps; each step keeps its
+  // own. "Why now?" still lists every reason of a step.
+  const stepReasons = work.map((i) => ({ title: i.title, reasons: i.reasons.map((r) => r.text) }));
+  const shared = sharedReason(stepReasons.map((i) => i.reasons));
   const row = (i: TodayItem) => (
-    <StepRow key={i.blockId} item={i} current={i.blockId === nowId} goal={goalOf(i)}
+    <StepRow key={i.blockId} item={i} current={i.blockId === nowId} goal={goalOf(i)} shared={shared}
       onLog={setLogItem} onWhy={setWhy} onSplit={setSplitTaskId} />
   );
 
@@ -106,7 +109,8 @@ function TodayBody({ t }: { t: TodayView }) {
       {/* From 1180 px the check-in sits in the Notes column; below that it stays here, in the reading order. */}
       {!rest && (
         <MarginColumn>
-          <CheckInCard key={t.checkIn ? 'saved' : 'new'} day={t.date} current={t.checkIn} />
+          {/* Keyed by day too: a new day (real or simulated) starts a fresh card, skip included. */}
+          <CheckInCard key={`${t.date}-${t.checkIn ? 'saved' : 'new'}`} day={t.date} current={t.checkIn} />
         </MarginColumn>
       )}
 
@@ -124,7 +128,13 @@ function TodayBody({ t }: { t: TodayView }) {
 
       {t.items.length > 0 && (
         <section aria-labelledby="steps-h" className="@container flex flex-col">
-          <h2 id="steps-h" className={RULED_H2}>Your steps</h2>
+          <SectionHeading id="steps-h" variant="eyebrow">Your steps</SectionHeading>
+          {shared && (
+            <div className="flex flex-col gap-1 border-b border-rule py-3">
+              <MarginNote clamp={false}>{shared}</MarginNote>
+              <p className="pl-[calc(0.625rem+1.5px)] text-meta text-graphite @min-[620px]:text-sm">{appliesToAll(stepReasons, shared) ? 'Applies to all your steps below.' : `Applies to: ${appliesTo(stepReasons, shared)}`}</p>
+            </div>
+          )}
           <ol className="flex flex-col">{t.items.map(row)}</ol>
         </section>
       )}
@@ -137,7 +147,7 @@ function TodayBody({ t }: { t: TodayView }) {
           <p className="text-sm text-graphite">Optional. Your list above is already a full day.</p>
           <ol className="mt-1 flex flex-col">
             {t.later.map((i) => (
-              <StepRow key={i.blockId} item={i} current={false} goal={goalOf(i)}
+              <StepRow key={i.blockId} item={i} current={false} goal={goalOf(i)} shared={null}
                 onLog={setLogItem} onWhy={setWhy} onSplit={setSplitTaskId} />
             ))}
           </ol>
@@ -146,10 +156,10 @@ function TodayBody({ t }: { t: TodayView }) {
 
       {t.doneEarlier.length > 0 && (
         <section aria-labelledby="earlier-h" className="flex flex-col">
-          <h2 id="earlier-h" className={RULED_H2}>Earlier today</h2>
+          <SectionHeading id="earlier-h" variant="eyebrow">Earlier today</SectionHeading>
           <ul className="flex flex-col">
             {t.doneEarlier.map((e, idx) => (
-              <li key={idx} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-rule py-2.5 text-[15px]">
+              <li key={idx} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-rule py-2.5 text-ui">
                 {e.outcome === 'DONE' && <TickIcon size={16} className="shrink-0 text-sage" />}
                 <span className="font-semibold text-graphite">{e.title}</span>
                 <span className="text-sm text-graphite tabular-nums">{OUTCOME_LABEL[e.outcome]}{e.actualMin > 0 ? ` · ${duration(e.actualMin)}` : ''}</span>
@@ -178,12 +188,15 @@ function TodayBody({ t }: { t: TodayView }) {
   );
 }
 
-/** Room left first (the big serif number), then the room line: done, planned and the day's limit. */
+/**
+ * Room left first: the screen's one big number (the hero, larger than the page title), then the room line: done,
+ * planned and the day's limit.
+ */
 function RoomLeft({ room, hidden }: { room: TodayRoom; hidden: boolean }) {
   return (
     <div className={cn('flex flex-col gap-2', hidden && 'invisible')}>
-      <p className="text-base sm:text-[17px]">
-        <span className="font-serif text-[25px] font-semibold leading-tight tabular-nums sm:text-[28px]">{duration(room.left)}</span>
+      <p className="text-base leading-tight sm:text-item">
+        <span className="font-serif text-title font-semibold leading-none tabular-nums sm:text-hero">{duration(room.left)}</span>
         {' '}left today
       </p>
       <RoomLine done={room.done} planned={room.planned} limit={room.limit} label="Today's time" />
@@ -194,18 +207,22 @@ function RoomLeft({ room, hidden }: { room: TodayRoom; hidden: boolean }) {
 const STATUS_TONE: Record<Outcome, 'sage' | 'amber' | 'neutral'> = { DONE: 'sage', PARTIAL: 'amber', MISSED: 'neutral' };
 
 
-function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
+function StepRow({ item, current, goal, shared, onLog, onWhy, onSplit }: {
   item: TodayItem;
   current: boolean;
   goal: string | null;
+  /** The reason said once above the list, if any: this row then shows its next own reason instead. */
+  shared: string | null;
   onLog: (i: TodayItem) => void;
   onWhy: (i: TodayItem) => void;
   onSplit: (taskId: number) => void;
 }) {
   const navigate = useNavigate();
+  const detailsId = useId();
+  const [details, setDetails] = useState(false);
   if (item.kind === 'BREAK') {
     return (
-      <li className="flex items-center gap-3 py-2.5 text-[13px] text-graphite @min-[620px]:text-sm">
+      <li className="flex items-center gap-3 py-2.5 text-meta text-graphite @min-[620px]:text-sm">
         <span className="shrink-0 tabular-nums @min-[620px]:w-24">{hhmm(item.start)}</span>
         <span className="flex-1 border-t border-dashed border-rule-strong" aria-hidden="true" />
         <span>{duration(item.minutes)} break</span>
@@ -217,11 +234,25 @@ function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
   const resumable = !logged && sessionInProgress(item.blockId);
   const done = item.status === 'DONE';
   const time = `${hhmm(item.start)}–${hhmm(item.end)}`;
-  const reason = item.reasons[0]?.text;
+  const reason = ownReasons(item.reasons.map((r) => r.text), shared)[0];
 
   // Meta line: duration · due, then the outcome chip once logged (its words unchanged).
   const meta: ReactNode[] = [<span key="d" className="tabular-nums">{duration(item.minutes)}{item.kind === 'REVIEW' ? ' · review' : ''}</span>];
   if (item.due) meta.push(<span key="due">due {shortDay(item.due)}</span>);
+
+  // The goal, the first step and the cue: always shown on the current step; on the others, one "Details" away, so the
+  // list reads as titles, lengths and due dates (nothing is removed: it is the same text, folded).
+  const goalLine = goal && (current
+    ? <span><Chip wrap><span className="line-clamp-2">For: {goal}</span></Chip></span>
+    : <p className="line-clamp-2 text-meta text-graphite @min-[620px]:text-sm">For: {goal}</p>);
+  const firstStep = item.firstStep && !logged && (
+    <p className={cn(current ? 'mt-1 text-ui' : 'text-sm')}>
+      <span className="font-semibold">{item.firstStepSuggested ? 'First step (10 min): ' : 'Your first step: '}</span>
+      {item.firstStep}
+    </p>
+  );
+  const cue = item.ifThenCue && !logged && <p className="text-sm text-graphite">Your cue: {item.ifThenCue}</p>;
+  const hasDetails = Boolean(goalLine || firstStep || cue);
 
   // Rows follow the list's own width (a container query), not the window's: the main column is narrower when the
   // Notes column is open. From 620 px: time column · step · margin note. 620, not 600, because the current step's
@@ -237,7 +268,7 @@ function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
       )}
     >
       {/* Desktop: the time column ("Now" above the time on the current step). */}
-      <div className={cn('hidden flex-col gap-1.5 text-[15px] tabular-nums', '@min-[620px]:col-start-1 @min-[620px]:row-span-2 @min-[620px]:row-start-1 @min-[620px]:flex', current ? 'text-ink' : 'text-graphite')}>
+      <div className={cn('hidden flex-col gap-1.5 text-ui tabular-nums', '@min-[620px]:col-start-1 @min-[620px]:row-span-2 @min-[620px]:row-start-1 @min-[620px]:flex', current ? 'text-ink' : 'text-graphite')}>
         {current && <span className={cn(EYEBROW, 'text-ink')}>Now</span>}
         <span>{time}</span>
       </div>
@@ -251,22 +282,23 @@ function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
         )}
         <div className="flex items-baseline justify-between gap-x-3">
           {current ? (
-            <p className={cn('min-w-0 font-serif text-[25px] font-medium leading-[1.2] break-words', '@min-[620px]:text-[30px]')}>
+            <p className={cn('min-w-0 font-serif text-step font-medium leading-[1.2] break-words', '@min-[620px]:text-now')}>
               <Highlight>{item.title}</Highlight>
             </p>
           ) : (
-            <p className={cn('flex min-w-0 items-baseline gap-2 text-[17px] font-semibold leading-snug break-words', done && 'text-graphite')}>
+            <p className={cn('flex min-w-0 items-baseline gap-2 text-item font-semibold leading-snug break-words', done && 'text-graphite')}>
               {done && <TickIcon size={16} className="shrink-0 self-center text-sage" />}
               <span className="min-w-0">{item.title}</span>
             </p>
           )}
           {!current && <span className={cn('shrink-0 text-sm tabular-nums text-graphite', '@min-[620px]:hidden')}>{time}</span>}
         </div>
-        <div className={cn('flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-graphite', '@min-[620px]:text-sm')}>
+        <div className={cn('flex flex-wrap items-center gap-x-1.5 gap-y-1 text-meta text-graphite', '@min-[620px]:text-sm')}>
           {meta.flatMap((m, i) => (i === 0 ? [m] : [<span key={`s${i}`} aria-hidden="true">·</span>, m]))}
           {outcome && (
-            <span className="ml-1">
-              <Chip tone={STATUS_TONE[outcome]}>
+            // wrap: with large text on a phone the outcome ("Didn't happen · it felt too big") wraps inside its chip.
+            <span className="ml-1 min-w-0 max-w-full">
+              <Chip tone={STATUS_TONE[outcome]} wrap>
                 {OUTCOME_LABEL[outcome]}
                 {outcome === 'PARTIAL' && item.actualMin ? ` · ${duration(item.actualMin)}` : ''}
                 {item.missReason ? ` · ${REASON_LABEL[item.missReason].toLowerCase()}` : ''}
@@ -274,17 +306,22 @@ function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
             </span>
           )}
         </div>
-        {/* The goal this step serves (C2): its own line, outside the title and every button; two lines at most. */}
-        {goal && (current
-          ? <span><Chip wrap><span className="line-clamp-2">For: {goal}</span></Chip></span>
-          : <p className="line-clamp-2 text-[13px] text-graphite @min-[620px]:text-sm">For: {goal}</p>)}
-        {item.firstStep && !logged && (
-          <p className={cn(current ? 'mt-1 text-[15px]' : 'text-sm')}>
-            <span className="font-semibold">{item.firstStepSuggested ? 'First step (10 min): ' : 'Your first step: '}</span>
-            {item.firstStep}
-          </p>
+        {/* The goal this step serves (C2), the first step and the cue: in full on the current step, folded on the others. */}
+        {current ? (
+          <>
+            {goalLine}
+            {firstStep}
+            {cue}
+          </>
+        ) : (
+          hasDetails && (
+            <div id={detailsId} hidden={!details} className="flex flex-col gap-1 pt-0.5">
+              {goalLine}
+              {firstStep}
+              {cue}
+            </div>
+          )
         )}
-        {item.ifThenCue && !logged && <p className="text-sm text-graphite">Your cue: {item.ifThenCue}</p>}
       </div>
 
       {/* The reason in Studyfy's voice, with the existing "Why now?": under the title on phones, in the row's right part on desktop. */}
@@ -299,7 +336,7 @@ function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
       </div>
 
       {/* The current step: Start (ink) and Log side by side, the same width on phones (two grid columns). Other rows:
-          quieter outlines. */}
+          light outlines, so the one ink button on the screen is the current step's Start. */}
       <div
         className={cn(
           'items-center gap-2 @min-[620px]:col-start-2 @min-[620px]:row-start-2 @min-[620px]:flex @min-[620px]:flex-wrap @min-[620px]:self-start',
@@ -307,13 +344,13 @@ function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
         )}
       >
         {!logged && (
-          <Button size={current ? 'md' : 'sm'} variant={current ? 'primary' : 'secondary'}
+          <Button size={current ? 'md' : 'sm'} variant={current ? 'primary' : 'quiet'}
             onClick={() => navigate(`/session/${item.blockId}`)}
             aria-label={`${resumable ? 'Resume' : 'Start'} a session: ${item.title}`}>
             {resumable ? 'Resume' : 'Start'}
           </Button>
         )}
-        <Button size={current ? 'md' : 'sm'} variant="secondary"
+        <Button size={current ? 'md' : 'sm'} variant={current ? 'secondary' : 'quiet'}
           onClick={() => onLog(item)}
           aria-label={`${logged ? 'Change log for' : 'Log'} ${item.title}`}>
           {logged ? 'Change' : 'Log'}
@@ -322,6 +359,13 @@ function StepRow({ item, current, goal, onLog, onWhy, onSplit }: {
           <span className="col-span-2">
             <Button size="sm" variant="ghost" onClick={() => onSplit(item.taskId!)}>Split into steps</Button>
           </span>
+        )}
+        {!current && hasDetails && (
+          <Button size="sm" variant="ghost" aria-expanded={details} aria-controls={detailsId}
+            aria-label={`Details: ${item.title}`} onClick={() => setDetails((d) => !d)}>
+            <span aria-hidden="true" className={cn('inline-block transition-transform', details && 'rotate-90')}>›</span>
+            Details
+          </Button>
         )}
       </div>
     </li>

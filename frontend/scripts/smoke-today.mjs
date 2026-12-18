@@ -39,6 +39,9 @@ const steps = page.getByRole('list').filter({ has: page.getByRole('button', { na
 check('today lists steps with a Log button', await seen(steps.getByRole('button', { name: /^Log / })));
 const logButtons = await page.getByRole('button', { name: /^Log / }).count();
 check(`at most 5 steps shown (${logButtons})`, logButtons >= 1 && logButtons <= 5);
+// Since the UI/UX pass (2026-12-17) a step that isn't the current one folds its goal, first step and cue behind
+// "Details" (named "Details: ‹title›"): open them all, then look for the suggested first step.
+for (const details of await page.getByRole('button', { name: /^Details: / }).all()) await details.click();
 check('a suggested 10-minute first step on a hard task', await seen(page.getByText('First step (10 min):')));
 check('protected evening shown', await seen(page.getByText('From 21:00 — protected')));
 // The goal behind each step (C2, task 9.4): a "For: ‹goal›" line outside the title and the buttons. The demo's

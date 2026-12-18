@@ -124,7 +124,8 @@ await ed.getByLabel('Most hours on any one day').fill('2.5');
 await ed.getByRole('button', { name: 'Save changes' }).click();
 await ed.waitFor({ state: 'detached' });
 check('profile edit saved, days in week order (rest Sat, Sun; max 2 h 30 min)',
-  (await seen(page.getByText('Sat, Sun', { exact: true }))) && (await seen(page.getByText('2 h 30 min', { exact: true }))));
+  // The values read as phrases since the UI/UX pass (2026-12-17): "Up to 2 h 30 min" on one day.
+  (await seen(page.getByText('Sat, Sun', { exact: true }))) && (await seen(page.getByText('Up to 2 h 30 min', { exact: true }))));
 await shot('profile-after-edit');
 
 const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download my data (JSON)' }).click()]);

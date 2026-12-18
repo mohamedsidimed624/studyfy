@@ -2,8 +2,9 @@ import type { ComponentType, ReactNode } from 'react';
 import type { ChangeKind, MissReason } from '../../lib/types';
 
 /**
- * Studyfy's 12 inline icons (DD-05; path data from DESIGN_IMPLEMENTATION_HANDOFF §4). No icon library, no emoji.
- * Every icon is decorative (`aria-hidden`) and always sits next to visible text: an icon is never the only label.
+ * Studyfy's inline icons (DD-05): the 12 of DESIGN_IMPLEMENTATION_HANDOFF §4, plus the dialog's close mark (UI/UX
+ * pass, 2026-12-17) in the same stroke. No icon library, no emoji. Every icon is decorative (`aria-hidden`): it sits
+ * next to visible text, or on a control whose accessible name says what it does.
  * Strokes use `currentColor`, so an icon takes the colour of its text.
  */
 export interface IconProps {
@@ -106,6 +107,11 @@ export function RanOutOfTimeGlyph({ size = 16, className }: IconProps) {
 /** Done rows and kept marks (sage), always next to the word. */
 export function TickIcon({ size = 16, className }: IconProps) {
   return <Svg size={size} box={16} stroke={2} className={className}><path d="M3 8.5l3 3 7-7" /></Svg>;
+}
+
+/** A dialog's close button: two strokes on the reason glyphs' 16 px grid. The button carries the name "Close". */
+export function CloseIcon({ size = 16, className }: IconProps) {
+  return <Svg size={size} box={16} stroke={1.7} className={className}><path d="M4 4l8 8M12 4l-8 8" /></Svg>;
 }
 
 /** The logo: a rounded sheet with a pencil margin rule and three ink lines. Its colours are fixed. */

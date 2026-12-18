@@ -1,19 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MarginColumn } from '../components/MarginColumn';
-import { Banner, Button, Card, EmptyState, Skeleton, TickIcon, cn, useToast } from '../components/ui';
+import { Banner, Button, Card, EYEBROW, EmptyState, Eyebrow, SectionHeading, Skeleton, TickIcon, cn, useToast } from '../components/ui';
 import { ReplanDialog } from '../features/ReplanDialog';
 import { DoneByTimeOfDay, PlannedVsLogged } from '../features/ReviewCharts';
 import { ApiError } from '../lib/api';
-import { duration, parseDate, shortDay, todayIso } from '../lib/format';
+import { duration, parseDate, ratioWords, shortDay, todayIso } from '../lib/format';
 import { useAnswerSuggestion, usePlan, useReview } from '../lib/queries';
 import { TASK_TYPE_LABEL, type ReviewDecision, type ReviewSuggestion, type SuggestionKind, type TaskType, type WeekReview } from '../lib/types';
 
-const EYEBROW = 'text-xs font-semibold uppercase tracking-[0.06em]';
-/** Margin's section title: a serif H2 on a 1.5 px ink rule. */
-const RULED_H2 = 'border-b-[1.5px] border-ink pb-1.5 text-[22px] leading-tight sm:text-2xl';
 /** A sheet below 1180 px; in the Notes column (which has its own pencil rule) its content sits on the margin itself. */
-const SHEET_IN_NOTES = 'min-[1180px]:rounded-none min-[1180px]:border-0 min-[1180px]:bg-transparent min-[1180px]:p-0';
+const SHEET_IN_NOTES = 'min-[73.75rem]:rounded-none min-[73.75rem]:border-0 min-[73.75rem]:bg-transparent min-[73.75rem]:p-0';
 
 const TIME_WORD: Record<string, string> = { MORNING: 'morning', AFTERNOON: 'afternoon', EVENING: 'evening' };
 const TYPE_PLURAL: Record<TaskType, string> = {
@@ -58,7 +55,7 @@ function Stat({ label, value, sub, kept = false }: { label: string; value: strin
   return (
     <li className="row-span-3 grid grid-rows-subgrid gap-y-0.5 border-b border-rule py-3">
       <span className="text-sm text-graphite">{label}</span>
-      <span className="flex items-start gap-1.5 font-serif text-[22px] font-medium leading-tight text-ink tabular-nums">
+      <span className="flex items-start gap-1.5 font-serif text-section font-medium leading-tight text-ink tabular-nums">
         {kept && <TickIcon size={18} className="mt-[0.2em] shrink-0 text-sage" />}
         <span>{value}</span>
       </span>
@@ -141,14 +138,14 @@ function SuggestionCard({ s }: { s: ReviewSuggestion }) {
     );
   const busy = answer.isPending;
   return (
-    // A sheet with a 3 px pencil rule (Studyfy's voice). The two choices sit side by side with the same width, the
-    // wider label setting both, from 256 px of sheet width; below that (320 px phones) they stack, full width, so no
-    // label takes three lines. (min-[640px], not sm: a px breakpoint, so the Notes column's p-0 is ordered after it.)
+    // A sheet with a 3 px pencil rule (Studyfy's voice). The two choices stack, full width, the suggestion first: in
+    // the Notes column side by side would leave each label two or three lines. (min-[640px], not sm: a px breakpoint,
+    // so the Notes column's p-0 is ordered after it.)
     <div className={cn('@container flex flex-col gap-3 rounded-md border border-rule border-l-[3px] border-l-pencil bg-sheet p-4 min-[640px]:px-5', SHEET_IN_NOTES)}>
       <p className={cn(EYEBROW, 'text-pencil')}>One suggestion · your choice</p>
-      <h2 className="text-[21px] leading-snug sm:text-[22px]">{s.title}</h2>
-      <p className="max-w-prose text-[15px] text-ink">{s.detail}</p>
-      <div className="grid w-full grid-cols-1 gap-2 @min-[16rem]:w-fit @min-[16rem]:max-w-full @min-[16rem]:grid-cols-2">
+      <h2 className="text-card leading-snug sm:text-section">{s.title}</h2>
+      <p className="max-w-prose text-ui text-ink">{s.detail}</p>
+      <div className="flex w-full flex-col gap-2">
         <Button className="text-center" onClick={() => send('ACCEPT')} loading={busy && answer.variables?.choice === 'ACCEPT'} disabled={busy}>
           <span><KeepHyphenated text={acceptLabel(s)} /></span>
         </Button>
@@ -169,18 +166,18 @@ function Estimates({ r }: { r: WeekReview }) {
   if (r.estimates.length === 0) return null;
   return (
     <section aria-labelledby="estimates-h" className="flex flex-col gap-2.5">
-      <h2 id="estimates-h" className={RULED_H2}>How long your tasks took</h2>
+      <SectionHeading id="estimates-h" variant="serif">How long your tasks took</SectionHeading>
       <p className="max-w-prose text-sm text-graphite">
         From the tasks you finished, against your own estimates. Studyfy adjusts gradually: with only a few finished tasks it stays close to
         what you estimate.
       </p>
       <ul className="flex flex-col">
         {r.estimates.map((e) => (
-          <li key={e.type} className="border-b border-rule py-2.5 text-[15px] last:border-b-0">
+          <li key={e.type} className="border-b border-rule py-2.5 text-ui last:border-b-0">
             <strong className="font-semibold">{TASK_TYPE_LABEL[e.type]}</strong>
             <span className="text-graphite"> · {e.tasks} finished {e.tasks === 1 ? 'task' : 'tasks'}: </span>
-            {duration(e.actualMin)} logged against {duration(e.estimateMin)} estimated ({e.observedRatio.toFixed(2)}×). Studyfy now plans{' '}
-            {TYPE_PLURAL[e.type]} at <strong className="font-semibold">{e.plannerRatio.toFixed(2)}×</strong> your estimate.
+            {duration(e.actualMin)} logged against {duration(e.estimateMin)} estimated, {ratioWords(e.observedRatio, 'you estimated')}. Studyfy
+            now plans {TYPE_PLURAL[e.type]} <strong className="font-semibold">{ratioWords(e.plannerRatio, 'your estimate')}</strong>.
           </li>
         ))}
       </ul>
@@ -220,9 +217,9 @@ export function ReviewPage() {
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
       <header className="flex flex-col gap-1">
-        <p className={cn(EYEBROW, 'text-graphite')}>Weekly review</p>
-        <h1 className="text-[38px] leading-[1.05] lg:text-5xl">Your last 7 days</h1>
-        <p className="mt-1 text-[15px] text-graphite">
+        <Eyebrow>Weekly review</Eyebrow>
+        <h1 className="text-title leading-[1.05] lg:text-5xl">Your last 7 days</h1>
+        <p className="mt-1 text-ui text-graphite">
           {shortDay(r.from)} – {shortDay(r.to)} · from what you logged. Nothing here is a score.
         </p>
       </header>
@@ -256,7 +253,7 @@ export function ReviewPage() {
             ) : r.suggestion ? (
               <SuggestionCard s={r.suggestion} />
             ) : (
-              <Card className={cn('text-[15px] text-graphite', SHEET_IN_NOTES)}>
+              <Card className={cn('text-ui text-graphite', SHEET_IN_NOTES)}>
                 <strong className="font-semibold text-ink">Nothing to change this week.</strong> Studyfy suggests a change only when your logs show a
                 clear pattern, and it never suggests more work.
               </Card>

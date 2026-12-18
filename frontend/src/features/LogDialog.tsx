@@ -107,18 +107,18 @@ export function LogDialog({ item, open, onOpenChange, suggestedMin, onSaved }: {
             onChange={(e) => setMinutes(e.target.value)} error={minutesInvalid ? 'Enter the minutes, roughly.' : undefined} className="max-w-32 max-sm:h-12" />
         )}
         {(outcome === 'PARTIAL' || outcome === 'MISSED') && (
-          <ChoiceGroup layout="columns" legend={<>What got in the way? <span className="font-normal text-muted">(optional)</span></>}
+          <ChoiceGroup layout="columns" legend={<>What got in the way? <span className="font-normal text-graphite">(optional)</span></>}
             hint="This only shapes the next plan — e.g. shorter blocks if it felt too big, or a small first step if it was hard to start."
             choices={REASONS} value={reason} onChange={(v) => setReason(v as MissReason)} />
         )}
         {(outcome === 'DONE' || outcome === 'PARTIAL') && item.taskId !== null && (
-          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 self-start text-[15px]">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 self-start text-ui">
             <input type="checkbox" className="size-5 shrink-0 accent-[var(--color-sage)]" checked={finishes} onChange={(e) => setFinishes(e.target.checked)} />
             This finishes the whole task
           </label>
         )}
         {outcome === 'MISSED' && (
-          <p className="text-sm text-muted">That happens. The work isn't lost — you can update the plan to place it again within your limits.</p>
+          <p className="text-sm text-graphite">That happens. The work isn't lost — you can update the plan to place it again within your limits.</p>
         )}
         {error && (
           <Banner tone="error" role="alert" title="Could not save">

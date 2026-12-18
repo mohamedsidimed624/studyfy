@@ -7,9 +7,8 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync(new URL('../frontend/src/index.css', import.meta.url), 'utf8');
 const theme = css.match(/@theme\s*{([\s\S]*?)\n}/)?.[1] ?? '';
 const t = Object.fromEntries([...theme.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
-// Colours used by components that are not theme tokens.
-t.white = '#ffffff'; // text-white on bg-sage
-t.skeleton = '#ece8df'; // DESIGN_SYSTEM §2.3 skeleton ground
+// Every colour the components use is a theme token (the skeleton ground and the planned tint included since the
+// UI/UX pass of 2026-12-17; the positive button's text is sheet, no longer pure white).
 
 const lum = (hex) => {
   const c = hex.replace('#', '').match(/../g).map((h) => parseInt(h, 16) / 255)
@@ -30,9 +29,15 @@ const pairs = [
   ['rule-strong', 'sheet', UI], ['rule-strong', 'paper', UI], ['sage', 'sheet', UI, 'sage border'],
   ['pencil', 'paper', UI, 'focus ring'],
   // Still used by the current components (carried over from the Calm Paper check)
-  ['sage', 'paper', TEXT], ['danger', 'danger-soft', TEXT], ['white', 'sage', TEXT], ['ink', 'sage-wash', TEXT],
+  ['sage', 'paper', TEXT], ['danger', 'danger-soft', TEXT], ['sheet', 'sage', TEXT, 'positive button'], ['ink', 'sage-wash', TEXT],
   ['graphite', 'sage-wash', TEXT], ['graphite', 'amber-wash', TEXT], ['graphite', 'pencil-wash', TEXT],
   ['sage', 'rule', UI, 'meter fill on its track'],
+  // The room line: the done stretch (ink) beside the planned tint; the tint against the room left is reported only,
+  // because the words beside every bar carry the values
+  ['ink', 'planned', UI, 'done stretch beside the planned tint'],
+  ['graphite', 'pencil-wash', TEXT, 'text on a selected choice'], ['ink', 'pencil-wash', TEXT, 'selected choice'],
+  ['ink', 'pencil-wash', UI, 'selected choice: ink border on pencil-wash'],
+  ['planned', 'sheet', REF, 'planned tint against the room left'],
   // Reference only: why the focus ring is drawn 3 px outside the control
   ['pencil', 'ink', REF, 'focus ring against an ink button; the ring is offset, so never measured here'],
 ];

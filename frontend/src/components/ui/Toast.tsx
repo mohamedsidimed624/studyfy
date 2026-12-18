@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       >
         {/* Margin: every toast is ink on sheet text, whatever its tone; the words say what happened. No Undo. */}
         {items.map((t) => (
-          <div key={t.id} data-tone={t.tone} className="pointer-events-auto rounded-md bg-ink px-4 py-3 text-[15px] text-sheet">
+          <div key={t.id} data-tone={t.tone} className="pointer-events-auto rounded-md bg-ink px-4 py-3 text-ui text-sheet">
             {t.message}
           </div>
         ))}
